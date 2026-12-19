@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 原生绘制的记谱按钮，同时显示分母，避免字体缺字影响操作。
+/// 记谱按钮共用应用内置的 Bravura 字形，同时显示时值和快捷键。
 struct ScoreDurationPalette: View {
     let value: Int
     var rest = false
@@ -37,37 +37,33 @@ struct ScoreValueGlyph: View {
     let rest: Bool
     var body: some View {
         Canvas { context, size in
-            let color = GraphicsContext.Shading.foreground
+            let level = max(0, min(4, Int(log2(Double(max(1, denominator)))) - 2))
+            var glyph = Path()
             if rest {
+                let code = denominator == 1 ? 0xE4E3 : denominator == 2 ? 0xE4E4 : 0xE4E5 + level
+                glyph = ScoreMusicFont.path(code, x: 0, y: 0, spacing: 8)
                 if denominator <= 2 {
-                    context.fill(Path(CGRect(x: 5, y: denominator == 1 ? 10 : 7, width: 14, height: 5)), with: color)
-                    var line = Path(); line.move(to: CGPoint(x: 2, y: 10)); line.addLine(to: CGPoint(x: 22, y: 10))
-                    context.stroke(line, with: color, lineWidth: 1)
-                } else if denominator == 4 {
-                    var p = Path(); p.addLines([CGPoint(x: 11,y: 3),CGPoint(x: 16,y: 9),CGPoint(x: 9,y: 14),CGPoint(x: 14,y: 19)])
-                    p.addQuadCurve(to: CGPoint(x: 9,y: 25), control: CGPoint(x: 3,y: 18))
-                    context.stroke(p,with: color,style: StrokeStyle(lineWidth: 2,lineCap: .round,lineJoin: .round))
-                } else {
-                    var p = Path(); p.move(to: CGPoint(x: 16,y: 5)); p.addLine(to: CGPoint(x: 9,y: 25))
-                    context.stroke(p,with: color,lineWidth: 1.6)
-                    for i in 0..<max(1,Int(log2(Double(denominator)))-2) {
-                        let y = 5 + Double(i)*4
-                        context.fill(Path(ellipseIn: CGRect(x: 6,y: y,width: 5,height: 4)),with: color)
-                        var hook=Path(); hook.move(to: CGPoint(x: 8,y: y+2)); hook.addQuadCurve(to: CGPoint(x: 16,y: y),control: CGPoint(x: 14,y: y+6))
-                        context.stroke(hook,with: color,lineWidth: 1.3)
-                    }
+                    glyph.addRect(CGRect(x: -3, y: 0, width: 17, height: 0.7))
                 }
             } else {
-                let head=Path(ellipseIn: CGRect(x: 4,y: 19,width: 11,height: 7))
-                if denominator <= 2 {context.stroke(head,with: color,lineWidth: 1.6)} else {context.fill(head,with: color)}
+                let code = denominator == 1 ? 0xE0A2 : denominator == 2 ? 0xE0A3 : 0xE0A4
+                glyph = ScoreMusicFont.path(code, x: 0, y: 0, spacing: 8)
                 if denominator > 1 {
-                    var stem=Path();stem.move(to: CGPoint(x: 14,y: 22));stem.addLine(to: CGPoint(x: 14,y: 2));context.stroke(stem,with: color,lineWidth: 1.4)
-                    for i in 0..<max(0,Int(log2(Double(denominator)))-2) {
-                        let y=2+Double(i)*4
-                        var flag=Path();flag.move(to: CGPoint(x: 14,y: y));flag.addQuadCurve(to: CGPoint(x: 20,y: y+9),control: CGPoint(x: 25,y: y+3));context.stroke(flag,with: color,lineWidth: 1.4)
+                    let stemX = ScoreMusicFont.bounds(code, spacing: 8).maxX - 0.6
+                    let tip = -28.0
+                    glyph.addRect(CGRect(x: stemX, y: tip, width: 1.0, height: -tip))
+                    if level > 0 {
+                        glyph.addPath(ScoreMusicFont.path(0xE240 + (level - 1) * 2, x: stemX, y: tip, spacing: 8))
                     }
                 }
             }
+            let bounds = glyph.boundingRect
+            guard bounds.width > 0, bounds.height > 0 else { return }
+            let scale = min(1, min((size.width - 2) / bounds.width, (size.height - 2) / bounds.height))
+            let transform = CGAffineTransform(a: scale, b: 0, c: 0, d: scale,
+                                             tx: (size.width - bounds.width * scale) / 2 - bounds.minX * scale,
+                                             ty: (size.height - bounds.height * scale) / 2 - bounds.minY * scale)
+            context.fill(glyph.applying(transform), with: .foreground)
         }.accessibilityHidden(true)
     }
 }

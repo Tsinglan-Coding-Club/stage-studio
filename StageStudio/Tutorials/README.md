@@ -1,6 +1,6 @@
 # Stage Studio 教程网站
 
-打开 `dist/Stage Studio 1.5/Stage Studio.app` 启动应用。发行目录打开“教程网站/index.html”，英文入口为“教程网站/en/index.html”。应用内选择“帮助 → 教程网站”会按界面语言打开内置版本。选“帮助 → 当前功能教程”会直接打开对应工具或对象的说明页。独立站点和应用内站点使用同一套来源，支持直接用浏览器打开本机文件，也可以整体放到静态服务器的任意子目录。
+打开 `dist/Stage Studio 1.6/Stage Studio.app` 启动应用。发行目录打开“教程网站/index.html”，英文入口为“教程网站/en/index.html”。应用内选择“帮助 → 教程网站”会按界面语言打开内置版本。选“帮助 → 当前功能教程”会直接打开对应工具或对象的说明页。独立站点和应用内站点使用同一套来源，支持直接用浏览器打开本机文件，也可以整体放到静态服务器的任意子目录。
 
 ## 从源码构建
 
@@ -31,10 +31,10 @@ open tmp/studio/教程预览/index.html
 
 ## 可选的浏览器检查
 
-`verify.py` 会核对 Stage Studio 标题与导航品牌，并拒绝页面中的旧产品名；也会核对语言、正文、标题、唯一锚点、相对链接、配图和全文索引。浏览器回归另需本机 Chrome、Node.js 和 `playwright-core`。可将依赖装在单独的临时目录中。已验证使用 playwright-core 1.58.2。可用 `CHROME_PATH` 指定浏览器可执行文件。
+`verify.py` 会核对 Stage Studio 标题与导航品牌，并拒绝页面中的旧产品名；也会核对语言、正文、标题、唯一锚点、相对链接、配图和全文索引。浏览器回归另需本机 Chrome、Node.js 和 `playwright-core`。可将依赖装在单独的临时目录中。已验证使用 playwright-core 1.68.2。可用 `CHROME_PATH` 指定浏览器可执行文件。
 
 ```sh
-npm install --prefix tmp/studio/教程检查 --no-save --no-package-lock playwright-core@1.58.2
+npm install --prefix tmp/studio/教程检查 --no-save --no-package-lock playwright-core@1.68.2
 NODE_PATH="$PWD/tmp/studio/教程检查/node_modules" \
   node StageStudio/Tutorials/verify-ui.cjs tmp/studio/教程预览 tmp/studio/教程检查/预览图
 ```

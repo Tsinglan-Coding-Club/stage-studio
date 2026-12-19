@@ -108,9 +108,9 @@ struct MelodyAxis {
             if scale > 35 { line(xx+scale/2,Self.rollTop,xx+scale/2,size.height,ink.opacity(0.09)) }
         }
         for i in 0...4 { line(gutter+5,142+Double(i)*9,right,142+Double(i)*9,ink.opacity(0.50),0.95) }
-        label("𝄞",gutter+16,160,ink,44,.center)
-        label("\(meter)",gutter+36,151,ink,17,.center)
-        label("4",gutter+36,169,ink,17,.center)
+        c.fill(ScoreMusicFont.path(0xE050, x: gutter + 6, y: 169, spacing: 9), with: .color(ink))
+        ScoreMusicFont.drawMeter(meter, in: c, center: CGPoint(x: gutter + 39, y: 160),
+                                 spacing: meter >= 10 ? 7 : 9, ink: ink)
         let colors = ScorePartPalette.ink
         for i in 0..<3 {
             let y = Self.playersTop + 13.5 + Double(i)*27

@@ -24,6 +24,9 @@ codesign --verify --deep --strict --verbose=2 "$app"
 plutil -lint "$app/Contents/Info.plist"
 test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
 test -x "$bin" && test -s "$lib" && test -s "$res/SDL3-LICENSE.txt" || { echo '缺少运行库、许可或入口' >&2; exit 1; }
+for file in Bravura.otf Bravura-LICENSE.txt; do
+    cmp "$base/StageStudio/Resources/Fonts/$file" "$res/Fonts/$file"
+done
 for name in 操作指南 "User Guide" 素材来源; do
     cmp "$res/$name.md" "$folder/$name.md"
 done

@@ -1,6 +1,6 @@
-# Stage Studio 1.5（150）
+# Stage Studio 1.6（160）
 
-**本发行包适用于搭载 Apple 芯片、运行 macOS 26.0 或更高版本的 Mac。** 请在解压后的“Stage Studio 1.5”文件夹中双击打开 `Stage Studio.app`。如果电脑上同时保留了旧版 Stage Studio，请先打开本文件夹里的应用，再从菜单栏选择“文件 → 打开…”载入文稿。修改旧工程前，建议先按 `⇧⌘S` 另存一份工作副本。
+**本发行包适用于搭载 Apple 芯片、运行 macOS 26.0 或更高版本的 Mac。** 请在解压后的“Stage Studio 1.6”文件夹中双击打开 `Stage Studio.app`。如果电脑上同时保留了旧版 Stage Studio，请先打开本文件夹里的应用，再从菜单栏选择“文件 → 打开…”载入文稿。修改旧工程前，建议先按 `⇧⌘S` 另存一份工作副本。
 
 ## 五分钟快速上手
 
@@ -18,7 +18,7 @@
 
 ## Start here
 
-This release runs on Apple silicon Macs with macOS 26.0 or later. Launch `Stage Studio.app` from the extracted `Stage Studio 1.5` folder, then open your projects from inside the app. Press `⇧⌘S` to save a separate working copy before updating older shows, and press `⌘,` (or choose **显示 → 语言 · Language → English**) to switch the workspace to English.
+This release runs on Apple silicon Macs with macOS 26.0 or later. Launch `Stage Studio.app` from the extracted `Stage Studio 1.6` folder, then open your projects from inside the app. Press `⇧⌘S` to save a separate working copy before updating older shows, and press `⌘,` (or choose **显示 → 语言 · Language → English**) to switch the workspace to English.
 
 - **Insert a game slide**: Press `⇧⌘G` and choose **Rhythm Only** for a clean, neutral starting point—**Part Relay** and **Hot Pot Rhythm** are optional editable visual templates you can apply or swap anytime.
 - **Write a clap rhythm**: In **Rhythm & Score → Clap Parts**, select a note, press `N` to turn on the blue input cursor, pick `1/8` in the top bar, and type `C` then `G`. Press `⌘↩` (**Apply to Game Slide**) to commit your draft back to the slide.

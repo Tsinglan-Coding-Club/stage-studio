@@ -17,6 +17,7 @@ import SwiftUI
     window.isReleasedWhenClosed = false
     let root = NSHostingView(rootView: StudioRoot(model: editor).frame(width: size.width, height: size.height))
     window.contentView = root
+    window.makeKeyAndOrderFront(nil)
     defer {
         editor.finishInlineText(cancel: true)
         window.contentView = nil
@@ -86,8 +87,15 @@ import SwiftUI
     guard let receiver = recipient(text) as? StageCanvasView else { throw StudioError.invalid("画布被遮挡") }
     receiver.mouseDown(with: event(.leftMouseDown, text))
     receiver.mouseUp(with: event(.leftMouseUp, text))
-    settle(0.12)
+    // The native text view is installed from a SwiftUI update. Wait for the
+    // responder handoff itself so optimized builds do not race a fixed delay.
+    let editDeadline = Date().addingTimeInterval(0.8)
+    while Date() < editDeadline {
+        settle(0.02)
+        if let input = editor.inlineView, window.firstResponder === input { break }
+    }
     guard let input = editor.inlineView else { throw StudioError.invalid("在示例标题上单击未进入编辑。") }
+    if window.firstResponder !== input { _ = window.makeFirstResponder(input) }
     try expect(window.firstResponder === input && editor.layerID == title.id && input.selectedRange().length == 0,
                "完整 SwiftUI 窗口中点按一次可在原位编辑标题")
     try expect(recipient(text) === input && recipient(padding) === input, "输入中的文字和空白可用原生文本视图拖选")

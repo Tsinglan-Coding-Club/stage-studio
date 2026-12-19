@@ -460,7 +460,7 @@ HStack(spacing:10) {
             for i in 0..<Int(span) {
                 let start=firstBeat+Double(i)
                 guard !notes.contains(where:{$0.beat.value < start+1 && $0.beat.value+$0.duration.value>start}) else{continue}
-                staff.draw(Text("𝄽").font(.system(size:26)).foregroundColor(ink),at:CGPoint(x:grid.x(start)+7,y:160))
+                staff.fill(ScoreMusicFont.path(0xE4E5, x: grid.x(start) + 2, y: 160, spacing: 9), with: .color(ink))
             }
         }
         var altered = Set<Int>()
@@ -502,33 +502,28 @@ HStack(spacing:10) {
             if bar != currentBar {altered.removeAll();bar=currentBar}
             let chromatic = [1,3,6,8,10].contains(note.midiPitch%12)
             if chromatic || altered.contains(note.midiPitch) {
-                staff.draw(Text(chromatic ? (accidental<0 ? "♭":"♯"):"♮").font(.system(size:15)).foregroundColor(color),at:CGPoint(x:xx-4,y:yy))
+                staff.fill(ScoreMusicFont.path(chromatic ? (accidental < 0 ? 0xE260 : 0xE262) : 0xE261, x: xx - 10, y: yy, spacing: 9), with: .color(color))
                 if chromatic {altered.insert(note.midiPitch+(accidental<0 ? 1:-1))} else {altered.remove(note.midiPitch)}
             }
             let spelling=ScoreMelodyEditing.spelling(note.duration.value)
             let denominator=spelling?.denominator ?? 4
-            let head=Path(ellipseIn:CGRect(x:xx+1.5,y:yy-3.5,width:10,height:7))
-            staff.fill(head,with:.color(color))
-            if denominator<=2 {staff.fill(Path(ellipseIn:CGRect(x:xx+3,y:yy-2,width:7,height:4)),with:.color(StudioStyle.surface))}
+            let headCode = denominator == 1 ? 0xE0A2 : denominator == 2 ? 0xE0A3 : 0xE0A4
+            let head = ScoreMusicFont.path(headCode, x: xx + 1.5, y: yy, spacing: 9)
+            staff.fill(head, with: .color(color))
             let down=beams[note.id].map{$0>yy} ?? (yy<=160)
             let stemX=xx+(down ? 2:11),tip=beams[note.id] ?? (yy+(down ? 25:-25))
             if denominator>1 {
                 staff.fill(Path(CGRect(x:stemX-0.65,y:min(yy,tip),width:1.3,height:abs(tip-yy))),with:.color(color))
             }
-            if beams[note.id]==nil {
-                let direction=down ? -1.0:1.0
-                for flag in 0..<max(0,Int(log2(Double(denominator)))-2) {
-                    let y=tip+Double(flag)*5*direction
-                    var path=Path()
-                    path.move(to:CGPoint(x:stemX,y:y))
-                    path.addQuadCurve(to:CGPoint(x:stemX+6,y:y+10*direction),control:CGPoint(x:stemX+12,y:y+5*direction))
-                    staff.stroke(path,with:.color(color),lineWidth:1.6)
-                }
+            if beams[note.id] == nil, denominator >= 8 {
+                let level = max(1, min(4, Int(log2(Double(denominator))) - 2))
+                let code = 0xE240 + (level - 1) * 2 + (down ? 1 : 0)
+                staff.fill(ScoreMusicFont.path(code, x: stemX, y: tip, spacing: 9), with: .color(color))
             }
             if let spelling {
                 for dot in 0..<spelling.dots {
                     let y = yy.truncatingRemainder(dividingBy:9)==7 ? yy-4.5:yy
-                    staff.fill(Path(ellipseIn:CGRect(x:xx+14+Double(dot)*4.5,y:y-1.5,width:3,height:3)),with:.color(color))
+                    staff.fill(ScoreMusicFont.path(0xE1E7, x: xx + 15 + Double(dot) * 4.5, y: y, spacing: 9), with: .color(color))
                 }
             } else {
                 staff.draw(Text("\(note.duration.numerator)/\(note.duration.denominator)").font(.system(size:8)).foregroundColor(ink),
@@ -536,11 +531,17 @@ HStack(spacing:10) {
             }
             if note.tieToNext {
                 let side=down ? -1.0:1.0
-                var tie=Path()
-                tie.move(to:CGPoint(x:xx+7,y:yy+7*side))
-                tie.addQuadCurve(to:CGPoint(x:grid.x(end)+6,y:yy+7*side),
-                                 control:CGPoint(x:grid.x((start+end)/2)+7,y:yy+18*side))
-                staff.stroke(tie,with:.color(color),lineWidth:1.2)
+                let from = CGPoint(x: xx + 7, y: yy + 7 * side)
+                let to = CGPoint(x: grid.x(end) + 6, y: yy + 7 * side)
+                let rise = min(13, max(5, (to.x - from.x) * 0.12)) * side
+                var tie = Path()
+                tie.move(to: from)
+                tie.addCurve(to: to, control1: CGPoint(x: from.x + (to.x-from.x) * 0.25, y: from.y + rise),
+                             control2: CGPoint(x: to.x - (to.x-from.x) * 0.25, y: to.y + rise))
+                tie.addCurve(to: from, control1: CGPoint(x: to.x - (to.x-from.x) * 0.25, y: to.y + rise - 1.6 * side),
+                             control2: CGPoint(x: from.x + (to.x-from.x) * 0.25, y: from.y + rise - 1.6 * side))
+                tie.closeSubpath()
+                staff.fill(tie, with: .color(color))
             }
         }
         if case .write(let beat,let pitch) = hint {
@@ -552,13 +553,13 @@ HStack(spacing:10) {
                 let shading = GraphicsContext.Shading.color(StudioStyle.amber.opacity(0.14))
                 staff.fill(Path(range),with:shading)
                 roll.fill(Path(range),with:shading)
-                staff.draw(Text("𝄽").font(.system(size:26)).foregroundColor(StudioStyle.amber),at:CGPoint(x:x+7,y:160))
+                staff.fill(ScoreMusicFont.path(0xE4E5 + max(0, Int(log2(Double(denominator))) - 2) - (denominator == 1 ? 2 : denominator == 2 ? 1 : 0), x: x + 2, y: 160, spacing: 9), with: .color(StudioStyle.amber))
             } else {
                 let y = MelodyAxis.rollCenter-Double(pitch-middlePitch)*MelodyAxis.row
                 let block = Path(roundedRect:CGRect(x:x+1,y:y-4,width:width,height:8),cornerRadius:2)
                 roll.fill(block,with:.color(blue.opacity(0.13)))
                 roll.stroke(block,with:.color(blue.opacity(0.8)),style:StrokeStyle(lineWidth:1,dash:[3,2]))
-                let head = Path(ellipseIn:CGRect(x:x+1.5,y:map.staffY(pitch)-3.5,width:10,height:7))
+                let head = ScoreMusicFont.path(denominator == 1 ? 0xE0A2 : denominator == 2 ? 0xE0A3 : 0xE0A4, x: x + 1.5, y: map.staffY(pitch), spacing: 9)
                 staff.fill(head,with:.color(blue.opacity(0.25)))
                 staff.stroke(head,with:.color(blue.opacity(0.8)),lineWidth:1.3)
             }

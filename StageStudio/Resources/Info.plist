@@ -6,8 +6,8 @@
   <key>CFBundleName</key><string>Stage Studio</string>
   <key>CFBundleDisplayName</key><string>Stage Studio</string>
   <key>CFBundleIdentifier</key><string>org.muxu.studio</string>
-  <key>CFBundleShortVersionString</key><string>1.5</string>
-  <key>CFBundleVersion</key><string>150</string>
+  <key>CFBundleShortVersionString</key><string>1.6</string>
+  <key>CFBundleVersion</key><string>160</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>

@@ -67,7 +67,14 @@ import SwiftUI
             throw StudioError.invalid("无法生成画布双击事件")
         }
         canvas.mouseDown(with: event)
-        RunLoop.main.run(until: Date().addingTimeInterval(0.12))
+        // Inline text creation is dispatched through SwiftUI/AppKit. Give the
+        // hidden-window test a bounded event-loop wait instead of assuming a
+        // fixed delay, which is too short for optimized builds on a busy host.
+        let deadline = Date().addingTimeInterval(0.8)
+        while Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            if let text = editor.inlineView, window.firstResponder === text { break }
+        }
         guard let text = editor.inlineView else { throw StudioError.invalid("双击字幕未进入内联编辑") }
         try expect(window.firstResponder === text && text.isDescendant(of: canvas) && window.attachedSheet == nil,
                    "双击字幕在原画布取得原生焦点，整个窗口没有弹窗")

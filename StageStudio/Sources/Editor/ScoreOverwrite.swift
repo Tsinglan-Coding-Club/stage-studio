@@ -62,6 +62,18 @@ enum ScoreOverwrite {
         return result
     }
 
+    /// 清除整段时，左边不能留下指向休止符的延音，右边的延音尾部也不能变成新的拍掌。
+    static func clear(_ bars: inout [[RhythmNote]], range: ClosedRange<Int>, meter: Int) throws {
+        guard bars.indices.contains(range.lowerBound), bars.indices.contains(range.upperBound) else { return }
+        let first = range.lowerBound, last = range.upperBound
+        if first > 0, let prior = bars[first-1].indices.last { bars[first-1][prior].tieToNext = false }
+        if let index = bars[last].indices.last, bars[last][index].tieToNext {
+            bars = try edit(bars, bar: last, index: index, note: rest(for: bars[last][index]), meter: meter)
+        }
+        let rests = Array(repeating: RhythmNote(isRest: true), count: max(1, meter))
+        for b in range { bars[b] = rests }
+    }
+
     private static func rest(for note: RhythmNote) -> RhythmNote {
         RhythmNote(denominator: note.denominator, dots: note.dots, isRest: true)
     }

@@ -4,7 +4,7 @@ In this lesson, you will type a complete multi-bar clap part using compact text 
 
 ## Open Advanced Text Entry
 
-Select a game slide, open **Clap Parts** in the **Rhythm & Score** tab, pick your target player, and expand **Advanced Text Entry**. Because this text box represents that player’s entire main phrase, double-check both which player is active and whether a shared-phrase banner appears before you replace the text.
+Select a game slide, open **Clap Parts** in the **Rhythm & Score** tab, pick your target player, and expand **Advanced Text Entry**. Because this text box represents that player’s entire main phrase, double-check both which player is active and which players are listed beside the link icon before you replace the text.
 
 ## Type and verify a two-bar phrase
 

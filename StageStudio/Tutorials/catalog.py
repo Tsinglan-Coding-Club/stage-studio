@@ -432,12 +432,12 @@ SCREENSHOT_REQUESTS = [
         "id": "window/score-cross-bar",
         "slugs": "cross-bar",
         "section": 1,
-        "zh": "第 1 小节末尾的弧线表示延音。下方文字分谱中的 4~ 把这一拍连到下一小节的第 1 拍。",
-        "en": "The arc at the end of bar 1 marks a tie. In the text below, 4~ connects the last quarter note to beat one of the next bar.",
-        "scene_zh": "第 1 小节末尾的弧线表示延音。下方文字分谱中的 4~ 把这一拍连到下一小节的第 1 拍。",
-        "scene_en": "The arc at the end of bar 1 marks a tie. In the text below, 4~ connects the last quarter note to beat one of the next bar.",
-        "steps_zh": "在 4/4 拍分谱的第 1 小节第 4 拍写入二分音符。切回第 1 小节，展开“高级：文字分谱”，拍到延音尾线和两个小节的文字。",
-        "steps_en": "Write a half note on beat four in 4/4. Return to bar 1 and open Advanced Text Entry to show the tie and both bars of text."
+        "zh": "第 1 小节末尾的弧线表示延音。上方文字分谱中的 4@60~ 把这一拍连到下一小节的第 1 拍。",
+        "en": "The arc at the end of bar 1 marks a tie. In the text above, 4@60~ connects the last quarter note to beat one of the next bar.",
+        "scene_zh": "第 1 小节末尾的弧线表示延音。上方文字分谱中的 4@60~ 把这一拍连到下一小节的第 1 拍。",
+        "scene_en": "The arc at the end of bar 1 marks a tie. In the text above, 4@60~ connects the last quarter note to beat one of the next bar.",
+        "steps_zh": "在 4/4 拍分谱的第 1 小节第 4 拍写入二分音符。按 Esc 退出输入，展开“高级：文字分谱”，拍到延音尾线和两个小节的文字。",
+        "steps_en": "Write a half note on beat four in 4/4. Press Esc to leave input mode and open Advanced Text Entry to show the tie and both bars of text."
     },
     {
         "id": "window/score-second-bar",
@@ -465,9 +465,9 @@ SCREENSHOT_REQUESTS = [
         "id": "window/score-text",
         "slugs": "score-text",
         "section": 2,
-        "zh": "竖线分隔两个小节，r4 表示四分休止符，8. 表示附点八分音符。上方读数显示当前小节合计 4 拍。",
+        "zh": "竖线分隔两个小节，r4 表示四分休止符，8. 表示附点八分音符。下方读数显示当前小节合计 4 拍。",
         "en": "A vertical bar separates the measures. The token r4 marks a quarter rest and 8. a dotted eighth note. The selected bar totals four beats.",
-        "scene_zh": "竖线分隔两个小节，r4 表示四分休止符，8. 表示附点八分音符。上方读数显示当前小节合计 4 拍。",
+        "scene_zh": "竖线分隔两个小节，r4 表示四分休止符，8. 表示附点八分音符。下方读数显示当前小节合计 4 拍。",
         "scene_en": "A vertical bar separates the measures. The token r4 marks a quarter rest and 8. a dotted eighth note. The selected bar totals four beats.",
         "steps_zh": "在“高级：文字分谱”输入 4 8 8 r4 4 | 8. 16 4 r4 4 并更新分谱。选中第 1 小节，保留完整输入框和拍数。",
         "steps_en": "Enter 4 8 8 r4 4 | 8. 16 4 r4 4 in Advanced Text Entry and update the part. Select bar 1 and show the text and beat count."

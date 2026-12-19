@@ -77,6 +77,10 @@ import SwiftUI
     editor.openGameTool()
     guard let ownScore = tabs.activeTool else { throw StudioError.invalid("第一份演出没有乐谱标签") }
     try snapshot("score", 1.2)
+    _ = editor.setInterfaceTheme(.dark, defaults: nil)
+    try snapshot("score-dark", 0.25)
+    _ = editor.setInterfaceTheme(.light, defaults: nil)
+    settle(0.25)
     try expect(ownScore !== secondScore && tabs.tools.count == 2 && !ownScore.dirty && editor.activeSheet == nil,
                "两个乐谱标签可属于不同文稿且均没有弹窗")
     try expect(StudioTutorials.current(in: tabs.focused) == .score, "拍掌分谱首屏直接指向输入教程")

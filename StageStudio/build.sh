@@ -32,6 +32,7 @@ chmod u+w "$DYLIB"
 sdlroot="$(cd "$(dirname "$lib")" && pwd -P)"
 if [[ -f "$sdl/opt/sdl3/LICENSE.txt" ]]; then cp "$sdl/opt/sdl3/LICENSE.txt" "$RES/SDL3-LICENSE.txt"; else cp "$sdlroot/../LICENSE.txt" "$RES/SDL3-LICENSE.txt"; fi
 cp StageStudio/Resources/Info.plist "$APP/Contents/"
+cp -R StageStudio/Resources/Fonts "$RES/"
 if [[ -f LICENSE ]]; then cp LICENSE "$RES/LICENSE"; fi
 for lang in en zh-Hans; do
     mkdir -p "$RES/$lang.lproj"

@@ -53,6 +53,8 @@ func expect(_ condition: @autoclosure () throws -> Bool, _ message: String, file
             ("页面与控件热区", runHitAreaTests),
             ("通用页面模板", runTemplateNeutralityTests),
             ("写谱工具栏", runScoreToolbarTests),
+            ("乐谱刻印", runScoreEngravingTests),
+            ("连续谱面", runScorePageTests),
             ("制作面板与现场监看", runStudioProductionInterfaceTests),
             ("制作工具全流程", runStudioProductionTests),
             ("双监看与计时", runProgramMonitorTests),
