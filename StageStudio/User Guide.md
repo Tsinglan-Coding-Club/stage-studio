@@ -1,8 +1,8 @@
-# Stage Studio 1.4 User Guide
+# Stage Studio 1.5 (150) User Guide
 
 ## Play the sample
 
-**Open Stage Studio** Launch `Stage Studio.app` from the extracted `Stage Studio 1.4` folder. When no document is open, Stage Studio greets you with **Welcome & Recent Projects**, where you can start a blank show, reopen recent work, or launch a built-in sample. (If you uncheck **Show Welcome on launch**, opening the app directly creates a fresh copy of the sample show in your current interface language.) If you also have an older version of Stage Studio on your Mac, open `Stage Studio.app` from the 1.4 folder first and then choose **File → Open…** inside the app.
+**Open Stage Studio** Launch `Stage Studio.app` from the extracted `Stage Studio 1.5` folder. When no document is open, Stage Studio greets you with **Welcome & Recent Projects**, where you can start a blank show, reopen recent work, or launch a built-in sample. (If you uncheck **Show Welcome on launch**, opening the app directly creates a fresh copy of the sample show in your current interface language.) If you also have an older version of Stage Studio on your Mac, open `Stage Studio.app` from the 1.5 folder first and then choose **File → Open…** inside the app.
 
 **Switch to English** On a fresh installation Stage Studio defaults to Simplified Chinese. To switch the workspace to English at any time, choose **显示 (View) → 语言 · Language → English**, or press `⌘,` to open **Devices & Output** and pick English at the top. This preference stays saved on your Mac and updates menus, inspectors, and the console without altering any script text, captions, or audience prompts stored inside your show.
 
@@ -108,7 +108,7 @@
 
 **Add keyframe animations** Select an unlocked visual layer and open the **Animation** inspector to configure build-in, build-out, and total duration. Move the timeline playhead to where a motion change should happen and add a keyframe (if the playhead is currently sitting earlier than the layer's entrance time, clicking add-keyframe smartly jumps the playhead to the layer's start first).
 
-**Continue music seamlessly across adjacent slides** Set a music track's media in-point, volume, fade-in/out, and loop options in the audio inspector. In `The Return of the Tonic`, slides `01` and `02` reference the same audio asset with continuation saved on slide `02`, letting the overture play across the page turn without a hiccup—while starting rehearsal directly on slide `02` uses its saved `8`-second in-point instead.
+**Continue music seamlessly across adjacent slides** Set a music track's media in-point, volume, fade-in/out, and loop options in the audio inspector. Enable **Continue matching track from previous slide**; the previous slide must contain matching music. In `The Return of the Tonic`, slides `01` and `02` reference the same audio asset with continuation saved on slide `02`, letting the overture play across the page turn without a hiccup—while starting rehearsal directly on slide `02` uses its saved `8`-second in-point instead.
 
 **Configure automatic slide advance and live loop release** On any normal slide, open the **Slide** inspector to advance **Manually**, **After Slide Duration**, **At Music Position**, or **At End of Music** (always verify which primary audio track drives musical triggers). When background music is set to loop indefinitely (`0` repeats) while actors get into position, the operator can release the loop live from the console—either letting the current loop pass finish naturally into the outro or exiting into the outro immediately.
 
@@ -248,7 +248,7 @@
 
 **External display disconnect and Reconnect flow** If a loose video cable causes the external display to drop or rearrange, **first ask the venue video operator to freeze the last frame, cut to black, or switch to a hardware backup feed**. Next, verify macOS is still in Extended Desktop mode (not mirrored), click **Reconnect** on the Stage Studio console, visually confirm that your **Backup** image or black screen appears on the intended audience display—Stage Studio refuses to dump audience output onto your operator screen—and finally click **Restore** to bring live stage visuals back up. (Software cannot block manual macOS mirroring or push video down a dead cable or unpowered projector.)
 
-**Clean curtain exit and CSV show logs** After bows, engage **Blackout** (`B`) and confirm the venue switcher has cut away from your Mac before pressing `Esc` or `⌘.` to close playback. Back in the editor, choose **Show → Export Last Show Log…** to save a timestamped `.csv` record of slide transitions, button presses, blackouts, and frame statistics. Because Stage Studio holds up to `60,000` events from only the **most recent** run in memory, export immediately after each dress run if you want to compare two performances side by side.
+**Clean curtain exit and CSV show logs** After bows, engage **Blackout** (`B`) and confirm the venue switcher has cut away from your Mac then unlock the console with `⌃⌘L` if locked before pressing `Esc` or `⌘.` to close playback. External-show and output-lock confirmation still applies. Back in the editor, choose **Show → Export Last Show Log…** to save a timestamped `.csv` record of slide transitions, button presses, blackouts, and frame statistics. The command exports up to 60,000 events from the latest run. Export each run separately to keep a long-term comparison.
 
 ## Save, move and recover files
 
@@ -266,7 +266,7 @@
 
 **Checklist for moving to the venue Mac** Copy the matching `Stage Studio.app` build together with your complete `.stageshow` package and any standalone `.stagegame` packages. Although Finder displays each package as a single file icon, it is a structured bundle containing `manifest.json` and `Media/`—always copy or zip the entire package intact without pulling files out of its interior. On the venue Mac, test offline with Wi-Fi off: verify custom fonts, audio, and video clips, re-check audio output routing, display stretch settings, local input offset, and Joy-Con player claims, then run **Preflight** and a full cue-to-cue rehearsal.
 
-**Working with earlier versions** Stage Studio `1.4` opens projects created in `1.1.1`, `1.2`, and `1.3` directly. Always press `⇧⌘S` to save a `1.4` copy before adding Magic Move, slide masters, triggers, or subtitle tracks, as opening and resaving in an older app version can strip newer features. Always rehearse and run the show on the exact same app build.
+**Working with earlier versions** Stage Studio `1.5` opens projects created in `1.1.1`, `1.2`, `1.3`, and `1.4` directly. Always press `⇧⌘S` to save a `1.5` copy before adding Magic Move, slide masters, triggers, or subtitle tracks, as opening and resaving in an older app version can strip newer features. Always rehearse and run the show on the exact same app build.
 
 ## Welcome, recent projects and workspace
 
@@ -383,3 +383,19 @@
 **Restore safely with automatic backup protection** When you select a milestone and click **Restore Version…**, Stage Studio automatically saves whatever you were just working on as a fresh safety version first before loading the older snapshot! You can still press `⌘Z` immediately to undo the restore, and nothing overwrites your `.stageshow` file on disk until you press `⌘S`. (If background edits occur while the restore sheet is open, simply close and reopen **Version History…** to refresh.)
 
 **Branch versions into separate files** Click **Save a Copy…** to export any historical version as its own standalone `.stageshow` package—ideal when carrying a specific cut to another Mac—or browse and copy milestones under **Other Documents**. **Rename Version** updates local labels, while **Move to Trash** removes a version along with media unique to it; always keep an off-Mac backup copy of your show alongside local versions and crash-recovery snapshots.
+
+## Additional 1.5 workflows
+
+Stage Studio keeps the latest 30 show logs on this Mac by default. You can jump to a problem bar if the original slide still exists and the log includes its slide ID.
+
+**Reselect a disconnected preferred interface** In **Devices & Output**, check the preferred device and actual output. If the preferred interface is unavailable, starting playback is blocked instead of silently using the system default. Reconnect it or explicitly select another output (including the system default if intended), then rerun Preflight and confirm where sound actually plays.
+
+**Ensemble view and tap recording** In **Rhythm & Score → Clap Parts**, compare parts across the 1-, 2-, or 4-bar view. Tied continuations do not require another clap. Open **Tap Record**, set grid, count-in, bars and target. In **All (J / K / L)** mode, J/K/L record A/B/C and assigned controllers record their player; Space records the selected part. Quantized notes enter the draft; parts without valid input retain their existing score. In All mode, recorded parts are unlinked from shared phrases so each player keeps their own onsets. Undo to retry, then apply to the game slide. Check the tempo map and quantization when tempo changes.
+
+**Spot subtitles and audition the timeline** The subtitle tool can play slide audio, change preview speed and spot lines. Subtitles and stage cues use slide seconds. A track's start on the slide differs from its media in-point; delayed tracks stay silent until their start. The page timeline also supports audio audition and seeking. Check both track gain and the page mixer master gain. Apply the draft and rehearse from the preceding slide to verify continuity and timing.
+
+**Review formal score bars** Choose **Show → Rehearsal Review & History…** after playback to inspect player results and problem bars. These are formal score bar numbers, which may differ from track bars because of count-in and entry offsets. Click a problem bar to inspect its part, and export each run's log promptly.
+
+**Combine visualization with games** Choose **Insert → Visualizer**, then select style, audio source and smoothing in the inspector. Arrange layers so subtitles and clap lanes remain readable. For an external feed, check the connection path, status and fallback on signal loss; verify reconnection after switching between editor preview and playback. Preview does not establish real display clarity or latency.
+
+**Venue profiles and latency calibration** In **Devices & Output → Venue Profiles**, save or apply this Mac's interface, offset, scaling, debounce, audience display, safe area, edge mask and controller button settings. Fields absent from an older profile leave current settings intact. Recheck hardware after moving Macs or devices. Open **Latency Wizard…**, enable audio and **Play Click**, tap 16 times at 100 BPM, and review before applying to the device. The estimate includes monitoring, input transport, scheduling and personal tapping bias; it is not isolated hardware latency and does not change score offset.

@@ -108,13 +108,21 @@ import Foundation
         gameEditor.activeSheet = nil
     }
 
-    // LIVE-04: AudioDeviceProfile 4-arg init compatibility & resolve fallback
+    // LIVE-04: AudioDeviceProfile 4-arg init compatibility & explicit output selection
     do {
         let p = AudioDeviceProfile(name: "外置声卡", uid: "usb-123", sampleRate: 48000, bufferFrames: 128)
         try expect(p.deviceID == nil && p.id == "usb-123", "四参数初始化保持向后兼容")
-        let fallback = AudioDeviceProfile.resolve(preferredUID: "non-existent-uid-\(UUID().uuidString)")
-        let defaultOut = AudioDeviceProfile.read()
-        try expect(fallback == defaultOut, "不存在的首选声卡回退至系统默认输出")
+        let missingUID = "non-existent-uid-\(UUID().uuidString)"
+        try expect(AudioDeviceProfile.resolve(preferredUID: missingUID) == nil,
+                   "不存在的首选声卡不可静默切换至默认输出")
+        try expect(AudioDeviceProfile.resolve(preferredUID: nil) == AudioDeviceProfile.read(),
+                   "明确选择跟随系统时使用默认输出")
+        let deck = MediaDeck(preferredOutputUID: missingUID)
+        deck.masterVolume = 0
+        var blocked = false
+        do { try deck.preloadClap() } catch { blocked = true }
+        try expect(blocked && deck.lastError != nil && !deck.isPlaying,
+                   "媒体引擎拒绝在首选声卡缺失时启动并保留恢复提示")
     }
 
     // HW-01: ButtonGate.updateDetailed & ControllerHub keyboard telemetry

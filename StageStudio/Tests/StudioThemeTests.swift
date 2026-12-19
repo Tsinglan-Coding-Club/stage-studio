@@ -105,9 +105,11 @@ import SwiftUI
     }
     // 不改系统偏好：在进程内模拟 AppKit 的有效外观变化，验证 KVO 桥接。
     NSApp.appearance = NSAppearance(named: .darkAqua)
+    try expect(observer.colorScheme == .dark, "主线程 AppKit 深色变化同步完成，无需等待主执行器任务")
     settleTheme()
     try expect(observer.colorScheme == .dark, "外部 AppKit 深色变化同步 SwiftUI")
     NSApp.appearance = NSAppearance(named: .aqua)
+    try expect(observer.colorScheme == .light, "主线程 AppKit 浅色变化同步完成，无需等待主执行器任务")
     settleTheme()
     try expect(observer.colorScheme == .light, "外部 AppKit 浅色变化同步 SwiftUI")
     _ = rootModel.setInterfaceTheme(.system, defaults: settings)

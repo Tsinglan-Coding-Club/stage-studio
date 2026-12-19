@@ -25,7 +25,8 @@ enum EditorSheet: String, Identifiable {
 
 struct EditSnapshot: Equatable {
     var project: StageProject
-    var pageID: UUID
+    var pageID: UUID { didSet { if oldValue != pageID { additionalPageIDs.removeAll() } } }
+    var additionalPageIDs: Set<UUID> = []
     var layerID: UUID? { didSet { additionalLayerIDs.removeAll() } }
     var additionalLayerIDs: Set<UUID> = []
 }
@@ -42,7 +43,19 @@ final class EditorStore: ObservableObject {
     weak var toolTab: StudioToolTab?
     @Published var toolIsActive = true
     let studioUI = StudioUIState()
-    @Published var state: EditSnapshot
+    @Published var state: EditSnapshot {
+        didSet {
+            if oldValue.pageID != state.pageID {
+                timelineAudition.stop()
+                stopVisualizerPreview()
+            } else if let receiver = visualizerPreviewReceiver, !page.layers.contains(where: {
+                guard let config = $0.visualizer, config.style == .externalFeed else { return false }
+                return config.externalSource.socketPath.trimmingCharacters(in: .whitespacesAndNewlines) == receiver.socketPath
+            }) {
+                stopVisualizerPreview()
+            }
+        }
+    }
     @Published var welcome: WelcomeMode?
     var recentProjects = RecentProjects()
     var presentWelcomeRecovery: (() -> Void)?
@@ -66,7 +79,9 @@ final class EditorStore: ObservableObject {
         return project[location]
     }
     @Published var showTimeline = true
-    @Published var libraryMode: Bool?
+    @Published var libraryMode: Bool? {
+        didSet { if libraryMode != nil { timelineAudition.stop() } }
+    }
     @Published var editingGame = false
     @Published var gameObjectID: String?
     @Published var gameActionID: UUID?
@@ -75,16 +90,21 @@ final class EditorStore: ObservableObject {
     @Published var gameState = "playing"
     @Published var gameTab = 0
     @Published var scoreTool = 0
+    @Published var scoreReviewTarget: ScoreReviewTarget?
     @Published var gameZoom = 1.0
     @Published var safeArea = false
     @Published var stageGuides = StageGuideSettings.load()
     @Published var signalSimulation: StageSignalSimulation = .standard
     @Published var consoleLocked = false
     @Published var silentInputCheck = false
-    @Published var navigatorSelection: Set<UUID> = []
+    // 当前页始终属于选区。显式多选与页面一起撤销，普通换页自动清空附加选择。
+    var navigatorSelection: Set<UUID> {
+        get { state.additionalPageIDs.union([pageID]) }
+        set { state.additionalPageIDs = newValue.subtracting([pageID]) }
+    }
     @Published var lockAspectRatio = false
     var timelineAudition = TimelineAudition()
-    private var visualizerPreviewReceiver: ExternalFrameReceiver?
+    private var visualizerPreviewReceiver: ExternalFrameLease?
     private var returnLayer: UUID?
     private var returnInspector: InspectorTab = .page
     private var returnZoom = 1.0
@@ -116,8 +136,27 @@ final class EditorStore: ObservableObject {
         }
         return .stopped
     }
+    var hasVisualizerPreview: Bool { visualizerPreviewReceiver != nil }
+    func applyingVisualizerPreview(to frame: RenderFrame) -> RenderFrame {
+        var result = frame
+        let receiver = visualizerPreviewReceiver
+        let layers = frame.page.layers
+        result.visualizerFrame = { id in
+            guard let config = layers.first(where: { $0.id == id })?.visualizer,
+                  config.style == .externalFeed,
+                  config.externalSource.socketPath.trimmingCharacters(in: .whitespacesAndNewlines) == receiver?.socketPath else { return nil }
+            return receiver?.latestFrame(idleTimeout: config.externalSource.idleTimeout)
+        }
+        return result
+    }
+    func stopVisualizerPreview() {
+        guard let receiver = visualizerPreviewReceiver else { return }
+        receiver.stop()
+        visualizerPreviewReceiver = nil
+        objectWillChange.send()
+    }
     func applyVisualizerSocketPath(_ rawPath: String, for layerID: UUID) {
-        guard let index = page.layers.firstIndex(where: { $0.id == layerID }) else { return }
+        guard let index = page.layers.firstIndex(where: { $0.id == layerID && $0.kind == .visualizer }) else { return }
         let path = rawPath.trimmingCharacters(in: .whitespacesAndNewlines)
         var copy = page.layers[index]
         var config = copy.visualizer ?? VisualizerConfig()
@@ -130,10 +169,10 @@ final class EditorStore: ObservableObject {
             issue = L("无效的本地套接字路径：须以 / 开头且不超过 103 字节。", "Invalid local socket path: must start with / and be at most 103 bytes.")
             return
         }
-        let receiver = ExternalFrameReceiver()
         do {
-            try receiver.start(socketPath: path)
+            let receiver = try ExternalFrameLease(socketPath: path)
             visualizerPreviewReceiver = receiver
+            objectWillChange.send()
             showInfo(L("正在监听本地套接字", "Listening on local socket"))
         } catch {
             issue = error.localizedDescription
@@ -191,9 +230,13 @@ final class EditorStore: ObservableObject {
     weak var cropView: MediaCropView?
     private var textBaseline: EditSnapshot?
     private var redoBeforeInsert: [EditStep]?
-    @Published var playhead = 0.0
+    @Published var playhead = 0.0 {
+        didSet { if timelineAudition.playing { timelineAudition.seekIfNeeded(to: playhead) } }
+    }
     @Published var zoom = 1.0
-    @Published var activeSheet: EditorSheet?
+    @Published var activeSheet: EditorSheet? {
+        didSet { if activeSheet != nil { timelineAudition.stop() } }
+    }
     @Published var replacementTrack: UUID?
     private var queuedMusicPage: UUID?
     func requestScoreMusicChange() {
@@ -544,6 +587,9 @@ final class EditorStore: ObservableObject {
         var next = before
         body(&next)
         next.normalizeLayerSelection()
+        if !next.additionalPageIDs.isEmpty {
+            next.additionalPageIDs.formIntersection(next.project.pages.map(\.id))
+        }
         if final {
             let original = dragging?.start ?? before
             dragging = nil
@@ -575,7 +621,7 @@ final class EditorStore: ObservableObject {
     }
     private func restore(_ value: EditSnapshot) {
         stopSimulation()
-        if pageID != value.pageID { playhead = 0 }
+        if pageID != value.pageID { timelineAudition.stop(); playhead = 0 }
         state = value; normalizeInspector(); refreshDirty()
     }
     func selectPage(_ id: UUID) {
@@ -594,24 +640,22 @@ final class EditorStore: ObservableObject {
             return
         }
         if modifiers.contains(.command) {
-            if navigatorSelection.isEmpty { navigatorSelection = [pageID] }
-            if !navigatorSelection.insert(id).inserted && navigatorSelection.count > 1 {
-                navigatorSelection.remove(id)
-                if pageID == id, let next = navigatorSelection.first { selectPageKeepNavSelection(next) }
+            var selection = navigatorSelection
+            if selection.contains(id) && selection.count > 1 {
+                selection.remove(id)
+                if pageID == id, let next = ordered.first(where: selection.contains) { selectPage(next) }
             } else {
-                selectPageKeepNavSelection(id)
+                selection.insert(id)
+                selectPage(id)
             }
+            navigatorSelection = selection
             return
         }
         selectPage(id)
     }
-    private func selectPageKeepNavSelection(_ id: UUID) {
-        let kept = navigatorSelection
-        selectPage(id)
-        navigatorSelection = kept
-    }
     func duplicateSelectedNavigatorPages() {
-        let ids = navigatorSelection.isEmpty ? [pageID] : project.pages.map(\.id).filter { navigatorSelection.contains($0) }
+        let selection = navigatorSelection
+        let ids = project.pages.map(\.id).filter(selection.contains)
         guard canStructure, !ids.isEmpty else { return }
         stopSimulation()
         var insertedIDs: Set<UUID> = []
@@ -634,7 +678,7 @@ final class EditorStore: ObservableObject {
         navigatorSelection = insertedIDs
     }
     func deleteSelectedNavigatorPages() {
-        let ids = navigatorSelection.isEmpty ? Set([pageID]) : navigatorSelection
+        let ids = navigatorSelection
         guard canStructure, ids.count < project.pages.count else {
             issue = L("演出中至少要保留一个页面。", "A show must have at least one slide.")
             return
@@ -674,6 +718,7 @@ final class EditorStore: ObservableObject {
                 s.project.acts[destAct].scenes[destScene].pages.insert(page, at: index + offset)
             }
         }
+        if !ids.contains(pageID), let first = ordered.first { selectPage(first) }
         navigatorSelection = Set(ordered)
         normalizeInspector()
     }

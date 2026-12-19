@@ -23,4 +23,6 @@ If the pulse feels out of sync during rehearsal, listen to how the mismatch beha
 
 Keep in mind that beat values or analysis results applied to one layer do not automatically update sibling layers on the slide, and lowering **Strength** tames overly dramatic motion right away.
 
+For continuous music visualization, choose Insert → Visualizer, select an audio source, style and smoothing, and arrange layers to keep subtitles and scores readable. External feeds also require checking the connection path, status and signal-loss fallback; verify reconnection when moving from editor preview to playback. Check clarity and latency on the real venue display.
+
 > Turn off **Animate to the Main Track** whenever you want to remove beat motion without disturbing a layer’s trigger—clicking **Reset to Timeline & Remove Beat Motion** clears both beat motion and the layer’s trigger together.

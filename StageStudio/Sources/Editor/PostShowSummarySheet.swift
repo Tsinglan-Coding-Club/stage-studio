@@ -21,6 +21,27 @@ enum PostShowAnalytics {
         var suggestedOffsetDeltaMS: Double?
     }
 
+    struct ProblemLocation: Equatable, Hashable, Identifiable {
+        var page: Int
+        var bar: Int
+        var player: Int
+        var id: Self { self }
+    }
+
+    static func problemLocations(_ samples: [RhythmJudgmentSample]) -> [ProblemLocation] {
+        var counts: [ProblemLocation: Int] = [:]
+        for sample in samples where sample.kind == "miss" || sample.kind == "extra" {
+            guard let bar = sample.bar else { continue }
+            counts[ProblemLocation(page: sample.page, bar: bar, player: sample.player), default: 0] += 1
+        }
+        return counts.keys.sorted {
+            if counts[$0] != counts[$1] { return counts[$0]! > counts[$1]! }
+            if $0.page != $1.page { return $0.page < $1.page }
+            if $0.bar != $1.bar { return $0.bar < $1.bar }
+            return $0.player < $1.player
+        }.prefix(8).map { $0 }
+    }
+
     struct Summary: Equatable {
         var samples: [RhythmJudgmentSample]
         var hits: Int
@@ -279,7 +300,7 @@ struct PostShowSummarySheet: View {
                     scatterCard(log: log, summary: summary)
                     playerBreakdown(summary)
                     if !summary.problemBars.isEmpty {
-                        problemBarStrip(log: log, bars: summary.problemBars)
+                        problemBarStrip(log: log, locations: PostShowAnalytics.problemLocations(summary.samples))
                     }
                 }.padding(18)
             }
@@ -365,10 +386,10 @@ struct PostShowSummarySheet: View {
         let hitSamples = summary.samples.filter { $0.errorMS != nil }
         let maxBar = max(1, hitSamples.compactMap(\.bar).max() ?? 1)
         let maxTime = max(1.0, hitSamples.map(\.pageTime).max() ?? 1.0)
-        let useBars = hitSamples.contains { $0.bar != nil }
+        let useBars = !hitSamples.isEmpty && hitSamples.allSatisfy { $0.bar != nil }
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(useBars ? L("小节 × 拍掌误差散点图（ms）", "Bar vs. Timing Error (ms)")
+                Text(useBars ? L("正式谱面小节 × 拍掌误差（ms）", "Score Bar vs. Timing Error (ms)")
                              : L("时间 × 拍掌误差散点图（ms）", "Time vs. Timing Error (ms)"))
                     .font(.system(size: 12.5, weight: .semibold))
                 Spacer()
@@ -377,6 +398,11 @@ struct PostShowSummarySheet: View {
                     legendDot("B", Self.playerColors[1])
                     legendDot("C", Self.playerColors[2])
                 }
+            }
+            if useBars, let sample = hitSamples.first, let score = sample.bar, let track = sample.trackBar {
+                Text(L("首次命中 · 第 \(sample.page + 1) 页 · 正式第 \(score) 小节 · 原曲第 \(track) 小节",
+                       "First hit · Slide \(sample.page + 1) · Score bar \(score) · Track bar \(track)"))
+                    .font(.system(size: 10.5)).foregroundStyle(StudioStyle.faint)
             }
             if hitSamples.isEmpty {
                 Text(L("本场无带误差毫秒值的命中数据。", "No hit samples with timing error in this session."))
@@ -465,39 +491,23 @@ struct PostShowSummarySheet: View {
         }
     }
 
-    private func problemBarStrip(log: PerformanceLog, bars: [Int]) -> some View {
+    private func problemBarStrip(log: PerformanceLog, locations: [PostShowAnalytics.ProblemLocation]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(L("问题小节快捷跳转（点击打开谱面编辑器）", "Jump to Problem Bars (Opens Score Editor)"))
+            Text(L("问题正式谱面小节（点击打开对应声部）", "Problem Score Bars (Open Player Part)"))
                 .font(.system(size: 11.5, weight: .semibold)).foregroundStyle(StudioStyle.muted)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    ForEach(bars, id: \.self) { bar in
-                        Button(L("第 \(bar) 小节", "Bar \(bar)")) {
-                            jumpToScore(log: log, bar: bar)
+                    ForEach(locations) { location in
+                        Button(L("第 \(location.page + 1) 页 · 谱面 \(location.bar) · \(DeviceSnapshot.playerName(location.player))",
+                                 "Slide \(location.page + 1) · Score \(location.bar) · \(DeviceSnapshot.playerName(location.player))")) {
+                            if let page = log.currentPageIndex(for: location.page, in: model.project) {
+                                model.openReplayScore(pageIndex: page, bar: location.bar, player: location.player)
+                            }
                         }.buttonStyle(StudioButtonStyle(compact: true))
+                         .disabled(log.currentPageIndex(for: location.page, in: model.project) == nil)
                     }
                 }
             }
-        }
-    }
-
-    private func jumpToScore(log: PerformanceLog, bar: Int) {
-        let targetPage = pageFilter ?? log.judgments.first(where: { $0.bar == bar })?.page
-        if let idx = targetPage, model.project.pages.indices.contains(idx) {
-            let page = model.project.pages[idx]
-            if page.game != nil {
-                model.state.pageID = page.id
-                model.info = L("已定位到第 \(idx + 1) 页（建议检查第 \(bar) 小节）",
-                               "Selected slide \(idx + 1) (check bar \(bar))")
-                dismiss()
-                DispatchQueue.main.async { model.openGameTool(0) }
-                return
-            }
-        }
-        if model.page.game != nil {
-            model.info = L("建议检查第 \(bar) 小节", "Check bar \(bar)")
-            dismiss()
-            DispatchQueue.main.async { model.openGameTool(0) }
         }
     }
 

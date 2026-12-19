@@ -28,6 +28,6 @@ struct PresenterAudioRoute: View {
         AudioDeviceProfile.read()?.name
     }
     static func resolvedOutputName(preferredUID: String?) -> String? {
-        AudioDeviceProfile.resolve(preferredUID: preferredUID)?.name
+        AudioDeviceProfile.route(preferredUID: preferredUID).warning ?? AudioDeviceProfile.resolve(preferredUID: preferredUID)?.name
     }
 }

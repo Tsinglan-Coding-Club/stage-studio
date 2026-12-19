@@ -69,6 +69,8 @@ final class ExternalFrameReceiver: @unchecked Sendable {
     private var wakeWriteFD: Int32 = -1
     private var activeSocketPath: String?
     private var ownsSocketFile = false
+    private var socketIdentity: (dev_t, ino_t)?
+    private let lifecycleLock = NSRecursiveLock()
     private var running = false
     private var workerThread: Thread?
     private var workerDone: DispatchSemaphore?
@@ -111,6 +113,8 @@ final class ExternalFrameReceiver: @unchecked Sendable {
 
     /// 启动本地 Unix 域套接字监听。如正在监听其他路径，会先安全停止并清理旧套接字文件。
     func start(socketPath rawPath: String) throws {
+        lifecycleLock.lock()
+        defer { lifecycleLock.unlock() }
         stop()
 
         let path = rawPath.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -123,14 +127,13 @@ final class ExternalFrameReceiver: @unchecked Sendable {
             throw ExternalFrameReceiverError.invalidPath(path)
         }
 
-        // 若路径已存在，仅当其为陈旧套接字文件时才允许清理，绝不误删普通文件。
+        // Never unlink an existing endpoint: it may belong to another live process.
         var st = stat()
         if lstat(path, &st) == 0 {
-            if (st.st_mode & S_IFMT) == S_IFSOCK {
-                Darwin.unlink(path)
-            } else {
+            if (st.st_mode & S_IFMT) != S_IFSOCK {
                 throw ExternalFrameReceiverError.existingNonSocket(path)
             }
+            throw ExternalFrameReceiverError.bindFailed(L("套接字路径已被占用", "Socket path is already occupied"))
         }
 
         let fd = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
@@ -159,13 +162,16 @@ final class ExternalFrameReceiver: @unchecked Sendable {
             throw ExternalFrameReceiverError.bindFailed(reason)
         }
 
+        var boundStat = stat()
+        let identity: (dev_t, ino_t)? = lstat(path, &boundStat) == 0 ? (boundStat.st_dev, boundStat.st_ino) : nil
+
         // 仅允许当前用户连接此本机套接字。
         Darwin.chmod(path, 0o600)
 
         guard Darwin.listen(fd, 4) == 0 else {
             let reason = Self.errnoString()
             Darwin.close(fd)
-            Darwin.unlink(path)
+            Self.removeOwnedPath(path, identity: identity)
             throw ExternalFrameReceiverError.listenFailed(reason)
         }
 
@@ -173,7 +179,7 @@ final class ExternalFrameReceiver: @unchecked Sendable {
         guard Darwin.pipe(&pipeFDs) == 0 else {
             let reason = Self.errnoString()
             Darwin.close(fd)
-            Darwin.unlink(path)
+            Self.removeOwnedPath(path, identity: identity)
             throw ExternalFrameReceiverError.socketFailed(reason)
         }
         // 将唤醒管道设为非阻塞，避免多次写入阻塞 stop()。
@@ -186,6 +192,7 @@ final class ExternalFrameReceiver: @unchecked Sendable {
         wakeWriteFD = pipeFDs[1]
         activeSocketPath = path
         ownsSocketFile = true
+        socketIdentity = identity
         running = true
         currentFailure = nil
         latestImage = nil
@@ -212,6 +219,8 @@ final class ExternalFrameReceiver: @unchecked Sendable {
 
     /// 停止监听、关闭所有连接并清理本实例创建的套接字文件。
     func stop() {
+        lifecycleLock.lock()
+        defer { lifecycleLock.unlock() }
         lock.lock()
         let wasRunning = running
         running = false
@@ -224,7 +233,12 @@ final class ExternalFrameReceiver: @unchecked Sendable {
         let wRead = wakeReadFD
         wakeReadFD = -1
         let pathToRemove = ownsSocketFile ? activeSocketPath : nil
+        let identity = socketIdentity
+        socketIdentity = nil
         ownsSocketFile = false
+        latestImage = nil
+        hasReceivedAnyFrame = false
+        currentFrameSize = nil
         activeSocketPath = nil
         connectedClients = 0
         let thread = workerThread
@@ -240,13 +254,12 @@ final class ExternalFrameReceiver: @unchecked Sendable {
         }
         if cfd >= 0 {
             Darwin.shutdown(cfd, SHUT_RDWR)
-            Darwin.close(cfd)
         }
         if lfd >= 0 {
             Darwin.close(lfd)
         }
         if let path = pathToRemove {
-            Darwin.unlink(path)
+            Self.removeOwnedPath(path, identity: identity)
         }
 
         // 确保后台线程不再引用 wakeReadFD 后再关闭该描述符。
@@ -255,6 +268,15 @@ final class ExternalFrameReceiver: @unchecked Sendable {
         }
         if wRead >= 0 {
             Darwin.close(wRead)
+        }
+    }
+
+    private static func removeOwnedPath(_ path: String, identity: (dev_t, ino_t)?) {
+        guard let identity else { return }
+        var current = stat()
+        if lstat(path, &current) == 0, current.st_dev == identity.0,
+           current.st_ino == identity.1, (current.st_mode & S_IFMT) == S_IFSOCK {
+            Darwin.unlink(path)
         }
     }
 
@@ -431,6 +453,7 @@ final class ExternalFrameReceiver: @unchecked Sendable {
             if let image = Self.makeCGImage(width: width, height: height, bgraBytes: data) {
                 let now = ProcessInfo.processInfo.systemUptime
                 lock.lock()
+                guard running else { lock.unlock(); break }
                 latestImage = image
                 lastFrameTime = now
                 hasReceivedAnyFrame = true

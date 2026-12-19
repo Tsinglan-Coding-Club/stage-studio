@@ -32,9 +32,9 @@ enum StageSignalSimulator {
         switch mode {
         case .standard: return image
         case .stretch1080p:
-            // 1920x600 simulates 1080p signal horizontally squeezed to 5/9 width for 32:10 output
-            targetWidth = 600
-            targetHeight = 600
+            // Resample to the actual signal raster, then restore the stage aspect ratio for display.
+            targetWidth = 1920
+            targetHeight = 1080
         case .theatreDistance:
             targetWidth = 640
             targetHeight = 200

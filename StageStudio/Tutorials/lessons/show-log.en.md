@@ -13,10 +13,12 @@ Save a timestamped CSV log right after a rehearsal or live performance so you ca
 
 Open the CSV to view the header summary—show title, start timestamp, audio mode, and Mac system details—followed by chronological rows listing total elapsed seconds, slide number, slide-relative seconds, event category, and event details. Spot your blackout and slide-advance rows to verify you are looking at the right run.
 
-Detailed log rows live only in local memory for the **single most recent** rehearsal or performance, meaning the moment you start a new run, the previous log is replaced. Whenever you are comparing two passes, export the CSV immediately after each run finishes using distinct filenames.
+Stage Studio keeps the latest 30 logs on this Mac by default. Export Last Show Log uses the latest run. Save each CSV under its own name for longer comparisons. Jumping to a problem bar requires a log with slide IDs and a slide that still exists.
 
 ## Know what software logs can and cannot prove
 
 Each exported log stores up to 60,000 detail rows; if a marathon session exceeds that cap, the file reports how many rows were omitted while summary totals still reflect the entire run. Pair your CSV with written notes on hardware models, signal routing, and what the crew actually saw or heard in the room.
+
+Choose Show → Rehearsal Review & History… to inspect player results and problem bars. Review uses formal score bars, which may differ from track bars; click a problem bar to inspect its part. Unlock a locked console with `⌃⌘L` before exiting.
 
 > Software clock intervals and input-queue counts reflect internal app processing—they cannot by themselves prove physical projector frame drops, dropped wireless controller packets, or acoustic delay at a performer’s ear, which must be measured on site with documented methods.

@@ -121,6 +121,56 @@ import Foundation
         try expect(!FileManager.default.fileExists(atPath: socketPath), "停止时自动清理 Unix 套接字文件")
     }
 
+    // Regression: a competing receiver must never remove a live endpoint.
+    do {
+        let path = "/tmp/ss-owner-\(UUID().uuidString).sock"
+        let owner = ExternalFrameReceiver()
+        defer { owner.stop() }
+        try owner.start(socketPath: path)
+        let competitor = ExternalFrameReceiver()
+        var rejected = false
+        do { try competitor.start(socketPath: path) } catch { rejected = true }
+        competitor.stop()
+        try expect(rejected && owner.isRunning && FileManager.default.fileExists(atPath: path),
+                   "第二个接收器拒绝占用路径且不删除活动监听")
+        // Replacing the pathname must not grant the old receiver ownership of the replacement.
+        unlink(path)
+        try Data("replacement".utf8).write(to: URL(fileURLWithPath: path))
+        owner.stop()
+        try expect(FileManager.default.fileExists(atPath: path), "停止仅清理本实例 inode，不删除替换文件")
+        try FileManager.default.removeItem(atPath: path)
+        try expect(owner.latestFrame() == nil && owner.status() == .stopped, "停止清空帧缓存与运行状态")
+    }
+    do {
+        let path = "/tmp/ss-lease-\(UUID().uuidString).sock"
+        let preview = try ExternalFrameLease(socketPath: path)
+        let show = try ExternalFrameLease(socketPath: "  " + path + "  ")
+        preview.stop()
+        preview.stop()
+        try expect(show.status(idleTimeout: 2) == .listening && FileManager.default.fileExists(atPath: path),
+                   "预览释放两次也不影响演出的共享监听")
+        show.stop()
+        try expect(!FileManager.default.fileExists(atPath: path), "最后一个使用者释放后清理监听")
+    }
+    do {
+        let loud = AudioSpectrumSnapshot(bands: [1, 1], rms: 1, peak: 1, beatPulse: 1)
+        let quiet = AudioSpectrumSnapshot.silent(bandCount: 2)
+        var smooth = VisualizerSpectrumFilter(), immediate = VisualizerSpectrumFilter()
+        var config = VisualizerConfig(); config.smoothing = 0.9
+        var fast = config; fast.smoothing = 0
+        _ = smooth.update(loud, at: 0, config: config)
+        _ = immediate.update(loud, at: 0, config: fast)
+        let held = smooth.update(quiet, at: 1.0 / 60, config: config)
+        let fresh = immediate.update(quiet, at: 1.0 / 60, config: fast)
+        try expect(held.rms > 0.8 && fresh.rms == 0, "每图层平滑度独立生效")
+        try expect(smooth.update(quiet, at: 1.0 / 60, config: config) == held, "相同时间的双监看不重复平滑")
+        try expect(smooth.update(quiet, at: 2, config: config).rms == 0, "跳转清除旧平滑状态")
+        config.sourceTrackID = UUID()
+        try expect(smooth.update(loud, at: 2.01, config: config).rms == 1, "更换音轨后清除旧平滑状态")
+        let silent = SilentTransport(clock: { 0 })
+        try expect(silent.currentAudioSpectrum(for: UUID()) == nil, "未提供指定音轨时不误用公共频谱")
+    }
+
     // 4. VisualizerRenderer.draw offscreen rendering across all 4 styles
     do {
         let width = 160, height = 80

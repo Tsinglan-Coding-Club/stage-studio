@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import Combine
 
 @MainActor func runV15ScoreAndCaptionTests() throws {
     // SCORE-04: ScoreBarRepair across 4/4 and 3/4 meters
@@ -55,6 +56,65 @@ import Foundation
                                          meter: 4, gridDenominator: 16, style: .compactRests)
     try expect(abs(ScoreBarRepair.totalBeats(q16[0]) - 4.0) < 1e-8 && q16[0][0].denominator == 16,
                "1/16 网格保留十六分时值")
+
+    // 曲中变速、非零起点与慢放仍使用同一个媒体时间轴。
+    let changingMap = try RhythmTempoMap(bpm: 120, firstBeat: 2,
+                                         points: [RhythmTempoPoint(beat: 4, bpm: 60)])
+    let captureStart = changingMap.time(atBeat: 4)
+    let captureEnd = changingMap.time(atBeat: 8)
+    try expect(abs(captureEnd - captureStart - 4) < 1e-8, "录制范围使用变速后的四秒而非固定 BPM 的两秒")
+    let mediaTap = ScoreTapCaptureTiming.mediaTime(position: 12.2, age: 0.2, rate: 0.5,
+                                                   wallClock: true, clockStart: 10, mediaStart: captureStart)
+    try expect(abs(mediaTap - changingMap.time(atBeat: 5)) < 1e-8, "无音频慢放时将主机时间按倍率换回媒体时间")
+    let audioTap = ScoreTapCaptureTiming.mediaTime(position: captureStart + 1.1, age: 0.2, rate: 0.5,
+                                                   wallClock: false, clockStart: 0, mediaStart: captureStart)
+    try expect(abs(audioTap - mediaTap) < 1e-8, "音频慢放按倍率补偿输入事件年龄")
+    let changedBars = ScoreTapQuantizer.quantize(taps: [mediaTap], tempoMap: changingMap,
+                                                startBar: 1, barCount: 1, meter: 4)
+    try expect(ScoreEnsembleOnsets.beats(in: changedBars, bar: 0) == [1], "非零小节录谱按完整速度图量化到第二拍")
+    try expect(ScoreTapCaptureTiming.target(input: 2, selected: 0, allPlayers: true, playerCount: 3) == 2,
+               "全员录谱保留手柄 C 的声部归属")
+    try expect(ScoreTapCaptureTiming.target(input: 3, selected: 0, allPlayers: true, playerCount: 3) == nil,
+               "无效声部不挤入其他玩家")
+
+    let source = try EditorStore.blank()
+    source.activeSheet = .gameEditor
+    var buffers = [[Double]](repeating: [], count: 3)
+    let listener = NotificationCenter.default.publisher(for: .init("StageStudioCalibrationPress")).sink { event in
+        guard let input = event.userInfo?["player"] as? Int, let time = event.object as? Double,
+              let target = ScoreTapCaptureTiming.target(input: input, selected: 0, allPlayers: true, playerCount: 3) else { return }
+        buffers[target].append(time)
+    }
+    source.handlePress(1, time: changingMap.time(atBeat: 5))
+    source.handlePress(2, time: changingMap.time(atBeat: 6))
+    listener.cancel()
+    var combined = RhythmConfig()
+    combined.playerCount = 3
+    combined.players = Array(repeating: RhythmPlayerConfig(), count: 3)
+    try combined.setPhrase([[half, half], [half, half]], for: 0)
+    try combined.linkPhrase(of: 1, to: 0)
+    try combined.linkPhrase(of: 2, to: 0)
+    let originalPart = combined.players[0].phrase
+    let count = try ScoreTapQuantizer.applyRecording(buffers, to: &combined, selected: 0, allPlayers: true,
+        tempoMap: changingMap, startBar: 1, barCount: 1, grid: 16, style: .compactRests)
+    try expect(count == 2 && combined.players[0].phrase == originalPart,
+               "合录没有 A 输入时保留 A 的原谱，包括与 B/C 共用的乐句")
+    try expect(ScoreEnsembleOnsets.beats(in: combined.players[1].phrase, bar: 1) == [1] &&
+               ScoreEnsembleOnsets.beats(in: combined.players[2].phrase, bar: 1) == [2],
+               "两只手柄从编辑器通知到合录写回分别落在 B、C 的第二拍和第三拍")
+    var tiedQuarter = quarter
+    tiedQuarter.tieToNext = true
+    let tiedPhrase = [[tiedQuarter, quarter, RhythmNote(denominator: 2, isRest: true)],
+                      [RhythmNote(denominator: 1, isRest: false, tieToNext: true)],
+                      [quarter, RhythmNote(denominator: 2, isRest: true), quarter]]
+    try expect(ScoreEnsembleOnsets.beats(in: tiedPhrase, bar: 0) == [0], "合拍线跳过小节内延音后半段")
+    try expect(ScoreEnsembleOnsets.beats(in: tiedPhrase, bar: 2) == [3], "合拍线跳过跨小节延音后保留独立起音")
+    var tiedConfig = RhythmConfig()
+    tiedConfig.playerCount = 1
+    try tiedConfig.setPhrase(tiedPhrase, for: 0)
+    let tiedMIDI = try MIDIScoreIO.read(MIDIScoreIO.write(config: tiedConfig))
+    try expect(tiedMIDI.tracks[0].notes.map(\.tick) == [0, 1920, 5280], "MIDI 延音链仅导出首音 Note On")
+    try expect(tiedMIDI.tracks[0].notes.map(\.durationTicks) == [960, 2400, 480], "MIDI 延音跨小节保留完整时长")
 
     // SCORE-03: MIDIScoreIO SMF Type 1 round-trip, chord folding, invalid header
     var score = RhythmConfig()
@@ -134,8 +194,8 @@ import Foundation
 
     let squeezed = StageSignalSimulator.process(testImg, mode: .stretch1080p)
     let squeezeRep = squeezed.representations.first
-    try expect(squeezed.size == inputSize && squeezeRep?.pixelsWide == 600 && squeezeRep?.pixelsHigh == 600,
-               "stretch1080p 保持逻辑尺寸并将像素模拟压缩为 600x600")
+    try expect(squeezed.size == inputSize && squeezeRep?.pixelsWide == 1920 && squeezeRep?.pixelsHigh == 1080,
+               "stretch1080p 保持逻辑尺寸并将像素模拟压缩为 1920x1080")
 
     let distance = StageSignalSimulator.process(testImg, mode: .theatreDistance)
     let distRep = distance.representations.first

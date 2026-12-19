@@ -19,4 +19,6 @@ Press `Esc` when finished to return to the editor; if you want to compare two re
 
 Local rehearsal normally keeps everything right on this Mac rather than driving an external audience screen, and **Silent Rehearsal** intentionally mutes audio—which means silent runs cannot verify venue speaker levels, performer stage monitoring, or hardware audio latency. Whenever you are ready to check real venue sound, exit rehearsal, open **Devices & Output** to clear **Silent Rehearsal**, and run `⌥⌘R` through the actual venue audio system (remember that single-slide `⌘↩` previews never test end-to-end show transitions).
 
+If the console is locked, press `⌃⌘L` to unlock before using `Esc` or `⌘.` to exit. A missing preferred interface blocks playback instead of silently falling back; reconnect it or explicitly choose another output in Devices & Output.
+
 > Practice two quiet `⌥⌘R` passes on your laptop before load-in so `N`, `→`, and `B` blackout feel second nature once you sit down at the venue console.

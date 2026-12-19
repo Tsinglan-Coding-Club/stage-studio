@@ -4,6 +4,8 @@ import SwiftUI
 struct VisualizerInspector: View {
     @Binding var config: VisualizerConfig
     var status: ExternalFrameStatus = .stopped
+    var audioTracks: [StageLayer] = []
+    var onStopListening: (() -> Void)? = nil
     var audioSourceName: String? = nil
     var onApplySocketPath: ((String) -> Void)? = nil
 
@@ -19,17 +21,16 @@ struct VisualizerInspector: View {
                 .frame(width: 150)
             }
 
-            if let source = audioSourceName {
-                PropertyRow(L("音频来源", "Audio Source")) {
-                    Text(source)
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(StudioStyle.white)
-                        .lineLimit(1)
-                        .help(source)
-                }
-            } else if config.style != .externalFeed {
-                Text(L("默认跟随本页首条可播放音乐轨道。", "Follows the first playable music track on this slide."))
-                    .studioText()
+            PropertyRow(L("音频来源", "Audio Source")) {
+                Picker(L("音频来源", "Audio Source"), selection: $config.sourceTrackID) {
+                    Text(L("自动选择", "Automatic")).tag(nil as UUID?)
+                    ForEach(audioTracks) { track in
+                        Text(track.name).tag(Optional(track.id))
+                    }
+                    if let id = config.sourceTrackID, !audioTracks.contains(where: { $0.id == id }) {
+                        Text(L("音轨已丢失", "Missing track")).tag(Optional(id))
+                    }
+                }.labelsHidden()
             }
 
             if config.style != .externalFeed || config.externalSource.fallback == .spectrumBars {
@@ -147,6 +148,11 @@ struct VisualizerInspector: View {
                 }
                 .buttonStyle(StudioButtonStyle(compact: true))
                 .disabled(!config.externalSource.isValidSocketPath)
+            }
+
+            if let onStopListening {
+                Button(L("停止预览监听", "Stop Preview Listener"), action: onStopListening)
+                    .buttonStyle(StudioButtonStyle(compact: true))
             }
 
             NumericBox(

@@ -12,6 +12,7 @@ struct RenderFrame {
     var blackout = false
     var blackoutFadeDuration: Double = 0
     var visualizerSpectrum: AudioSpectrumSnapshot? = nil
+    var visualizerSpectra: [UUID: AudioSpectrumSnapshot] = [:]
     var visualizerFrame: ((UUID) -> CGImage?)? = nil
     var magicMove: MagicMoveSnapshot?
     var program: ProgramStamp?
@@ -95,7 +96,7 @@ enum StageRenderer {
                 frame.drawGame?(c)
             case .visualizer:
                 let config = layer.visualizer ?? VisualizerConfig()
-                let snapshot = frame.visualizerSpectrum ?? .silent(bandCount: config.barCount)
+                let snapshot = frame.visualizerSpectra[layer.id] ?? frame.visualizerSpectrum ?? .silent(bandCount: config.barCount)
                 let external = frame.visualizerFrame?(layer.id)
                 VisualizerRenderer.draw(config: config, snapshot: snapshot, externalFrame: external,
                                         time: frame.time, in: rect, context: c)

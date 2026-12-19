@@ -13,6 +13,7 @@ struct DeviceSnapshot: Equatable {
     var topology = DisplayTopology(displays: [:], control: nil, verified: false)
     var selection: UInt32?
     var audioName: String?
+    var audioWarning: String?
     var audioProfile: AudioDeviceProfile?
     var silent = false
     var assignments = ControllerAssignments()
@@ -27,9 +28,10 @@ struct DeviceSnapshot: Equatable {
                           width: mode?.pixelWidth ?? Int(screen.frame.width),
                           height: mode?.pixelHeight ?? Int(screen.frame.height))
         }
-        let audio = AudioDeviceProfile.resolve(preferredUID: model.preferredAudioUID) ?? AudioDeviceProfile.read()
+        let route = AudioDeviceProfile.route(preferredUID: model.preferredAudioUID)
+        let audio = route.missingPreferred ? nil : route.output
         return Self(screens: screens, topology: topology, selection: model.displayNumber,
-                    audioName: audio?.name, audioProfile:audio, silent: model.silent,
+                    audioName: audio?.name, audioWarning: route.warning, audioProfile:audio, silent: model.silent,
                     assignments: model.hub?.assignments ?? ControllerAssignments())
     }
 
@@ -219,7 +221,6 @@ struct DeviceSheet: View {
                     get: { model.preferredAudioUID },
                     set: { uid in
                         model.preferredAudioUID = uid
-                        model.savePreferredAudioUID?(uid)
                         snapshot = DeviceSnapshot.read(model)
                     }
                 )) {
@@ -235,6 +236,9 @@ struct DeviceSheet: View {
                         Text(L("已断开 · \(chosen)", "Disconnected · \(chosen)")).tag(Optional(chosen))
                     }
                 }.labelsHidden().frame(maxWidth: 230)
+            }
+            if let warning = snapshot.audioWarning {
+                Text(warning).font(.system(size: 12)).foregroundStyle(StudioStyle.amber)
             }
             if let route = snapshot.audioProfile, !route.formatDescription.isEmpty {
                 Text(route.formatDescription).monospacedDigit().studioText()
@@ -313,8 +317,8 @@ struct DeviceSheet: View {
                     }
                 }
             } else {
-                Text(L("保存当前声卡、延迟补偿、画面压缩和去抖设置，方便巡演或彩排一键切换。",
-                       "Save audio device, latency offset, scaling, and debounce settings for quick recall."))
+                Text(L("保存当前声卡、补偿、观众屏、安全框、边缘遮挡、画面压缩、SDL 键号和去抖设置，方便巡演或彩排切换。",
+                       "Save audio device, latency offset, audience display, safe frame, edge mask, scaling, controller button and debounce for quick recall."))
                     .studioText()
             }
         }

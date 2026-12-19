@@ -189,6 +189,25 @@ extension EditorStore {
             updateGame(game, media: [asset])
         }
     }
+    func openReplayScore(pageIndex: Int, bar: Int, player: Int) {
+        guard self.player == nil, project.pages.indices.contains(pageIndex) else { return }
+        let target = project.pages[pageIndex]
+        if activeSheet == .postShowSummary {
+            studioUI.schedule(for: self) { [weak self] in
+                guard let self, let index = self.project.pages.firstIndex(where: { $0.id == target.id }) else { return }
+                self.openReplayScore(pageIndex: index, bar: bar, player: player)
+            }
+            activeSheet = nil
+            return
+        }
+        guard canOpenEditorTool, target.game?.typeID == ClapGameModule.typeID else { return }
+        selectPage(target.id)
+        openGameTool(0)
+        let destination = tabs?.activeTool?.editor ?? self
+        guard destination.pageID == target.id, destination.activeSheet == .gameEditor else { return }
+        destination.scoreReviewTarget = ScoreReviewTarget(player: player, bar: bar)
+    }
+
     func gameEditor() throws -> AnyView {
         guard let game = toolTab?.source.game ?? page.game else { throw StudioError.invalid(L("此页没有游戏。", "This slide has no game.")) }
         let module = try GameRegistry.standard.require(game.typeID)
@@ -204,6 +223,7 @@ extension EditorStore {
             do { try module.validation(edited, duration: self.assets.musicDuration(on: self.page)); self.showInfo(L("已更新玩法", "Game settings updated")) }
             catch { self.issue = L("设置已保存到草稿，请在演出前修正。\n", "Settings saved as a draft. Fix these issues before presenting.\n") + error.localizedDescription }
         }, tryExcerpt: { [weak self] latest in self?.tryGameDraft(latest) })
+        context.scoreReviewTarget = scoreReviewTarget
         context.musicTitle = project.assets.first(where: { $0.id == page.musicLayer?.assetID })?.name
         if module.requiresMusic, page.musicLayer?.locked != true {
             context.changeMusic = { [weak self] in
@@ -298,6 +318,7 @@ extension EditorStore {
         guard welcome == nil, player == nil, toolIsActive else { return }
         if let tabs, tabs.focused !== self { return }
         if toolTab != nil && mode != .local { return }
+        timelineAudition.stop()
         if !fromFirst && showPageBrowser {
             guard let target = currentCommandPage else { return }
             selectPage(target.id)
@@ -351,7 +372,7 @@ extension EditorStore {
     }
     /// 菜单、关闭窗口和控制台共用同一个出口。等待确认时不暂停、不撤回观众画面。
     func requestPlaybackExit() {
-        guard let player else { return }
+        guard let player, !consoleLocked else { return }
         if player.mode == .show && !rehearsal && (outputIsExternal || outputLocked) {
             confirmingShowExit = true
         } else if player.mode == .show && !outputIsExternal && outputIsFullscreen {
@@ -370,7 +391,8 @@ extension EditorStore {
     }
     func handlePress(_ playerID: Int, time: Double) {
         if activeSheet == .gameEditor && player == nil {
-            NotificationCenter.default.post(name: .init("StageStudioCalibrationPress"), object: time)
+            NotificationCenter.default.post(name: .init("StageStudioCalibrationPress"), object: time,
+                                            userInfo: ["player": playerID])
         } else if silentInputCheck && player != nil {
             return
         } else { player?.press(player: playerID, hostTime: time) }

@@ -11,10 +11,10 @@
 本仓库包含应用、测试、可编辑矢量素材、示例生成器和离线教程。构建使用 macOS SDK、Swift、Python 3、SDL3、pkg-config 和带 libx264 的 FFmpeg。在装有 Xcode 或 Command Line Tools 的 Mac 上打开终端，缺少开发依赖时可用 `brew install sdl3 pkg-config ffmpeg` 补齐。
 
 ```sh
-git clone https://github.com/Tsinglan-Coding-Club/stage-studio.git
+git clone --branch codex/stage-studio-1-5 https://github.com/Tsinglan-Coding-Club/stage-studio.git
 cd stage-studio
 bash StageStudio/build.sh
-open -n "dist/Stage Studio 1.4/Stage Studio.app"
+open -n "dist/Stage Studio 1.5/Stage Studio.app"
 ```
 
 构建会合成媒体，生成四份演出、两份独立游戏和教程网站。应用可离线运行。当前测试机为 Apple 芯片 Mac，实测 SDL3 运行库要求 macOS 26.0 或以上。脚本根据本机库调整最低系统版本，采用本地临时签名。已编辑过的示例会在再次构建时保留。
@@ -37,7 +37,7 @@ open -n "dist/Stage Studio 1.4/Stage Studio.app"
 | 接手工作 | [协作约定](AGENTS.md) · [术语表](CONTEXT.md) · [代码和测试索引](StageStudio/维护指南.md) |
 | 新增游戏或模板 | [游戏类型接入](StageStudio/游戏类型接入.md) · [无音乐示例](StageStudio/Sources/Games/ColorCue.swift) |
 | 更新教程和素材 | [网站维护](StageStudio/Tutorials/README.md) · [素材来源](StageStudio/素材来源.md) |
-| 复核版本 | [制作方案](StageStudio/1.4%20制作方案.md) · [验证记录](StageStudio/验证记录.md) |
+| 复核版本 | [1.5 制作方案](StageStudio/1.5%20制作方案.md) · [验证记录](StageStudio/验证记录.md) |
 
 ```sh
 # Python 3 与 Bash 即可进行源码和离线网站检查

@@ -265,9 +265,13 @@ final class MediaDeck {
     }
     func audioSpectrumSnapshot(for cueID: UUID? = nil) -> AudioSpectrumSnapshot? {
         queue.sync {
-            let candidate = cueID.flatMap { id in tracks.first { $0.cue.id == id && $0.buffer != nil } }
-                ?? tracks.first(where: { $0.cue.kind == .music && $0.buffer != nil })
-                ?? tracks.first(where: { $0.cue.kind == .sound && $0.buffer != nil })
+            let candidate: Track?
+            if let cueID {
+                candidate = tracks.first { $0.cue.id == cueID && $0.buffer != nil }
+            } else {
+                candidate = tracks.first(where: { $0.cue.kind == .music && $0.buffer != nil })
+                    ?? tracks.first(where: { $0.cue.kind == .sound && $0.buffer != nil })
+            }
             guard let track = candidate, let buffer = track.buffer else { return nil }
             let offset = track.offset(current())
             guard let source = track.plan.sourcePosition(at: offset), running, now >= anchor else {
@@ -579,12 +583,22 @@ final class MediaDeck {
             // Query CoreAudio before accessing mainMixerNode: AVAudioEngine can raise
             // an Objective-C exception when its implicit output has a zero-rate format.
             let preferredID = preferredOutputUID.flatMap { $0.isEmpty ? nil : AudioDeviceProfile.deviceID(forUID: $0) }
+            if preferredOutputUID?.isEmpty == false && preferredID == nil {
+                errorText = AudioDeviceProfile.route(preferredUID: preferredOutputUID).warning
+                needsRecovery = true
+                throw MediaError.output(errorText ?? L("音频输出不可用。", "Audio output unavailable."))
+            }
             let device = preferredID ?? Self.defaultOutputDevice()
             guard device != kAudioObjectUnknown else {
                 errorText = L("没有可用的音频输出设备", "No audio output device is available."); needsRecovery = true
                 throw MediaError.output(errorText!)
             }
-            if let preferredID, let audioUnit = engine.outputNode.audioUnit {
+            if let preferredID {
+                guard let audioUnit = engine.outputNode.audioUnit else {
+                    errorText = L("无法初始化所选音频输出。", "Cannot initialize the selected audio output.")
+                    needsRecovery = true
+                    throw MediaError.output(errorText!)
+                }
                 var target = preferredID
                 let status = AudioUnitSetProperty(audioUnit,
                                                   kAudioOutputUnitProperty_CurrentDevice,

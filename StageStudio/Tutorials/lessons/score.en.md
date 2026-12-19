@@ -30,4 +30,6 @@ Unlike blue-cursor overwrite entry, **Append** adds notes onto the very end of a
 - If a bar comes up short, click **Fill with Rests** to pad the remaining beats automatically.
 - Everything you edit in the score editor starts as a draft—once every bar shows a valid length, click **Apply to Game Slide** or press `⌘↩` to commit your changes to the slide.
 
+Clap Parts offers 1-, 2-, and 4-bar views for comparing parts. Open Tap Record and set grid, count-in, bars and target. In All mode, J/K/L record A/B/C, assigned controllers record their player, and Space records the selected part. Recording updates the draft; parts without valid input retain their score. In All mode, recorded parts are unlinked from shared phrases to keep each player’s onsets separate. Undo to retry, then apply to the game slide. Tied continuations create no new onset; check quantization against the tempo map in changing-tempo passages.
+
 > Press `⌘Z` anytime if you overwrite the wrong beat, and always remember to click **Apply to Game Slide** (`⌘↩`) before moving on so your draft is saved to the show.

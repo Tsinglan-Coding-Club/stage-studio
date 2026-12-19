@@ -23,7 +23,12 @@ struct OperatorConsole: View {
     private var output: PresenterOutput { PresenterOutput(model, player) }
     var body: some View {
         GeometryReader { proxy in
-            let l = PresenterLayout(width: proxy.size.width, height: proxy.size.height)
+            // 遮幕横幅先占布局空间，监看画面让出备注与舞台提示所需高度。
+            let noteReserve = max(98, min(42, max(15, noteSize)) * 3 + 24)
+                + (player.page.stageCues?.isEmpty == false ? 76 : 0)
+            let l = PresenterLayout(width: proxy.size.width,
+                                    height: max(0, proxy.size.height - (player.blackout ? 30 : 0)),
+                                    noteReserve: noteReserve)
             VStack(spacing: 0) {
                 if player.blackout {
                     HStack(spacing: 8) {
@@ -46,13 +51,13 @@ struct OperatorConsole: View {
                 PresenterStyle.rule
                 HStack(alignment: .top, spacing: 0) {
                     PresenterRail(model: model, player: player, selection: $jumpTarget, layout: l)
-                        .frame(width: l.railWidth, height: max(0, l.bodyHeight - (player.blackout ? 30 : 0)))
+                        .frame(width: l.railWidth, height: l.bodyHeight)
                     PresenterStyle.divider
-                    current(l, heightAdjust: player.blackout ? 30 : 0)
+                    current(l)
                     PresenterStyle.divider
                     PresenterUpcoming(model: model, player: player, layout: l, showOutput: $showOutput)
-                        .frame(width: l.rightWidth, height: max(0, l.bodyHeight - (player.blackout ? 30 : 0)))
-                }.frame(height: max(0, l.bodyHeight - (player.blackout ? 30 : 0)))
+                        .frame(width: l.rightWidth, height: l.bodyHeight)
+                }.frame(height: l.bodyHeight)
                 PresenterStyle.rule
                 PresenterLiveControls(model: model, player: player, layout: l)
                     .frame(height: l.devices).background(PresenterStyle.surface)
@@ -173,7 +178,7 @@ struct OperatorConsole: View {
             }
     }
 
-    private func current(_ l: PresenterLayout, heightAdjust: CGFloat = 0) -> some View {
+    private func current(_ l: PresenterLayout) -> some View {
         let stateColor = player.error != nil ? PresenterStyle.alert : player.paused || player.awaitingMedia ? PresenterStyle.caution : PresenterStyle.live
         let stateName = player.error != nil ? L("播放中断", "Interrupted") : player.paused ? L("已暂停", "Paused") : player.awaitingMedia ? L("载入中", "Loading") : L("正在播放", "Playing")
         return VStack(alignment: .leading, spacing: 0) {
@@ -229,9 +234,9 @@ struct OperatorConsole: View {
                         PresenterNoteRichText(text: player.page.notes, fontSize: noteSize)
                     }
                 }.id(player.page.id)
-            }.frame(height: max(0, l.notesHeight - heightAdjust), alignment: .topLeading)
+            }.frame(height: max(0, l.notesHeight), alignment: .topLeading)
         }.padding(.horizontal, l.margin).padding(.bottom, l.margin)
-            .frame(width: l.centerWidth, height: max(0, l.bodyHeight - heightAdjust), alignment: .topLeading)
+            .frame(width: l.centerWidth, height: l.bodyHeight, alignment: .topLeading)
     }
     private func transport(_ l: PresenterLayout) -> some View {
         let locked = model.outputLocked

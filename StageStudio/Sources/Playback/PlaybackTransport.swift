@@ -34,6 +34,7 @@ protocol PlaybackTransport: AnyObject {
     var primaryMusicEnded: Bool { get }
     func musicStatus(for cueID: UUID?) -> PlaybackMusicStatus?
     func currentAudioSpectrum() -> AudioSpectrumSnapshot?
+    func currentAudioSpectrum(for cueID: UUID?) -> AudioSpectrumSnapshot?
 
 }
 extension PlaybackTransport {
@@ -52,10 +53,12 @@ extension PlaybackTransport {
     var primaryMusicEnded: Bool { false }
     func musicStatus(for cueID: UUID?) -> PlaybackMusicStatus? { nil }
     func currentAudioSpectrum() -> AudioSpectrumSnapshot? { nil }
+    func currentAudioSpectrum(for cueID: UUID?) -> AudioSpectrumSnapshot? { cueID == nil ? currentAudioSpectrum() : nil }
 }
 extension MediaDeck: PlaybackTransport {
     func musicStatus(for cueID: UUID?) -> PlaybackMusicStatus? { mediaMusicStatus(for: cueID) }
     func currentAudioSpectrum() -> AudioSpectrumSnapshot? { audioSpectrumSnapshot() }
+    func currentAudioSpectrum(for cueID: UUID?) -> AudioSpectrumSnapshot? { audioSpectrumSnapshot(for: cueID) }
 }
 
 final class SilentTransport: PlaybackTransport {

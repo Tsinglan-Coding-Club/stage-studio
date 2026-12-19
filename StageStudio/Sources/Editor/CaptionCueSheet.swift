@@ -171,6 +171,7 @@ struct CaptionCueSheet: View {
             Line()
             footer
         }.studioToolSize(model: model, width: 928, height: 710)
+            .onChange(of: draft.selection) { _, _ in audio.seek(pageTime: draft.time) }
             .onChange(of: draft.track) { _, _ in updateDirty() }
             .onChange(of: draft.cues) { _, _ in updateDirty() }
             .onReceive(NotificationCenter.default.publisher(for: .studioSubmitTool)) { event in
@@ -257,7 +258,12 @@ struct CaptionCueSheet: View {
     }
 
     private func toggleAudio() {
-        audio.toggle(pageTime: draft.time) { pageTime in
+        if !audio.playing && !model.silent, let uid = model.preferredAudioUID, !uid.isEmpty,
+           let warning = AudioDeviceProfile.route(preferredUID: uid).warning {
+            model.issue = warning
+            return
+        }
+        audio.toggle(pageTime: draft.time, preferredUID: model.preferredAudioUID, silent: model.silent) { pageTime in
             draft.time = CaptionTiming.snapped(pageTime)
         }
     }
@@ -900,16 +906,13 @@ private struct CaptionRuler: View {
             context.fill(Path(roundedRect: CGRect(x: 0, y: y, width: width, height: 23), cornerRadius: 4), with: .color(StudioStyle.field))
         }
         if !audio.peaks.isEmpty, audio.duration > 0 {
-            let count = audio.peaks.count
             let midY = 32.5
             var wave = Path()
             let pixels = max(1, Int(width))
             for px in 0..<pixels {
                 let pageTime = view.start + (Double(px) / Double(pixels)) * view.span
-                let localTime = pageTime - musicStart + musicTrimStart
-                guard pageTime >= musicStart, localTime >= 0, localTime < audio.duration else { continue }
-                let idx = min(count - 1, max(0, Int((localTime / audio.duration) * Double(count))))
-                let amp = Double(min(1, max(0, audio.peaks[idx]))) * 9.5
+                guard let peak = audio.peak(at: pageTime) else { continue }
+                let amp = Double(min(1, max(0, peak))) * 9.5
                 guard amp > 0.3 else { continue }
                 wave.move(to: CGPoint(x: Double(px), y: midY - amp))
                 wave.addLine(to: CGPoint(x: Double(px), y: midY + amp))

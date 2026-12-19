@@ -33,12 +33,7 @@ struct ScoreEnsembleView: View {
         for p in visiblePlayers {
             let phrase = resolvedPhrase(p)
             guard phrase.indices.contains(barIndex) else { return [] }
-            var onsets = Set<Double>()
-            var beat = 0.0
-            for note in phrase[barIndex] {
-                if !note.isRest { onsets.insert((beat * 64).rounded() / 64) }
-                beat += ScoreToken.length(note)
-            }
+            let onsets = ScoreEnsembleOnsets.beats(in: phrase, bar: barIndex)
             shared = shared.map { $0.intersection(onsets) } ?? onsets
         }
         return shared ?? []
@@ -173,5 +168,21 @@ struct ScoreEnsembleView: View {
             .background(StudioStyle.surface, in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(StudioStyle.line))
         }
+    }
+}
+
+/// 与判定引擎一致：延音后续音不产生新的起音，含跨小节延音。
+enum ScoreEnsembleOnsets {
+    static func beats(in phrase: [[RhythmNote]], bar: Int) -> Set<Double> {
+        guard phrase.indices.contains(bar) else { return [] }
+        var tied = phrase.prefix(bar).flatMap { $0 }.last?.tieToNext ?? false
+        var beat = 0.0
+        var result = Set<Double>()
+        for note in phrase[bar] {
+            if !note.isRest && !tied { result.insert((beat * 64).rounded() / 64) }
+            tied = note.tieToNext
+            beat += ScoreToken.length(note)
+        }
+        return result
     }
 }

@@ -22,4 +22,6 @@ Use the bottom timeline to arrange when layers enter on a slide and trim unwante
 - Locked clips can be clicked to inspect values but must be unlocked before moving or trimming; a game’s main backing track has protected timing and should be adjusted in the dedicated music and score tools.
 - A media clip showing **Duration** 0 is not empty: it plays through the remaining length of the source file, or repeats until the slide advances when looping is enabled.
 
+The bottom timeline can audition slide audio and seek with the playhead. Both track gain and page mixer master gain affect audition. Pause, seek and resume to check that audio follows slide time.
+
 > Press `⌘Z` immediately after an over-eager trim to bring back both the full clip range and any removed keyframes.

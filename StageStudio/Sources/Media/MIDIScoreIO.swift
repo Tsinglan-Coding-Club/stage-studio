@@ -242,20 +242,33 @@ enum MIDIScoreIO {
             var events: [(Int, [UInt8])] = [(0, [0xFF, 0x03] + vlq(name.count) + name)]
             let phrase = (try? config.resolvedPlayer(at: p).phrase) ?? []
             var beat = 0.0
+            var pending: (start: Int, end: Int, pitch: UInt8, velocity: UInt8)?
+            var previousTied = false
+            func flush() {
+                guard let note = pending else { return }
+                events.append((note.start, [0x90 | UInt8(p), note.pitch, note.velocity]))
+                events.append((note.end, [0x80 | UInt8(p), note.pitch, 0]))
+                pending = nil
+            }
             for bar in phrase {
                 for note in bar {
                     let len = ScoreToken.length(note)
-                    if !note.isRest {
-                        let start = Int((beat * Double(ppq)).rounded())
-                        let end = start + max(30, Int((len * 0.8 * Double(ppq)).rounded()))
-                        let pitch = UInt8(max(0, min(127, note.midiPitch)))
-                        let vel = UInt8(max(1, min(127, note.velocity)))
-                        events.append((start, [0x90 | UInt8(p), pitch, vel]))
-                        events.append((end, [0x80 | UInt8(p), pitch, 0]))
+                    let start = Int((beat * Double(ppq)).rounded())
+                    let end = max(start + 1, Int(((beat + len) * Double(ppq)).rounded()))
+                    if note.isRest {
+                        flush()
+                    } else if previousTied, pending != nil {
+                        pending?.end = end
+                    } else {
+                        flush()
+                        pending = (start, end, UInt8(max(0, min(127, note.midiPitch))),
+                                   UInt8(max(1, min(127, note.velocity))))
                     }
+                    previousTied = note.tieToNext
                     beat += len
                 }
             }
+            flush()
             trackChunks.append(makeTrack(events))
         }
 

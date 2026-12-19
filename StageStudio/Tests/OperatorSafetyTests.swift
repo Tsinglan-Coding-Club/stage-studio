@@ -28,6 +28,32 @@ import AVFoundation
     let player = try ShowPlayer(project:editor.project,assets:editor.assets,start:editor.pageID,mode:.show,silent:true,
                                 automated:false,factory:{deck},clock:{now})
     editor.player = player; editor.outputIsExternal = true
+    // 本机排练、外屏、关窗和退出应用都必须遵守控制台锁。
+    editor.outputIsExternal = false
+    editor.consoleLocked = true
+    try expect(key(53,"\u{1b}") && editor.player === player && !player.stopped && !editor.confirmingShowExit,
+               "本机排练锁定后 Esc 保留播放，不弹出退出确认")
+    editor.requestPlaybackExit()
+    try expect(editor.player === player && !editor.confirmingShowExit, "菜单共用的退出命令不能绕过控制台锁")
+    let lockedApp = StudioApplication(editor)
+    try expect(!lockedApp.windowShouldClose(window) && editor.player === player && !editor.confirmingShowExit,
+               "锁定后关窗保留本机排练")
+    try expect(lockedApp.applicationShouldTerminate(NSApp) == .terminateCancel && editor.player === player && !editor.confirmingShowExit,
+               "锁定后退出应用保留本机排练")
+    editor.outputIsExternal = true
+    editor.requestPlaybackExit()
+    try expect(!editor.confirmingShowExit && editor.player === player, "外屏锁定后不能进入退出确认")
+    try expect(key(11,"b") && player.blackout && !player.stopped, "控制台锁定仍允许紧急遮幕")
+    try expect(key(11,"b") && !player.blackout && !player.stopped, "控制台锁定仍允许解除遮幕")
+    editor.consoleLocked = false
+
+    for width: CGFloat in [1080, 1440] {
+        let layout = PresenterLayout(width: width, height: 640 - 30, noteReserve: 174)
+        try expect(layout.notesHeight >= 173, "小窗口遮幕后给舞台提示与备注预留完整空间")
+        try expect(abs(layout.caption + layout.pictureHeight + layout.music + 1 + layout.noteHeader
+                       + layout.notesHeight + layout.margin - layout.bodyHeight) < 0.01,
+                   "遮幕后中心内容高度等于可用空间，不从备注区重复扣除横幅")
+    }
     now += 0.48
     try expect(key(38,"j") && key(38,"j",repeatKey:true) && deck.loggedEffects.count == 1,"真实 NSEvent 的 J 只触发一次拍掌，自动重复被消费")
     _ = key(38,"j",up:true)

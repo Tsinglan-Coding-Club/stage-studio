@@ -315,7 +315,7 @@ struct ClapGameModule: GameModule {
             { latest in if let edited = document(latest) { run(edited) } }
         }
         return AnyView(ScoreEditor(config:config,musicURL:context.music,initialWorkspace:context.tool,localInputOffsetMS:context.localInputOffsetMS,tryExcerpt:preview,musicTitle:context.musicTitle,changeMusic:context.changeMusic,
-                                   isActive: context.isActive, submissionID: context.submissionID, onDirtyChange: context.onDirtyChange, onClose: context.onClose, onRecoveryChange: context.onRecoveryChange) { latest in
+                                   isActive: context.isActive, submissionID: context.submissionID, scoreReviewTarget: context.scoreReviewTarget, onDirtyChange: context.onDirtyChange, onClose: context.onClose, onRecoveryChange: context.onRecoveryChange) { latest in
             if let edited = document(latest) { context.apply(edited) }
         })
     }
@@ -337,9 +337,16 @@ final class ClapSession: GameRuntime {
         consumed = engine.emittedCount
         return events.suffix(pending).map { e in
             var bar: Int?
-            if let formal = engine.snapshot.formalStart, e.time >= formal {
+            let targetTime: Double? = e.player.flatMap { player in
+                guard engine.snapshot.players.indices.contains(player), let id = e.targetID,
+                      engine.snapshot.players[player].targets.indices.contains(id) else { return nil }
+                return engine.snapshot.players[player].targets[id].time
+            }
+            // 命中可早于小节首拍，漏拍在窗口结束后发出；归属以目标起音为准。
+            let attributionTime = targetTime ?? e.time
+            if let formal = engine.snapshot.formalStart, attributionTime >= formal - 1e-8 {
                 let meter = Double(max(1, engine.config.beatsPerBar))
-                let beat = engine.tempoMap.beat(atTime: e.time)
+                let beat = engine.tempoMap.beat(atTime: attributionTime)
                 let formalBeat = engine.tempoMap.beat(atTime: formal)
                 let computed = 1 + Int(floor((beat - formalBeat + 1e-8) / meter))
                 bar = engine.config.bars > 0 ? min(engine.config.bars, max(1, computed)) : max(1, computed)

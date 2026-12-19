@@ -22,4 +22,6 @@ Because human tap-along always includes personal anticipation and reaction habit
 
 Whenever you switch audio interfaces or plug into a venue sound system, check the **Audio** section to verify the local **Input Offset** remembered for that output device, or click **Reset** to clear it back to zero. If a tap session reports too few or uneven taps, simply highlight a steadier section of the song and sample again.
 
+Devices & Output → Latency Wizard… estimates local device compensation: enable audio and Play Click, tap 16 times at 100 BPM, then review before applying. It includes human timing, scheduling, input and monitoring bias, not isolated hardware latency. Venue Profiles save the local interface, offset, scaling, debounce, audience display, safe area and controller button. Missing fields in older profiles leave current settings intact; verify the restored setup on site.
+
 > Press `⌘Z` to undo any unwanted tempo or first-beat changes in the score, and click **Apply to Game Slide** (`⌘↩`) to save slide settings—your local device **Input Offset** is stored automatically on this Mac.

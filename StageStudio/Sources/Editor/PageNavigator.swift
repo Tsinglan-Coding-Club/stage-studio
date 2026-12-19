@@ -146,7 +146,6 @@ struct PageNavigator: View {
                     }.padding(.horizontal, 9).padding(.bottom, 15)
                 }.onChange(of: model.pageID, initial: true) { _, id in
                     if let group = model.actScene { collapsed.remove(group.0.id); collapsed.remove(group.1.id) }
-                    if model.navigatorSelection.isEmpty { model.navigatorSelection = [id] }
                     DispatchQueue.main.async {
                         guard model.pageID == id else { return }
                         proxy.scrollTo(id)

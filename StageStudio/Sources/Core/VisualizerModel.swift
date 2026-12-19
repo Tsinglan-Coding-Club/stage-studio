@@ -202,3 +202,19 @@ struct AudioSpectrumSnapshot: Equatable, Sendable {
         )
     }
 }
+
+/// Per-layer temporal state, updated once per media timestamp, never during drawing.
+struct VisualizerSpectrumFilter {
+    private var previous: (time: Double, config: VisualizerConfig, snapshot: AudioSpectrumSnapshot)?
+    mutating func update(_ raw: AudioSpectrumSnapshot, at time: Double, config: VisualizerConfig) -> AudioSpectrumSnapshot {
+        if let previous, previous.time == time, previous.config == config { return previous.snapshot }
+        var output = raw
+        if let previous, previous.config == config, time > previous.time, time - previous.time <= 0.25 {
+            // Normalize inertia to 60 Hz so monitor refresh rates do not change the response.
+            let factor = pow(min(0.98, max(0, config.smoothing)), (time - previous.time) * 60)
+            output = raw.smoothed(previous: previous.snapshot, factor: Float(factor))
+        }
+        previous = (time, config, output)
+        return output
+    }
+}

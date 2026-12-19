@@ -8,6 +8,19 @@ final class TimelineAudition: ObservableObject {
     private var timer: Timer?
     private var endTime = 0.0
     private var pageID: UUID?
+    private var position = 0.0
+    private var anchor = 0.0
+    private var writtenTime = 0.0
+
+    func seekIfNeeded(to time: Double) {
+        guard playing, time.isFinite, abs(time - writtenTime) > 0.000001 else { return }
+        let target = min(endTime, max(0, time))
+        do { try deck?.seek(to: target) } catch { stop(); return }
+        position = target
+        writtenTime = target
+        anchor = ProcessInfo.processInfo.systemUptime
+        if target >= endTime { stop() }
+    }
 
     func toggle(editor: EditorStore) {
         if playing { stop(); return }
@@ -22,7 +35,7 @@ final class TimelineAudition: ObservableObject {
         let transport = editor.silent ? nil : MediaDeck(outputEnabled: true, preferredOutputUID: editor.preferredAudioUID)
         do {
             try transport?.prepare(cues: plan.cues, clapURL: plan.pressURL, eventSounds: plan.eventSounds)
-            transport?.masterVolume = 1
+            transport?.masterVolume = page.mixVolume ?? 1
             try transport?.play(from: start)
         } catch {
             editor.issue = error.localizedDescription
@@ -32,18 +45,23 @@ final class TimelineAudition: ObservableObject {
         pageID = page.id
         endTime = maxEnd
         playing = true
-        let startHost = ProcessInfo.processInfo.systemUptime
+        position = start
+        writtenTime = start
+        anchor = ProcessInfo.processInfo.systemUptime
         timer = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self, weak editor] _ in
             guard let self, let editor, self.playing else { return }
-            if editor.player != nil || editor.pageID != self.pageID {
+            if editor.player != nil || editor.pageID != self.pageID || editor.activeSheet != nil || editor.libraryMode != nil {
                 self.stop(); return
             }
-            let current = self.deck?.elapsed ?? (start + max(0, ProcessInfo.processInfo.systemUptime - startHost))
+            self.deck?.masterVolume = editor.page.mixVolume ?? 1
+            let current = self.deck?.elapsed ?? (self.position + max(0, ProcessInfo.processInfo.systemUptime - self.anchor))
             if current >= self.endTime || self.deck?.lastError != nil {
-                editor.playhead = min(self.endTime, current)
+                self.writtenTime = min(self.endTime, current)
+                editor.playhead = self.writtenTime
                 self.stop()
                 return
             }
+            self.writtenTime = current
             editor.playhead = current
         }
         if let timer { RunLoop.main.add(timer, forMode: .common) }

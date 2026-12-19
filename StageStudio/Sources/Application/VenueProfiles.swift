@@ -10,6 +10,12 @@ struct VenueAudioProfile: Codable, Equatable, Identifiable {
     var stretch: Bool
     var releaseDebounceMS: Int
     var updatedAt: Date = Date()
+    // Optional fields preserve pre-1.5 snapshots; absent fields leave current settings intact.
+    var audienceDisplayID: UInt32? = nil
+    var safeArea: Bool? = nil
+    var edgeMask: StageEdgeMask? = nil
+    var controllerButton: Int? = nil
+    var capturesAudienceDisplay: Bool? = nil
 }
 
 enum VenueProfileStore {
@@ -65,15 +71,29 @@ enum VenueProfileStore {
             localOffsetMS: offset,
             stretch: model.stretch,
             releaseDebounceMS: debounce,
-            updatedAt: Date()
+            updatedAt: Date(),
+            audienceDisplayID: model.displayNumber,
+            safeArea: model.safeArea,
+            edgeMask: model.stageGuides.edgeMask,
+            controllerButton: model.hub?.button ?? model.button,
+            capturesAudienceDisplay: true
         )
     }
 
     @MainActor
     static func apply(_ profile: VenueAudioProfile, to model: EditorStore) {
         model.preferredAudioUID = profile.audioDeviceUID
-        model.savePreferredAudioUID?(profile.audioDeviceUID)
         model.stretch = profile.stretch
+        if profile.capturesAudienceDisplay == true { model.displayNumber = profile.audienceDisplayID }
+        if let safeArea = profile.safeArea { model.safeArea = safeArea }
+        if var mask = profile.edgeMask {
+            mask.clamp()
+            model.stageGuides.edgeMask = mask
+        }
+        if let button = profile.controllerButton, button >= 0 {
+            model.button = button
+            model.hub?.button = button
+        }
         if let uid = profile.audioDeviceUID, !uid.isEmpty {
             let route = AudioDeviceProfile(name: profile.audioDeviceName ?? uid, uid: uid,
                                            sampleRate: nil, bufferFrames: nil)

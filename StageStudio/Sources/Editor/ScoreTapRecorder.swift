@@ -47,6 +47,33 @@ enum ScoreTapQuantizer {
         return bars
     }
 
+    /// 全员录制时，各声部单独写入。无有效起音的范围与仍在共用的原谱保持不变。
+    static func applyRecording(_ buffers: [[Double]], to config: inout RhythmConfig,
+                               selected: Int, allPlayers: Bool, tempoMap: RhythmTempoMap,
+                               startBar: Int, barCount: Int, grid: Int, style: TapQuantizeStyle) throws -> Int {
+        var next = config
+        var total = 0
+        for player in buffers.indices.prefix(max(0, min(3, config.playerCount))) where allPlayers || player == selected {
+            let taps = buffers[player]
+            guard !taps.isEmpty else { continue }
+            let bars = quantize(taps: taps, tempoMap: tempoMap, startBar: startBar, barCount: barCount,
+                                meter: next.beatsPerBar, gridDenominator: grid, style: style)
+            guard bars.contains(where: { $0.contains { !$0.isRest } }) else { continue }
+            if allPlayers, next.players.indices.contains(player), try next.phraseUsers(for: player).count > 1 {
+                try next.unlinkPhrase(of: player)
+            }
+            var part = try next.resolvedPlayer(at: player).phrase
+            while part.count < startBar + bars.count {
+                part.append(Array(repeating: RhythmNote(isRest: true), count: next.beatsPerBar))
+            }
+            part.replaceSubrange(startBar..<(startBar + bars.count), with: bars)
+            try next.setPhrase(part, for: player)
+            total += taps.count
+        }
+        config = next
+        return total
+    }
+
     private static func buildBar(hits: [Int], meter: Int, gridTicks: Int, pitch: Int, style: TapQuantizeStyle) -> [RhythmNote] {
         let barTicks = meter * 16
         guard !hits.isEmpty else {
@@ -71,5 +98,18 @@ enum ScoreTapQuantizer {
             result.append(contentsOf: ScoreBarRepair.decomposeRests(beats: Double(barTicks - cursor) / 16.0))
         }
         return ScoreBarRepair.fillWithRests(ScoreBarRepair.trimToMeter(result, meter: meter), meter: meter)
+    }
+}
+
+/// 将输入事件的主机时间差换算回媒体时间；慢放时延迟也按播放倍率换算。
+enum ScoreTapCaptureTiming {
+    static func mediaTime(position: Double, age: Double, rate: Double, wallClock: Bool,
+                          clockStart: Double, mediaStart: Double) -> Double {
+        wallClock ? mediaStart + (position - age - clockStart) * rate : position - age * rate
+    }
+
+    static func target(input: Int, selected: Int, allPlayers: Bool, playerCount: Int) -> Int? {
+        guard (0..<min(3, max(1, playerCount))).contains(input) else { return nil }
+        return allPlayers ? input : (input == selected ? selected : nil)
     }
 }

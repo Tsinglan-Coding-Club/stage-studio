@@ -68,7 +68,8 @@ final class ShowPlayer: ObservableObject {
     var onEndShow: (() -> Void)?
     private var plan: PlaybackPlan?
     private var transport: PlaybackTransport?
-    private var externalReceivers: [String: ExternalFrameReceiver] = [:]
+    private var visualizerFilters: [UUID: VisualizerSpectrumFilter] = [:]
+    private var externalReceivers: [String: ExternalFrameLease] = [:]
     private var previous: NSImage?
     private var previousScene: MagicMoveSnapshot?
     private var animationState = AnimationTriggerState()
@@ -329,6 +330,7 @@ final class ShowPlayer: ObservableObject {
         // 静音首帧与矢量图首次解码可能阻塞界面。独立音轨先完成这一步再起钟，
         // 免得第一次进入游戏时首拍已经过去。续播轨保持原来的音乐时间。
         if retained == nil {warmNext()}
+        visualizerFilters.removeAll()
         syncExternalReceivers(for: dest)
         if generation == 1, mode == .show, automated {
             assets.warmNearbyImages(pages.dropFirst(index + 2))
@@ -557,6 +559,10 @@ final class ShowPlayer: ObservableObject {
     private func flushSignals() {
         guard let runtime, let game = page.game else { return }
         for signal in runtime.drainSignals() {
+            if let player = signal.player, ["hit", "miss", "extra"].contains(signal.name) {
+                log?.recordJudgment(player: player, kind: signal.name, errorMS: signal.errorMS,
+                                    bar: signal.bar, at: clock(), page: index, time: signal.time)
+            }
             animationState.receive(signal, on: page, at: time)
             if signal.name != plan?.gameModule?.pressSound, game.sounds[signal.name] != nil {
                 transport?.playEvent(signal.name, volume: game.effectVolume)
@@ -565,7 +571,7 @@ final class ShowPlayer: ObservableObject {
                 let player = signal.player.map { ["A", "B", "C"][max(0, min(2, $0))] + "  " } ?? ""
                 let detail = signal.detail.map { "  " + $0 } ?? ""
                 lastSignal = player + event.name + detail
-                log?.record("游戏事件",detail:player + event.logName + detail,at:clock(),page:index,time:signal.time)
+                log?.record("游戏事件",detail:player + event.logName + detail,at:clock(),page:index,time:signal.time,parseLegacyJudgment:false)
             }
         }
     }
@@ -708,7 +714,7 @@ final class ShowPlayer: ObservableObject {
         for layer in page.layers where !layer.hidden && layer.kind == .visualizer {
             let config = layer.visualizer ?? VisualizerConfig()
             if config.style == .externalFeed && config.externalSource.isValidSocketPath {
-                needed.insert(config.externalSource.socketPath)
+                needed.insert(config.externalSource.socketPath.trimmingCharacters(in: .whitespacesAndNewlines))
             }
         }
         for (path, receiver) in externalReceivers where !needed.contains(path) {
@@ -716,9 +722,8 @@ final class ShowPlayer: ObservableObject {
             externalReceivers.removeValue(forKey: path)
         }
         for path in needed where externalReceivers[path] == nil {
-            let receiver = ExternalFrameReceiver()
             do {
-                try receiver.start(socketPath: path)
+                let receiver = try ExternalFrameLease(socketPath: path)
                 externalReceivers[path] = receiver
             } catch {
                 record("可视化接收器失败", "\(path): \(error.localizedDescription)")
@@ -729,14 +734,20 @@ final class ShowPlayer: ObservableObject {
         guard let layer = page.layers.first(where: { $0.id == layerID }), layer.kind == .visualizer else { return nil }
         let config = layer.visualizer ?? VisualizerConfig()
         guard config.style == .externalFeed else { return nil }
-        return externalReceivers[config.externalSource.socketPath]?.latestFrame(idleTimeout: config.externalSource.idleTimeout)
+        return externalReceivers[config.externalSource.socketPath.trimmingCharacters(in: .whitespacesAndNewlines)]?.latestFrame(idleTimeout: config.externalSource.idleTimeout)
     }
     /// 编辑中的本页内容。与现场共用播放头、视频取帧和游戏快照，不推进第二个实例。
     func currentSlideFrame() -> RenderFrame {
         var result = RenderFrame(page: animationState.rendered(page, at: time), time: time)
         result.image = { [assets] in assets.preparedImage($0) }
         result.video = { [weak transport] id in transport?.videoFrame(for: id) }
-        result.visualizerSpectrum = transport?.currentAudioSpectrum()
+        for layer in page.layers where layer.kind == .visualizer && !layer.hidden {
+            let config = layer.visualizer ?? VisualizerConfig()
+            let raw = transport?.currentAudioSpectrum(for: config.sourceTrackID) ?? .silent()
+            var filter = visualizerFilters[layer.id] ?? VisualizerSpectrumFilter()
+            result.visualizerSpectra[layer.id] = filter.update(raw, at: result.time, config: config)
+            visualizerFilters[layer.id] = filter
+        }
         result.visualizerFrame = { [weak self] id in self?.externalFrame(for: id) }
         result.drawGame = presentation?.draw
         return result

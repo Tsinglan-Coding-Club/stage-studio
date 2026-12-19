@@ -1,6 +1,6 @@
-# Stage Studio 1.4
+# Stage Studio 1.5（150）
 
-**本发行包适用于搭载 Apple 芯片、运行 macOS 26.0 或更高版本的 Mac。** 请在解压后的“Stage Studio 1.4”文件夹中双击打开 `Stage Studio.app`。如果电脑上同时保留了旧版 Stage Studio，请先打开本文件夹里的应用，再从菜单栏选择“文件 → 打开…”载入文稿。修改旧工程前，建议先按 `⇧⌘S` 另存一份工作副本。
+**本发行包适用于搭载 Apple 芯片、运行 macOS 26.0 或更高版本的 Mac。** 请在解压后的“Stage Studio 1.5”文件夹中双击打开 `Stage Studio.app`。如果电脑上同时保留了旧版 Stage Studio，请先打开本文件夹里的应用，再从菜单栏选择“文件 → 打开…”载入文稿。修改旧工程前，建议先按 `⇧⌘S` 另存一份工作副本。
 
 ## 五分钟快速上手
 
@@ -14,9 +14,11 @@
 
 本版本采用本机临时签名（ad-hoc），未经 Apple 公证。若传输到其他 Mac 后被系统安全策略拦截，可在目标机从可信源码本地执行 `bash StageStudio/build.sh` 重新构建，请勿关闭系统安全防护。正式演出前，务必在剧场现场完成手柄、观众大屏与返听音响的实测核对。
 
+**开演前核对**：首选声卡断开时须重新连接或在“设备与输出”明确重选，软件不会自动回退。控制台锁定后须先按 `⌃⌘L` 解锁才能退出。跟拍合录未收到有效输入的声部保留原谱；录完先检查草稿再应用。
+
 ## Start here
 
-This release runs on Apple silicon Macs with macOS 26.0 or later. Launch `Stage Studio.app` from the extracted `Stage Studio 1.4` folder, then open your projects from inside the app. Press `⇧⌘S` to save a separate working copy before updating older shows, and press `⌘,` (or choose **显示 → 语言 · Language → English**) to switch the workspace to English.
+This release runs on Apple silicon Macs with macOS 26.0 or later. Launch `Stage Studio.app` from the extracted `Stage Studio 1.5` folder, then open your projects from inside the app. Press `⇧⌘S` to save a separate working copy before updating older shows, and press `⌘,` (or choose **显示 → 语言 · Language → English**) to switch the workspace to English.
 
 - **Insert a game slide**: Press `⇧⌘G` and choose **Rhythm Only** for a clean, neutral starting point—**Part Relay** and **Hot Pot Rhythm** are optional editable visual templates you can apply or swap anytime.
 - **Write a clap rhythm**: In **Rhythm & Score → Clap Parts**, select a note, press `N` to turn on the blue input cursor, pick `1/8` in the top bar, and type `C` then `G`. Press `⌘↩` (**Apply to Game Slide**) to commit your draft back to the slide.
@@ -24,3 +26,5 @@ This release runs on Apple silicon Macs with macOS 26.0 or later. Launch `Stage 
 - **Context-sensitive offline tutorials**: Choose **Help → Tutorial for Current Tool**, or open `教程网站/en/index.html` in your browser and press `⌘K` to search all 100 bilingual guides. The complete distribution also includes the illustrated quick-reference `排练速查.html` (with an English toggle) and three demo videos.
 
 This local build is ad-hoc signed and has not been notarized by Apple. If macOS blocks a transferred copy, rebuild locally from trusted source (`bash StageStudio/build.sh`) rather than disabling system security protections. Always verify controllers, external displays, and audio latency on site at the venue before curtain.
+
+Before playback, reconnect a missing preferred interface or explicitly choose another output in Devices & Output; there is no silent fallback. Unlock a locked console with `⌃⌘L` before exiting. In multi-part tap recording, parts without valid input retain their score; review the draft before applying.

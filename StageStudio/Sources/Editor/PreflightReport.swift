@@ -27,7 +27,7 @@ struct PreflightReport {
     private(set) var devices = DeviceSnapshot()
     private(set) var mediaCount = 0
     private(set) var checked = false
-    var errors: [PreflightIssue] { documentIssues.filter(\.blocking) }
+    var errors: [PreflightIssue] { issues.filter(\.blocking) }
     var issues: [PreflightIssue] { documentIssues + deviceIssues(devices) }
 
     func deviceIssues(_ snapshot: DeviceSnapshot) -> [PreflightIssue] {
@@ -40,6 +40,9 @@ struct PreflightReport {
         if snapshot.silent {
             warning(L("无声排练已开启，舞台音乐和音效将静音。", "Silent Rehearsal is on. Stage music and sound effects are muted."),
                     quickFix: .disableSilentRehearsal)
+        }
+        else if let warningText = snapshot.audioWarning {
+            result.append(.init(pageID: nil, message: warningText, blocking: true, target: .devices))
         }
         else if snapshot.audioName == nil { warning(L("未能识别系统默认音频输出，请核对声音设置。", "Cannot identify the default audio output. Check Sound in System Settings.")) }
         if !inputs.isEmpty {

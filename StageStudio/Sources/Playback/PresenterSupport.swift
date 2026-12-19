@@ -19,6 +19,7 @@ enum PresenterStyle {
 /// 先分配固定的操作、输入和备注高度，才将其余空间交给 32:10 的监视画面。
 struct PresenterLayout {
     let width: CGFloat, height: CGFloat
+    var noteReserve: CGFloat = 98
     var compact: Bool { height < 750 || width < 1200 }
     var wide: Bool { width >= 1650 && height >= 900 }
     var margin: CGFloat { compact ? 16 : wide ? 28 : 22 }
@@ -36,7 +37,6 @@ struct PresenterLayout {
     var noteHeader: CGFloat { compact ? 39 : wide ? 54 : 46 }
     var pictureHeight: CGFloat {
         // 为默认字号的三行备注留出空间，长文仍可滚动。
-        let noteReserve: CGFloat = 98
         return max(0, min(innerWidth / 3.2, bodyHeight - caption - music - noteHeader - margin - noteReserve))
     }
     var notesHeight: CGFloat { bodyHeight - caption - pictureHeight - music - noteHeader - margin - 1 }

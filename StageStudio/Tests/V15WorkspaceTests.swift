@@ -72,6 +72,32 @@ import Foundation
     try expect(navStore.project.pages.count == 4, "deleteSelectedNavigatorPages 批量删除所选 2 页")
     try expect(navStore.navigatorSelection.count == 1, "删除后恢复单页选择")
 
+    let insertion = try makeWorkspaceTestStore(title: "Insert", pageCount: 1)
+    let original = insertion.pageID
+    insertion.selectPage(original)
+    let inserted = StagePage(name: "New")
+    insertion.appendPage(inserted)
+    try expect(insertion.navigatorSelection == [inserted.id], "插入页成为导航器唯一选区")
+    insertion.deleteSelectedNavigatorPages()
+    try expect(insertion.project.pages.map(\.id) == [original], "导航器删除刚插入的页面，保留上一页")
+    insertion.undo()
+    try expect(insertion.pageID == inserted.id && insertion.navigatorSelection == [inserted.id], "撤销删除恢复新页选区")
+    insertion.undo()
+    try expect(insertion.pageID == original && insertion.navigatorSelection == [original], "撤销插入恢复原选区")
+    insertion.redo()
+    insertion.duplicateSelectedNavigatorPages()
+    try expect(insertion.page.name.hasPrefix("New") && insertion.project.pages.count == 3, "重做后导航器复制新页")
+    insertion.addScene(newAct: true)
+    try expect(insertion.navigatorSelection == [insertion.pageID], "新幕场景与导航器选区同步")
+    insertion.selectNavigatorPage(original, modifiers: .command)
+    let multi = insertion.navigatorSelection
+    insertion.appendPage(StagePage(name: "Another"))
+    insertion.undo()
+    try expect(insertion.navigatorSelection == multi && multi.count == 2, "撤销插入恢复显式多选")
+    insertion.selectNavigatorPage(original, modifiers: .command)
+    try expect(insertion.navigatorSelection == [insertion.pageID] && insertion.pageID != original,
+               "取消多选中的当前页时，画布跟随剩余选区")
+
     // UX-03: StageGuideSettings persistence & originalAspectSize
     let suiteName = "StageStudio.Tests.Guides.\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suiteName)!

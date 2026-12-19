@@ -19,4 +19,6 @@ Make sure **Show subtitles** is enabled, then open **Style** to adjust vertical 
 
 Click **Done** to commit both the subtitle and cue tracks to the slide, then press `⌥⌘R` to rehearse (select the preceding slide first if you also want to verify how captions appear across a slide transition). Keep in mind that subtitle timestamps always measure from `0` seconds at the start of the current slide—if the slide’s backing track uses a music in-point partway into an audio file, adjust your subtitle times to match slide time rather than raw audio-file timestamps.
 
+Use the bottom playback button or Space to audition slide audio, adjust speed and spot lines. Audition follows slide time: delayed tracks remain silent until their slide start, with media in-points applied separately. The still preview does not run game scoring.
+
 > To delay an entire line, drag the body of its block rather than pulling just one edge; click **Cancel** to discard unapplied panel edits or press `⌘Z` after clicking **Done**, then press `⌘S` to save your show.

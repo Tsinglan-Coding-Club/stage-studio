@@ -14,8 +14,9 @@ struct PreflightSheet: View {
         let report = model.preflight
         let current = devices ?? report.devices
         let issues = report.documentIssues + report.deviceIssues(current)
-        let errors = report.errors.count
-        let visible = onlyErrors && errors > 0 ? report.errors : issues
+        let blocking = issues.filter(\.blocking)
+        let errors = blocking.count
+        let visible = onlyErrors && errors > 0 ? blocking : issues
         return VStack(spacing: 0) {
             HStack(spacing: 16) {
                 Text(L("演出前检查", "Preflight")).font(.system(size: 18, weight: .semibold))
@@ -75,7 +76,7 @@ struct PreflightSheet: View {
             Line()
             HStack(spacing: 18) {
                 summary("display", current.screenLabel)
-                summary(current.silent ? "speaker.slash" : "speaker.wave.2", current.silent ? L("无声排练", "Silent Rehearsal") : current.audioName ?? L("未知音频输出", "Unknown Output"))
+                summary(current.silent ? "speaker.slash" : "speaker.wave.2", current.silent ? L("无声排练", "Silent Rehearsal") : current.audioWarning ?? current.audioName ?? L("未知音频输出", "Unknown Output"))
                 let count = current.assignments.players.filter { !$0.keyboard && $0.deviceID != nil }.count
                 summary("gamecontroller", L("\(count) 只手柄已启用", "\(countText(count, "controller")) active"))
                 Button(L("设备与输出…", "Devices & Output…")) { navigate(.init(pageID: nil, message: "", target: .devices)) }

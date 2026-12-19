@@ -61,8 +61,12 @@ struct LatencyWizardSheet: View {
     @State private var tickTimer: Timer?
     @State private var keyMonitor: Any?
     @State private var savedOnPress: ((Int, Double) -> Void)?
+    @State private var capturedInput = false
     @State private var playClick = true
     @State private var tester = AudioOutputTester()
+    @State private var measurementError: String?
+    @State private var recordedBeats: Set<Int> = []
+    private let scheduledBeats = 64
 
     private var estimate: HardwareLatencyEstimator.Estimate? {
         HardwareLatencyEstimator.estimate(offsetsMS: offsetsMS)
@@ -89,12 +93,15 @@ struct LatencyWizardSheet: View {
                 metronomeCard
                 tapChart
                 resultCard
+                Text(measurementError ?? L("测量相对音频引擎预调度拍点的跟拍偏差，包含声卡／返听、人的跟拍和输入传输；不是纯硬件延迟。光圈仅供参考。",
+                    "Measures tapping offset from pre-scheduled audio beats, including output/monitoring, human timing and input transport; not isolated hardware latency. The pulse is only a visual guide."))
+                    .font(.system(size: 11)).foregroundStyle(measurementError == nil ? StudioStyle.muted : StudioStyle.amber)
             }.padding(22)
             Line()
             HStack(spacing: 10) {
                 Toggle(L("节拍提示音", "Play Click"), isOn: $playClick)
                     .toggleStyle(.checkbox)
-                    .disabled(model.silent)
+                    .disabled(model.silent || running)
                 Spacer()
                 Button(L("取消", "Cancel")) { stop(); dismiss() }.buttonStyle(StudioButtonStyle())
                 if running {
@@ -113,10 +120,10 @@ struct LatencyWizardSheet: View {
                     dismiss()
                 }
                 .buttonStyle(StudioButtonStyle(primary: estimate != nil && !running))
-                .disabled(estimate == nil)
+                .disabled(estimate == nil || running || measurementError != nil || !playClick || model.silent)
             }.padding(.horizontal, 22).frame(height: 56).background(StudioStyle.panel)
         }
-        .studioSheetSize(width: 560, height: 500)
+        .studioSheetSize(width: 560, height: 570)
         .onDisappear { stop() }
     }
 
@@ -239,10 +246,23 @@ struct LatencyWizardSheet: View {
         offsetsMS.removeAll()
         lastTapMS = nil
         lastBeatIndex = -1
-        startTime = ProcessInfo.processInfo.systemUptime + 0.15
+        measurementError = nil
+        recordedBeats.removeAll()
+        guard playClick, !model.silent else {
+            measurementError = L("请开启声音和节拍提示音后测量。", "Enable audio and Play Click before measuring.")
+            return
+        }
+        do {
+            startTime = try tester.scheduleCalibration(preferredUID: targetProfile?.uid ?? model.preferredAudioUID,
+                interval: HardwareLatencyEstimator.beatIntervalSeconds, beats: scheduledBeats)
+        } catch {
+            measurementError = error.localizedDescription
+            return
+        }
         running = true
 
         if let hub = model.hub {
+            capturedInput = true
             savedOnPress = hub.onPress
             hub.onPress = { _, stamp in
                 recordTap(at: stamp)
@@ -252,7 +272,7 @@ struct LatencyWizardSheet: View {
             if event.isARepeat { return nil }
             let code = event.keyCode
             if code == 49 || code == 38 || code == 40 || code == 37 || code == 0 { // Space / J / K / L / A
-                recordTap(at: ProcessInfo.processInfo.systemUptime)
+                recordTap(at: event.timestamp)
                 return nil
             }
             return event
@@ -272,8 +292,9 @@ struct LatencyWizardSheet: View {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil
         }
-        if let saved = savedOnPress {
-            model.hub?.onPress = saved
+        if capturedInput {
+            model.hub?.onPress = savedOnPress
+            capturedInput = false
             savedOnPress = nil
         }
         tester.stop()
@@ -286,12 +307,11 @@ struct LatencyWizardSheet: View {
         let elapsed = now - startTime
         guard elapsed >= 0 else { return }
         let beat = Int(floor(elapsed / HardwareLatencyEstimator.beatIntervalSeconds))
+        guard beat < scheduledBeats else { stop(); return }
         if beat > lastBeatIndex {
             lastBeatIndex = beat
             pulseActive = true
-            if playClick && !model.silent {
-                try? tester.play(.clap, preferredUID: targetProfile?.uid ?? model.preferredAudioUID)
-            }
+
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
                 if running { pulseActive = false }
             }
@@ -303,9 +323,12 @@ struct LatencyWizardSheet: View {
         let elapsed = stamp - startTime
         let interval = HardwareLatencyEstimator.beatIntervalSeconds
         guard elapsed >= -interval * 0.45 else { return }
-        let nearestBeat = round(elapsed / interval) * interval
+        let beatIndex = Int(round(elapsed / interval))
+        guard beatIndex >= 0, beatIndex < scheduledBeats, !recordedBeats.contains(beatIndex) else { return }
+        let nearestBeat = Double(beatIndex) * interval
         let offsetMS = (elapsed - nearestBeat) * 1000.0
         guard abs(offsetMS) <= 290 else { return }
+        recordedBeats.insert(beatIndex)
         offsetsMS.append(offsetMS)
         lastTapMS = offsetMS
         if offsetsMS.count >= HardwareLatencyEstimator.targetTaps {

@@ -7,6 +7,7 @@ struct RhythmJudgmentSample: Codable, Equatable, Identifiable {
     var page: Int
     var pageTime: Double
     var bar: Int?
+    var trackBar: Int? = nil
     var player: Int
     var kind: String
     var errorMS: Double?
@@ -67,17 +68,13 @@ final class PerformanceLog: Identifiable {
         }
     }
     private struct PageTimingHint {
-        let bpm: Double
+        let map: RhythmTempoMap
         let beatsPerBar: Int
-        let firstBeat: Double
-        let bars: Int
         func estimateBar(at pageTime: Double) -> Int? {
-            guard bpm.isFinite, bpm > 0, beatsPerBar > 0, pageTime.isFinite else { return nil }
-            let elapsed = pageTime - firstBeat
-            guard elapsed >= -0.05 else { return nil }
-            let beats = max(0, elapsed) * (bpm / 60.0)
-            let bar = 1 + Int(floor((beats + 1e-6) / Double(beatsPerBar)))
-            return bars > 0 ? min(bars, max(1, bar)) : max(1, bar)
+            guard pageTime.isFinite else { return nil }
+            let beat = map.beat(atTime: pageTime)
+            guard beat >= 0 else { return nil }
+            return 1 + Int(floor((beat + 1e-8) / Double(beatsPerBar)))
         }
     }
     struct ArchiveRecord: Codable, Equatable {
@@ -86,6 +83,7 @@ final class PerformanceLog: Identifiable {
         var silent: Bool
         var startDate: Date
         var pageTitles: [String]
+        var pageIDs: [UUID]? = nil
         var rows: [Row]
         var judgments: [RhythmJudgmentSample]
         var skipped: Int
@@ -113,6 +111,7 @@ final class PerformanceLog: Identifiable {
     private var lastRouting = ""
     private var lastDevices = ""
     let pageTitles: [String]
+    let pageIDs: [UUID]?
     private let pageHints: [Int: PageTimingHint]
     private let systemVersion: String
 
@@ -125,13 +124,14 @@ final class PerformanceLog: Identifiable {
         self.silent = silent
         self.startDate = Date()
         self.pageTitles = project.pages.map(\.name)
+        self.pageIDs = project.pages.map(\.id)
         self.capacity = max(1, capacity)
         self.systemVersion = ProcessInfo.processInfo.operatingSystemVersionString
         var hints: [Int: PageTimingHint] = [:]
         for (idx, page) in project.pages.enumerated() {
-            if let game = page.game, let cfg = try? game.settings.read(RhythmConfig.self) {
-                hints[idx] = PageTimingHint(bpm: cfg.bpm, beatsPerBar: max(1, cfg.beatsPerBar),
-                                            firstBeat: cfg.firstBeat, bars: cfg.bars)
+            if let game = page.game, let cfg = try? game.settings.read(RhythmConfig.self),
+               let map = try? RhythmTempoMap(bpm: cfg.bpm, firstBeat: cfg.firstBeat + cfg.offsetMS / 1000, points: cfg.tempoPoints) {
+                hints[idx] = PageTimingHint(map: map, beatsPerBar: max(1, cfg.beatsPerBar))
             }
         }
         self.pageHints = hints
@@ -145,7 +145,13 @@ final class PerformanceLog: Identifiable {
         self.start = 0
         self.capacity = max(1, record.rows.count)
         self.rows = record.rows
-        self.judgments = record.judgments
+        // 早期归档只有按原曲时间推算的 bar，没有页面 ID 和正式段起点。
+        self.judgments = record.pageIDs == nil ? record.judgments.map { sample in
+            var legacy = sample
+            legacy.trackBar = legacy.trackBar ?? legacy.bar
+            legacy.bar = nil
+            return legacy
+        } : record.judgments
         self.skipped = record.skipped
         self.finished = true
         self.archivedIntervals = record.intervals
@@ -153,30 +159,41 @@ final class PerformanceLog: Identifiable {
         self.rejected = record.rejected
         self.isArchivedCopy = true
         self.pageTitles = record.pageTitles
+        self.pageIDs = record.pageIDs
         self.pageHints = [:]
         self.systemVersion = record.systemVersion
     }
 
     fileprivate func makeArchiveRecord() -> ArchiveRecord {
         ArchiveRecord(id: id, title: title, silent: silent, startDate: startDate,
-                      pageTitles: pageTitles, rows: rows, judgments: judgments,
+                      pageTitles: pageTitles, pageIDs: pageIDs, rows: rows, judgments: judgments,
                       skipped: skipped, accepted: accepted, rejected: rejected,
                       intervals: effectiveIntervals, systemVersion: systemVersion)
+    }
+
+    func currentPageIndex(for recordedIndex: Int, in project: StageProject) -> Int? {
+        if let pageIDs {
+            guard pageIDs.indices.contains(recordedIndex) else { return nil }
+            return project.pages.firstIndex { $0.id == pageIDs[recordedIndex] }
+        }
+        // 旧归档没有稳定 ID，不猜测改序后的页面。
+        return nil
     }
 
     func recordJudgment(player: Int, kind: String, errorMS: Double?, bar: Int?,
                         at host: Double, page: Int, time: Double) {
         guard !finished, host.isFinite, time.isFinite else { return }
         if judgments.count >= capacity { return }
-        let resolvedBar = bar ?? pageHints[page]?.estimateBar(at: time)
+        let resolvedBar = bar.flatMap { $0 > 0 ? $0 : nil }
         judgments.append(RhythmJudgmentSample(page: page, pageTime: time, bar: resolvedBar,
+                                              trackBar: pageHints[page]?.estimateBar(at: time),
                                               player: max(0, min(2, player)), kind: kind,
                                               errorMS: errorMS, hostOffset: max(0, host - start)))
     }
 
-    func record(_ category:String,detail:String="",at host:Double,page:Int,time:Double) {
+    func record(_ category:String,detail:String="",at host:Double,page:Int,time:Double, parseLegacyJudgment: Bool = true) {
         guard !finished, host.isFinite, time.isFinite else {return}
-        if category == "游戏事件", judgments.count < capacity,
+        if parseLegacyJudgment, category == "游戏事件", judgments.count < capacity,
            let parsed = Self.parseJudgment(detail: detail) {
             recordJudgment(player: parsed.player, kind: parsed.kind, errorMS: parsed.errorMS,
                            bar: nil, at: host, page: page, time: time)

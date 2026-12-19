@@ -1,5 +1,19 @@
 import Foundation
 
+/// 复盘给出正式段的编号。按当前草稿重新解析入场、循环和接续乐句。
+struct ScoreReviewTarget: Equatable {
+    let id = UUID()
+    let player: Int
+    let bar: Int
+
+    func position(in config: RhythmConfig) -> ScorePosition? {
+        guard (0..<max(0, config.playerCount)).contains(player), config.players.indices.contains(player),
+              (1...4096).contains(bar), let part = try? config.resolvedPlayer(at: player) else { return nil }
+        return ScorePosition(songBeat: Double(bar - 1) * Double(config.beatsPerBar), meter: config.beatsPerBar,
+                             formalStartBar: 1, roundLength: config.bars, player: part, simultaneous: config.simultaneousStart)
+    }
+}
+
 /// 试听光标以原曲拍位定位。源谱的循环区间可能只占中间几小节。
 struct ScorePosition: Equatable {
     let originalBar: Int

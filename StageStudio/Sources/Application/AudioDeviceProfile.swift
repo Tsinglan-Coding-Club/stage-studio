@@ -51,12 +51,33 @@ struct AudioDeviceProfile: Equatable, Identifiable {
         }
     }
 
-    static func resolve(preferredUID: String?) -> AudioDeviceProfile? {
-        if let preferredUID, !preferredUID.isEmpty,
-           let matched = availableOutputs().first(where: { $0.uid == preferredUID }) {
-            return matched
+    struct Route: Equatable {
+        var preferredUID: String?
+        var output: AudioDeviceProfile?
+        var missingPreferred: Bool
+        var warning: String? {
+            guard missingPreferred else { return nil }
+            let name = output?.name ?? L("无可用输出", "No available output")
+            return L("首选声卡已断开；系统默认：\(name)。已阻止自动回退，请在设备面板明确选择输出。",
+                     "Preferred output disconnected; system default: \(name). Automatic fallback is blocked. Choose an output in Devices.")
         }
-        return read()
+    }
+
+    static func route(preferredUID: String?, outputs: [AudioDeviceProfile], defaultOutput: AudioDeviceProfile?) -> Route {
+        guard let uid = preferredUID, !uid.isEmpty else {
+            return Route(preferredUID: nil, output: defaultOutput, missingPreferred: false)
+        }
+        let selected = outputs.first { $0.uid == uid }
+        return Route(preferredUID: uid, output: selected ?? defaultOutput, missingPreferred: selected == nil)
+    }
+
+    static func route(preferredUID: String?) -> Route {
+        route(preferredUID: preferredUID, outputs: availableOutputs(), defaultOutput: read())
+    }
+
+    static func resolve(preferredUID: String?) -> AudioDeviceProfile? {
+        let route = route(preferredUID: preferredUID)
+        return route.missingPreferred ? nil : route.output
     }
 
     static func deviceID(forUID uid: String) -> AudioDeviceID? {
@@ -117,12 +138,14 @@ final class AudioOutputTester {
     func play(_ tone: Tone, preferredUID: String?) throws {
         stop()
         guard let resolved = AudioDeviceProfile.resolve(preferredUID: preferredUID) else {
-            throw StudioError.invalid(L("没有可用的音频输出设备。", "No audio output device is available."))
+            throw StudioError.invalid(AudioDeviceProfile.route(preferredUID: preferredUID).warning ??
+                L("没有可用的音频输出设备。", "No audio output device is available."))
         }
         let engine = AVAudioEngine()
-        if let preferredUID, !preferredUID.isEmpty,
-           let id = AudioDeviceProfile.deviceID(forUID: preferredUID) ?? resolved.deviceID,
-           let audioUnit = engine.outputNode.audioUnit {
+        if let preferredUID, !preferredUID.isEmpty {
+            guard let id = resolved.deviceID, let audioUnit = engine.outputNode.audioUnit else {
+                throw StudioError.invalid(L("无法初始化所选音频输出。", "Cannot initialize the selected audio output."))
+            }
             var target = id
             let status = AudioUnitSetProperty(audioUnit,
                                               kAudioOutputUnitProperty_CurrentDevice,
@@ -161,6 +184,52 @@ final class AudioOutputTester {
         let work = DispatchWorkItem { [weak self] in self?.stop() }
         stopWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
+    }
+
+    /// One prepared engine and one host-time anchor for the whole calibration run.
+    /// Anchor is the render schedule, not measured acoustic arrival at the performer.
+    func scheduleCalibration(preferredUID: String?, interval: Double, beats: Int) throws -> Double {
+        stop()
+        guard let output = AudioDeviceProfile.resolve(preferredUID: preferredUID),
+              let id = output.deviceID else {
+            throw StudioError.invalid(AudioDeviceProfile.route(preferredUID: preferredUID).warning ??
+                L("没有可用的音频输出设备。", "No audio output device is available."))
+        }
+        let engine = AVAudioEngine()
+        guard let unit = engine.outputNode.audioUnit else {
+            throw StudioError.invalid(L("音频输出无法初始化。", "Cannot initialize audio output."))
+        }
+        var target = id
+        let status = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice,
+            kAudioUnitScope_Global, 0, &target, UInt32(MemoryLayout<AudioDeviceID>.size))
+        guard status == noErr else {
+            throw StudioError.invalid(L("音频输出绑定失败（\(status)）。", "Audio output binding failed (\(status))."))
+        }
+        let format = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 2)!
+        let click = Self.stereo(from: MediaDeck.makeClap(), format: format)
+        let framesPerBeat = Int((interval * format.sampleRate).rounded())
+        let count = framesPerBeat * beats
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count))!
+        buffer.frameLength = AVAudioFrameCount(count)
+        for channel in 0..<2 {
+            let samples = buffer.floatChannelData![channel]
+            samples.initialize(repeating: 0, count: count)
+            for beat in 0..<beats {
+                samples.advanced(by: beat * framesPerBeat).update(from: click.floatChannelData![channel],
+                    count: min(framesPerBeat, Int(click.frameLength)))
+            }
+        }
+        let player = AVAudioPlayerNode()
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        engine.prepare()
+        try engine.start()
+        self.engine = engine
+        node = player
+        let anchor = AVAudioTime.hostTime(forSeconds: ProcessInfo.processInfo.systemUptime + 0.3)
+        player.scheduleBuffer(buffer)
+        player.play(at: AVAudioTime(hostTime: anchor))
+        return AVAudioTime.seconds(forHostTime: anchor)
     }
 
     func stop() {

@@ -56,16 +56,32 @@ enum StudioTheme: String, CaseIterable, Identifiable {
         let application = application ?? NSApplication.shared
         colorScheme = Self.scheme(for: application.effectiveAppearance)
         effectiveObservation = application.observe(\.effectiveAppearance, options: [.new]) { [weak self, weak application] _, _ in
-            Task { @MainActor [weak self, weak application] in
-                guard let application else { return }
-                self?.refresh(application)
+            // AppKit 在主线程同步发出 KVO；不要把同步外观更新推迟到另一项主执行器任务。
+            if Thread.isMainThread {
+                MainActor.assumeIsolated {
+                    guard let application else { return }
+                    self?.refresh(application)
+                }
+            } else {
+                Task { @MainActor [weak self, weak application] in
+                    guard let application else { return }
+                    self?.refresh(application)
+                }
             }
         }
         // 即使两种设置解析为同一颜色，仍刷新主题选择器（例如深色→跟随深色系统）。
         explicitObservation = application.observe(\.appearance, options: [.new]) { [weak self, weak application] _, _ in
-            Task { @MainActor [weak self, weak application] in
-                guard let application else { return }
-                self?.refresh(application)
+            // AppKit 在主线程同步发出 KVO；不要把同步外观更新推迟到另一项主执行器任务。
+            if Thread.isMainThread {
+                MainActor.assumeIsolated {
+                    guard let application else { return }
+                    self?.refresh(application)
+                }
+            } else {
+                Task { @MainActor [weak self, weak application] in
+                    guard let application else { return }
+                    self?.refresh(application)
+                }
             }
         }
     }

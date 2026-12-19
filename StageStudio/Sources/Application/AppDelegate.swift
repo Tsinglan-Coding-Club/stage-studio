@@ -374,7 +374,7 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
         show.addItem(.separator())
         add(show, L("切换单屏全屏投送", "Toggle Full Screen on This Display"), "f", [.command,.shift], enabled: { m.player?.mode == .show && !m.outputIsExternal && !m.outputLocked }) { m.toggleAudience?() }
         add(show, L("锁定 / 解锁控制台", "Lock / Unlock Console"), "l", [.command, .control], enabled: { [weak self] in self?.focused.player != nil }) { [weak self] in self?.focused.consoleLocked.toggle() }
-        add(show, L("返回编辑", "Back to Editor"), ".", enabled: { [weak self] in self?.focused.player != nil }) { [weak self] in self?.focused.requestPlaybackExit() }
+        add(show, L("返回编辑", "Back to Editor"), ".", enabled: { [weak self] in self?.focused.player != nil && self?.focused.consoleLocked == false }) { [weak self] in self?.focused.requestPlaybackExit() }
         show.addItem(.separator())
         add(show, L("排练复盘与历史记录…", "Rehearsal Review & History…"), enabled: { editing() }) { m.activeSheet = .postShowSummary }
         add(show, L("导出上次放映记录…", "Export Last Show Log…"), enabled: { editing() && m.lastPerformance != nil }) {m.exportLastPerformance()}

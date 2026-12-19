@@ -1,10 +1,10 @@
-# Stage Studio 1.4
+# Stage Studio 1.5
 
 Stage Studio 是运行在 macOS 上的离线舞台编辑器和演出播放器。演出可混排文字、图片、影片、音乐、音效与原生游戏。《主音归来》和《星火合奏》各有中英文两幕五页示例。四份演出和两份独立游戏均可编辑。
 
-[协作约定](AGENTS.md) · [维护指南](维护指南.md) · [1.4 制作方案](1.4%20制作方案.md) · [教程网站](Tutorials/README.md) · [中文操作指南](操作指南.md) · [English User Guide](User%20Guide.md) · [验证记录](验证记录.md) · [预置素材来源](素材来源.md) · [新游戏类型接入](游戏类型接入.md)
+[协作约定](AGENTS.md) · [维护指南](维护指南.md) · [1.5 制作方案](1.5%20制作方案.md) · [原始功能清单](1.5%20优化与新功能建议.md) · [教程网站](Tutorials/README.md) · [中文操作指南](操作指南.md) · [English User Guide](User%20Guide.md) · [验证记录](验证记录.md) · [预置素材来源](素材来源.md) · [新游戏类型接入](游戏类型接入.md)
 
-**打开成品**　从 `dist/Stage Studio 1.4/` 启动“Stage Studio.app”。同机上有其他版本时，从新版应用内打开文件。在欢迎页打开《主音归来》，选第 04 页按 ⌘↩ 试玩，伴奏首拍后轻按一次 J、K 或 L 启动，预备小节结束后跟拍。Esc 返回编辑。
+**打开成品**　从 `dist/Stage Studio 1.5/` 启动“Stage Studio.app”。同机上有其他版本时，从新版应用内打开文件。在欢迎页打开《主音归来》，选第 04 页按 ⌘↩ 试玩，伴奏首拍后轻按一次 J、K 或 L 启动，预备小节结束后跟拍。Esc 返回编辑。
 
 **同时改两份稿**　⌘O 可一次选择多份演出或游戏。标签栏用 ⇧⌘[、⇧⌘] 切换。节奏与乐谱、字幕与舞台提示、多音轨混音台、运动路径与曲线分别保留草稿。按 ⌘S 在工具里先应用再保存，在工程里只保存已应用的内容。⌘W 关闭当前标签。显示菜单可直接更改主题。
 
@@ -12,7 +12,7 @@ Stage Studio 是运行在 macOS 上的离线舞台编辑器和演出播放器。
 
 **从空白演出写谱**　⇧⌘G 打开游戏页库。点侧栏任意位置切换分类，选纯节奏谱并插入。进入“节奏与乐谱”的拍掌分谱，按 N，顶部选八分音符，再输入 C 和 G。按 0 写休止，按 ⌘↩ 应用。回到工程后按 ⌘↩ 试玩。要换主题，在游戏工作区用“玩法 → 页面样式 → 应用页面模板…”。
 
-**按功能查教程**　用“帮助 → 教程网站”，或浏览器打开 `dist/Stage Studio 1.4/教程网站/index.html`。10 组共 100 个主题，中英文各 100 篇。在编辑器选“帮助 → 当前功能教程”可直接查看当前对象或工具的用法。支持离线搜索正文、快捷键和两种语言的标题。每篇均有单独地址。维护文章或单独生成全站见[教程说明](Tutorials/README.md)。
+**按功能查教程**　用“帮助 → 教程网站”，或浏览器打开 `dist/Stage Studio 1.5/教程网站/index.html`。10 组共 100 个主题，中英文各 100 篇。在编辑器选“帮助 → 当前功能教程”可直接查看当前对象或工具的用法。支持离线搜索正文、快捷键和两种语言的标题。每篇均有单独地址。维护文章或单独生成全站见[教程说明](Tutorials/README.md)。
 
 **体验双监看**　在欢迎页选《星火合奏》，第 01 页按 ⌥⌘R 本机排练。按 N 出问句，按 → 看神奇移动。按 B 遮幕，中央继续显示当前页，右侧显示黑场。再按 B 恢复。切换备用、结算或帧提交延迟时也会并列。图钉可固定双画面。发行包里有 46 秒的“预览/00 星火合奏.mp4”，从第 32 秒开始对照遮幕与现场游戏。
 
@@ -22,7 +22,7 @@ Stage Studio 是运行在 macOS 上的离线舞台编辑器和演出播放器。
 
 **切换语言**　按 ⌘, 或用“显示 → 语言 · Language”。界面随本机语言选择切换，每个游戏自己的“观众提示”随文稿保存。将工作区改为英文不会改写已打开的中文字稿。要打开英文样本，选 File → Open Sample Show → The Return of the Tonic · English。
 
-**预览转场**　按 ⇧⌘P 搜索命令和页码，或选第 02 页按 ⌥⌘T。悬停试看，单击应用。批量设置可从“浏览全部”多选后点画刷。建议先复制旧版演出，再使用新效果。共 13 种转场。保留 1.1.1、1.2 和 1.3 原件，避免旧应用重存后移除图像拉伸等新字段。
+**预览转场**　按 ⇧⌘P 搜索命令和页码，或选第 02 页按 ⌥⌘T。悬停试看，单击应用。批量设置可从“浏览全部”多选后点画刷。建议先复制旧版演出，再使用新效果。共 13 种转场。保留 1.1.1、1.2、1.3 和 1.4 原件，避免旧应用重存后移除图像拉伸等新字段。
 
 独立源码包包含完整的 `StageStudio/`。解压后在包含该目录的上一级运行下列命令。产品行为以本目录中的制作方案、源码和验证记录为准。构建不读取图册、旧版程序或外部音乐目录。
 
@@ -37,12 +37,12 @@ Stage Studio 是运行在 macOS 上的离线舞台编辑器和演出播放器。
 
 ```sh
 bash StageStudio/build.sh
-open -n "dist/Stage Studio 1.4/Stage Studio.app"
+open -n "dist/Stage Studio 1.5/Stage Studio.app"
 ```
 
 只在缺少依赖的开发机按需安装。使用 Homebrew 时可执行 `brew install sdl3 pkg-config ffmpeg`。用 `xcrun --sdk macosx --show-sdk-path`、`swiftc --version`、`pkg-config --modversion sdl3` 和 `ffmpeg -encoders` 核对工具。
 
-**构建产物**　默认位置是 `dist/Stage Studio 1.4/`。构建会生成配乐、影片、图标、教程网站和应用，写入 SDL3 许可，核验签名，创建并重开六份示例。再次构建会保留该目录已有的“示例”和内容不同的外置“教程网站”，以免覆盖用户文件。移机核验和制作发行版请选全新的输出目录。应用正在运行时，使用新的输出目录。生成干净的调试包可用以下命令。
+**构建产物**　默认位置是 `dist/Stage Studio 1.5/`。构建会生成配乐、影片、图标、教程网站和应用，写入 SDL3 许可，核验签名，创建并重开六份示例。再次构建会保留该目录已有的“示例”和内容不同的外置“教程网站”，以免覆盖用户文件。移机核验和制作发行版请选全新的输出目录。应用正在运行时，使用新的输出目录。生成干净的调试包可用以下命令。
 
 ```sh
 bash StageStudio/build.sh --debug --output "$PWD/tmp/studio/开发版"
@@ -51,7 +51,7 @@ bash StageStudio/build.sh --debug --output "$PWD/tmp/studio/开发版"
 需要新的可编辑样本时，可从应用菜单打开示例副本并另存。也可将内置模板导出到一个新的目录。
 
 ```sh
-app="$PWD/dist/Stage Studio 1.4/Stage Studio.app/Contents/MacOS/StageStudio"
+app="$PWD/dist/Stage Studio 1.5/Stage Studio.app/Contents/MacOS/StageStudio"
 "$app" --examples "$PWD/tmp/studio/新样本"
 "$app" --check "$PWD/tmp/studio/新样本/主音归来.stageshow"
 "$app" --check "$PWD/tmp/studio/新样本/节奏火锅.stagegame"
@@ -77,7 +77,7 @@ bash StageStudio/Tools/verify-release.sh
 bash StageStudio/Tools/package.sh
 ```
 
-默认写入新的 `dist/Stage Studio 1.4 交付/`，内含 `Stage Studio 1.4/`、同名 ZIP 和 `SHA256.txt`。可用第一个参数指定新目录。若目标已存在会退出，不替换已有交付物。在交付目录内运行 `shasum -a 256 -c SHA256.txt` 复核 ZIP。此命令只做本地打包，不发布文件。
+默认写入新的 `dist/Stage Studio 1.5 交付/`，内含 `Stage Studio 1.5/`、同名 ZIP 和 `SHA256.txt`。可用第一个参数指定新目录。若目标已存在会退出，不替换已有交付物。在交付目录内运行 `shasum -a 256 -c SHA256.txt` 复核 ZIP。此命令只做本地打包，不发布文件。
 
 ## 自动检查与回放
 
@@ -106,7 +106,7 @@ bash StageStudio/Tools/sparks-film.sh
 
 ```sh
 bash StageStudio/Tools/swiftc.sh -parse-as-library StageStudio/Tools/VerifyOffline.swift -o tmp/studio/VerifyOffline
-tmp/studio/VerifyOffline "dist/Stage Studio 1.4 交付/Stage Studio 1.4"
+tmp/studio/VerifyOffline "dist/Stage Studio 1.5 交付/Stage Studio 1.5"
 ```
 
 测试组入口在 [TestMain.swift](Tests/TestMain.swift)。普通全量检查包含离屏窗口、虚拟手柄、Metal 纹理读回、音视频解码与五页往返。用有图形会话和 Metal 设备的本机运行。独立运行组名拼写错误时会列出所有可用组。中文和英文界面分别写入 `tmp/studio/screens/`、`tmp/studio/screens-en/`，新增制作面板与双监看分别写入 `tmp/studio/production-zh/`、`tmp/studio/production-en/`，同窗往返保存在 `tmp/studio/language-switch/`。接奏回放、关键帧和事件表写入 `tmp/studio/relay/`。静音转场对比片为 `tmp/studio/转场预览.mp4`。双画面演示片与操作记录保存在 `tmp/studio/sparks/`。回放由实际判定和渲染代码生成，输入来自测试脚本。离线混音不会启动扬声器。

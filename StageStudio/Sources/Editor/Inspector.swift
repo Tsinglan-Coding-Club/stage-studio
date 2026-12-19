@@ -456,6 +456,8 @@ private struct LayerInspector: View {
                     }
                 ),
                 status: model.visualizerStatus(for: layer),
+                audioTracks: model.page.layers.filter { $0.kind.isAudio },
+                onStopListening: { model.stopVisualizerPreview() },
                 audioSourceName: model.visualizerSourceName(for: layer),
                 onApplySocketPath: { path in model.applyVisualizerSocketPath(path, for: layer.id) }
             )

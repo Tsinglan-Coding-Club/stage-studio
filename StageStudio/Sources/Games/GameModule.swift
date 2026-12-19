@@ -91,6 +91,7 @@ struct GameEditorContext {
     var changeMusic: (() -> Void)?
     var isActive = true
     var submissionID: UUID?
+    var scoreReviewTarget: ScoreReviewTarget?
     var onDirtyChange: ((Bool) -> Void)?
     var onRecoveryChange: ((RhythmConfig, Int, String, String) -> Void)?
     var onClose: (() -> Void)?

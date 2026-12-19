@@ -148,9 +148,10 @@ struct EditorWorkspace: View {
     }
 
     private func stage(_ viewport: StageViewport) -> some View {
-        let frameData = model.assets.editFrame(model.page, time: model.playhead, event: model.simulatedEvent, eventTime: model.simulationTime)
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !model.hasVisualizerPreview)) { _ in
+        let frameData = model.applyingVisualizerPreview(to: model.assets.editFrame(model.page, time: model.playhead, event: model.simulatedEvent, eventTime: model.simulationTime))
         let showSimulation = model.signalSimulation != .standard && model.inlineText == nil && model.activeCrop == nil && model.activeGestureID == nil
-        return StageCanvas(frameData: frameData,
+        StageCanvas(frameData: frameData,
                     selection: model.layerID, interactive: true, select: { model.selectLayer($0) }, edit: model.editLayer,
                     transform: { model.changePose($0, pose: $1, final: $2) }, remove: model.removeLayer, editor: model)
             .frame(width: viewport.width, height: viewport.height)
@@ -184,6 +185,7 @@ struct EditorWorkspace: View {
             .onDrop(of: [.fileURL], isTargeted: $dropping) { providers, location in
                 StageFileDrop.accept(providers, at: viewport.designPoint(location), model: model)
             }
+        }
     }
 
     private func floatingPillY(centerY: Double, height: Double, viewport: StageViewport) -> CGFloat? {
