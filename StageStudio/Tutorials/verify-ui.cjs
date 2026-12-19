@@ -90,7 +90,7 @@ async function run(browser){
   await Promise.all([p.waitForURL(url("score.html")),query.press("Enter")]);
   await p.waitForLoadState();
   await screen(p,"03-score");
-  await p.locator(".shot").click();
+  await p.locator('.shot[href$="zh-window-score-notes.webp"]').click();
   await p.locator("#viewer img").waitFor({state:"visible"});
   await p.locator("#viewer img").click();
   assert.ok(await p.locator("#viewer").evaluate(el=>el.classList.contains("actual-size")));

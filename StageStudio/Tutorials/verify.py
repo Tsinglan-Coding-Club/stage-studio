@@ -9,13 +9,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 sys.dont_write_bytecode = True
-from build import SLUGS, GROUPS, FIGURES, require, read_lesson
+from build import ROOT, SLUGS, GROUPS, FIGURES, SCREENSHOT_REQUESTS, require, read_lesson
 
 class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.path = path
         self.links, self.ids, self.images = [], set(), []
+        self.placeholders = 0
         self.headlines = 0
         self.titles = 0
         self.lang = None
@@ -43,6 +44,9 @@ class Page(HTMLParser):
         if "id" in data:
             require(data["id"] not in self.ids, f"{self.path} 重复锚点 {data['id']}")
             self.ids.add(data['id'])
+        if tag == "figure" and "shot-placeholder" in data.get("class", "").split():
+            require(data.get("data-shot", "").endswith(".webp"), f"占位图缺少目标文件名 {self.path}")
+            self.placeholders += 1
         if tag == 'img':
             require('alt' in data, f'图片缺少替代文字 {self.path}')
             if data.get('src','').endswith(".webp"):
@@ -58,9 +62,11 @@ def verify(root):
     require(pages.keys() == expected, f"网站文档有出入 {pages.keys() ^ expected}")
     references = 0
     pictures = 0
+    placeholders = 0
     used = set()
     for path,page in pages.items():
         en = path.parent.name == 'en'
+        lang_key = 'en' if en else 'zh'
         require(page.lang == ('en' if en else 'zh-Hans') and page.headlines == page.titles == 1, f'语言或标题异常 {path}')
         alternate = root/('' if en else 'en')/path.name
         require(page.alternate and (path.parent/page.alternate).resolve()==alternate, f'没有成对语言跳转 {path}')
@@ -71,8 +77,19 @@ def verify(root):
             for slug in SLUGS:
                 require(slug+'.html' in page.links, f'目录中缺少 {slug}')
         else:
-            require(len(page.images) == sum(path.stem in row[0].split() for row in FIGURES), f'本篇配图不符 {path}')
+            expected_real = sum(path.stem in row[0].split() for row in FIGURES)
+            expected_pending = 0
+            for item in SCREENSHOT_REQUESTS:
+                if path.stem in item["slugs"].split():
+                    candidate = ROOT / "images" / f"{lang_key}-{item['id'].replace('/', '-')}.webp"
+                    if candidate.is_file() and candidate.stat().st_size > 512:
+                        expected_real += 1
+                    else:
+                        expected_pending += 1
+            require(len(page.images) == expected_real and page.placeholders == expected_pending,
+                    f'本篇配图或占位不符 {path} (实图 {len(page.images)}/{expected_real}, 占位 {page.placeholders}/{expected_pending})')
         pictures += len(page.images)
+        placeholders += page.placeholders
         for link in page.links:
             u = urlsplit(link)
             require(not u.scheme and not u.netloc and not u.path.startswith('/'), f'离线页面不能引用外部地址 {link}')
@@ -101,7 +118,7 @@ def verify(root):
         with file.open('rb') as stream:
             header=stream.read(12)
             require(header[:4]==b'RIFF' and header[8:]==b'WEBP', f'无效 WebP {file}')
-    print(f'网站静态检查通过 · {len(pages)} 个 HTML · {references} 处引用 · {pictures} 处正文配图 · 2 份全文索引')
+    print(f'网站静态检查通过 · {len(pages)} 个 HTML · {references} 处引用 · {pictures} 处正文配图 · {placeholders} 处截图占位 · 2 份全文索引')
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)

@@ -1,23 +1,19 @@
 # Choose a light or dark interface
 
-Set Light, Dark, or System appearance for this Mac, check editor readability, and confirm the stage artwork keeps its saved colors.
+Pick a Light, Dark, or System editor appearance on your Mac to keep controls crisp whether you are preparing slides in a bright classroom or adjusting cues in a dim control booth, while keeping your actual stage artwork colors completely untouched.
 
-## Select an appearance
+## Switch the editor appearance
 
-1. Return to editing and choose **View → Appearance**.
-2. Select **Light** or **Dark**. Inspect menus, panels, fields, and the area surrounding the canvas.
-3. Select **System** to follow the current macOS appearance.
+1. From the slide editor, choose **View → Appearance** in the menu bar.
+2. Select **Light** or **Dark** and check how the side panels, input fields, and workspace backdrop around the canvas look under your room lighting.
+3. Choose **System** if you prefer Stage Studio to follow your Mac’s current macOS appearance automatically throughout the day.
 
-This preference is remembered on this Mac. You do not need to save the show after changing it.
+## Verify that stage colors stay true
 
-## Compare the same slide
+Open a slide with a colored background and text, then toggle between **Light** and **Dark**: notice that while the surrounding panels and controls change shade, every background color, text fill, and illustration inside the stage frame keeps its exact authored colors. Your appearance choice is saved locally on this Mac, so there is no need to resave the project file after changing it.
 
-Open a slide containing a colored background and text. Switch between Light and Dark while viewing that slide. The editor’s controls and surrounding surfaces should change. The slide’s background, text, and artwork should keep their saved colors.
+## Keep the Show Console in mind
 
-Use this exercise to choose an interface that makes the controls easy to read in your working environment.
+During rehearsal and live performance, the Show Console intentionally uses its own dark, booth-friendly theme so a glowing operator screen does not spill light into the auditorium—always check the editor window rather than the Show Console when confirming a theme change. Whenever you want the audience projection itself to look lighter or darker, edit the slide’s background or object colors instead.
 
-## Correct an unexpected result
-
-The Show Console has its own dark appearance. Check the editor when confirming your theme selection. To change the audience image, edit the slide background or object colors.
-
-If a theme is uncomfortable, select the previous option from the same menu. When using System, also check the appearance currently selected in macOS.
+> You can switch back to your previous theme anytime under **View → Appearance**, and if **System** gives an unexpected result, check which appearance mode is currently active in macOS System Settings.

@@ -1,21 +1,23 @@
 # Browse and Organize Slides
 
-Use All Slides to see the whole show, select a range or scattered slides, and move them together while checking which selections remain hidden by search.
+Open the **All Slides** grid to survey your entire production at a glance, select scattered or consecutive slides together, move or duplicate whole sets across scenes, and double-check hidden selections whenever a search filter is active.
 
-## Find and select slides
+## Filter and multi-select slides
 
-1. Open a show and click **All Slides**.
-2. Enter a slide name in **Search slides**. Adjust the thumbnail-size slider at the bottom to fit more or fewer thumbnails on screen.
-3. Click one thumbnail. Hold `⌘` while clicking others to add or remove them. Hold `⇧` and click to select a range.
-4. Check the selected count at the bottom. Search can hide selected slides, so clear it before reviewing the complete selection.
+1. Open a show and click **All Slides** to switch from the single-slide canvas to the full thumbnail overview.
+2. Type part of a title in **Search slides** to narrow the view, and drag the thumbnail-size slider along the bottom bar to fit more slides on screen or inspect artwork up close.
+3. Click one thumbnail to start, hold `⌘` while clicking individual slides to add or remove them one by one, or hold `⇧` and click another slide to select the entire range between them.
+4. Check the total selected count along the bottom bar: because an active search filter can hide slides that remain selected out of view, always clear the search box to review your full selection before running a batch command.
 
-## Move or copy a set
+## Move, duplicate, or reopen slides
 
-1. Select two slides and choose a destination under **Move to Scene**. You can also drag the selection before a slide or onto a scene’s end area.
-2. Expand the destination scene and check the order and number of slides.
-3. To keep the originals, click **Duplicate selected slides**. The new copies become selected. Check their names before your next action.
-4. Double-click a thumbnail to edit that slide.
+1. With two or more slides selected, pick a target scene from **Move to Scene**, or drag the selected thumbnails directly ahead of a slide or onto the end area of any scene.
+2. Expand the target scene to verify that the moved slides appear in the right order and count.
+3. Click **Duplicate selected slides** whenever you want to keep the originals intact; Stage Studio automatically selects the newly created copies afterward, so check their titles before making your next edit.
+4. Double-click any thumbnail in the grid to jump straight back into editing that slide on the stage canvas.
 
-## Verify batch actions
+## Check batch rules before deleting or brushing transitions
 
-**Select All** selects the currently visible slides. Before deleting, clear search and inspect the selection. A show must retain at least one slide. Single-slide preview is unavailable with multiple slides selected. The transition brush uses the slide that was current before entering the browser as its source. Check that source in the confirmation panel. Press `⌘Z` to undo a mistaken batch operation.
+**Select All** highlights only the slides currently visible under your search filter, single-slide preview requires narrowing your selection back down to one slide, and every show must keep at least one slide on stage—so clear search and verify your selection carefully before deleting. When using the transition brush in **All Slides**, Stage Studio copies the transition from whichever slide was open right before you entered the browser, so confirm that source slide name in the confirmation prompt first.
+
+> If a batch move, duplicate, transition brush, or deletion does not look right, press `⌘Z` right away to undo the entire batch in one step.

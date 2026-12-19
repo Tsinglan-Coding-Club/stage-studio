@@ -1,19 +1,22 @@
 # Apply transitions in a batch
 
-Copy a finished transition to a group of slides, review the source and target rows, and preserve existing effects where needed.
+Copy a polished transition from one slide across an entire scene, act, or custom selection of slides while optionally preserving custom transitions you have already crafted elsewhere.
 
-## Prepare the source
+## Configure the source slide and target scope
 
-1. Select a slide in a show and press `⌥⌘T`. Choose **Dissolve** with a duration of 0.8 seconds.
-2. Click **Apply to…**. Check the source slide number, effect and duration at the top.
-3. Choose **Scene**, or choose **Selection** and tick individual targets. **Act** and **Entire Show** offer wider scopes.
-4. Turn on **Keep existing effects** if you only want to update targets currently using **Cut**.
-5. Review the arrows and the **Preserved** and **Unchanged** labels before clicking the apply button.
+1. Select a slide in your show to act as the template, press `⌥⌘T`, and set **Dissolve** with a duration of 0.8 seconds.
+2. Click **Apply to…** and check the header first to confirm the source slide number along with its effect name and duration.
+3. Pick your target range: choose **Scene** for the current scene, choose **Selection** to tick individual target slides by hand, or choose **Act** or **Entire Show** for broader coverage.
+4. Turn on **Keep existing effects** whenever you only want to fill in plain cuts without overwriting custom transitions—with this option enabled, only targets currently set to **Cut** will change.
+5. Scan the row-by-row preview arrows and check the **Preserved** and **Unchanged** badges before clicking the apply button at the bottom.
 
-## Check the group
+## Verify target slides and preserved settings
 
-Open Transitions on several target slides and confirm the copied style. The batch copies the active transition properties. Each slide keeps its music, notes and advance settings. The source slide is excluded from the change count.
+Open **Transitions** on a few target slides to confirm they now carry your copied 0.8-second dissolve. Batch application copies only active transition properties: every slide keeps its own backing music, stage notes, and slide-advance settings untouched, and the source slide itself is excluded from the updated count.
 
-## Correct a selection
+## Watch out for browser selections and undo cleanly
 
-Before applying, change the scope and review the checkboxes again, or click **Cancel**. After applying, one `⌘Z` undoes the entire batch. When using multiple selections in the slide browser, the source remains the editing slide from before entering the browser. Check the source number. If the panel reports changed slides, close and reopen it.
+- Before applying, you can switch scopes and adjust checkboxes freely or click **Cancel**; after applying, pressing `⌘Z` once undoes the entire batch in a single step.
+- When you multi-select slides inside the slide browser before opening batch apply, remember that the source transition still comes from the active editing slide you had open prior to entering the browser—always verify the source slide number at the top first.
+
+> If the batch dialog reports that slides have changed since it opened, close and reopen the panel so you are reviewing an up-to-date slide list.

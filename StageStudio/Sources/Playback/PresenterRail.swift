@@ -51,7 +51,11 @@ struct PresenterRail: View {
             }
             PresenterStyle.rule
             HStack(spacing: 6) {
-                if let target {
+                if model.consoleLocked {
+                    Label(L("跳转已锁定", "Jumps locked"), systemImage: "lock.fill")
+                        .foregroundStyle(PresenterStyle.caution)
+                    Spacer(minLength: 0)
+                } else if let target {
                     Button { selection = nil } label: { Image(systemName: "xmark.circle.fill") }
                         .buttonStyle(.plain).accessibilityLabel(L("取消选取", "Clear Selection")).help(L("取消选取", "Clear Selection"))
                     Text(PresenterCue.name(target)).lineLimit(1).help(target.name)
@@ -69,6 +73,9 @@ struct PresenterRail: View {
                 .padding(.horizontal, layout.margin).frame(height: layout.compact ? 42 : 50)
         }.background(PresenterStyle.rail)
             .onChange(of: player.generation) { _, _ in showJump = false }
+            .onChange(of: model.consoleLocked) { _, locked in
+                if locked { showJump = false; selection = nil }
+            }
     }
     private var jumpPicker: some View {
         let n = Int(number) ?? 0
@@ -90,6 +97,7 @@ struct PresenterRail: View {
             .onAppear { enteringPage = true }
     }
     private func jump(_ id: UUID) {
+        guard !model.consoleLocked else { return }
         selection = nil
         if id != player.page.id { player.jump(id) }
     }
@@ -216,10 +224,12 @@ struct PresenterUpcoming: View {
             HStack(spacing: 4) {
                 Text(L("观众输出", "Audience Output")).font(.system(size: layout.textSize, weight: .semibold)).foregroundStyle(.white)
                 Spacer(minLength: 0)
-                Button(L("显示器…", "Displays…")) { showOutput = true }.buttonStyle(.plain).foregroundStyle(PresenterStyle.blue)
+                Button(L("显示器…", "Displays…")) { showOutput = true }.buttonStyle(.plain)
+                    .foregroundStyle(model.consoleLocked ? PresenterStyle.secondary.opacity(0.45) : PresenterStyle.blue)
+                    .disabled(model.consoleLocked)
             }
             Label(target, systemImage: "display").lineLimit(1).help(target)
-            if !player.silent { PresenterAudioRoute(silent: false, interrupted: player.mediaRecoveryRequired) }
+            if !player.silent { PresenterAudioRoute(silent: false, interrupted: player.mediaRecoveryRequired, preferredUID: model.preferredAudioUID) }
             if model.outputLocked {
                 HStack(spacing: 7) {
                     Button(L("重新连接", "Reconnect")) { model.reconnectAudience?() }

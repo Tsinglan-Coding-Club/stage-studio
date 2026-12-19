@@ -1,19 +1,25 @@
 # Trigger animations in steps
 
-Arrange two layers to appear on successive operator actions, then check their order and choose other trigger sources when a cue needs them.
+Hold layers offstage until an operator keypress, a musical timestamp, a stage cue, or live player input fires them on cue so every visual entrance follows the live performance.
 
-## Reveal two titles
+## Reveal two titles on consecutive operator cues
 
-1. Prepare two unlocked text layers on an ordinary slide and give each an entrance animation.
+1. Place two unlocked text layers on an ordinary slide and give each one an entrance animation.
 2. Choose **Production → Triggers & Beat Motion…** and select the first title in the layer list.
-3. Set **Trigger** to **Operator Click**, **Action Number** to 1 and **Delay** to zero.
-4. Select the second title, choose the same trigger and set its number to 2. Click **Done** to save the slide’s draft.
-5. Rehearse the slide and press N twice in the console. The titles should appear in order. Matching numbers start together. Advance slides separately.
+3. Set **Trigger** to **Operator Click**, enter `1` for **Action Number**, and set **Delay** to `0`.
+4. Select the second title, set **Trigger** to **Operator Click** as well, enter `2` for its number, and click **Done** to save the slide’s setup.
+5. Start rehearsing from this slide and press `N` twice in the console: the two titles appear one after the other on your cue—layers sharing the same action number fire together, while advancing to the next slide remains a separate step.
 
-## Choose another source
+## Trigger from music timestamps, claps, or game events
 
-For music triggers, enter **Track Position** in source file seconds. Game slides offer **Clap Input** and **Game Event**, with player filtering where available. A clap input can trigger animation without hitting a note. Choose a game event for a judged hit. A stage cue starts an animation at its scheduled time, independent of its advance warning.
+Depending on the scene, you can drive layer entrances from other show signals instead:
 
-## Recover a waiting layer
+- Music triggers: enter **Track Position** in seconds measured from the start of the audio file itself.
+- Interactive game triggers: game slides offer **Clap Input** and **Game Event**, with optional player filtering. Note the difference: **Clap Input** fires whenever a valid clap arrives, even if no note was hit, whereas **Game Event** waits for a judged gameplay outcome such as a scored hit.
+- Stage cue triggers: the animation launches when the stage cue reaches its scheduled timestamp—its advance warning notice will not fire the animation early.
 
-Layers stay hidden while waiting for a trigger and play their existing animation from the start afterward. Check visibility, source, delay and duration if nothing appears. **Repeat** also controls subsequent triggers. Choose **Timeline** to restore the original timeline start. In the muted preview, use **Next Action** to inspect the numbered order.
+## Troubleshoot waiting layers or return to the timeline
+
+A triggered layer stays hidden while waiting for its cue and plays its animation from the beginning once triggered. If nothing appears during rehearsal, check layer visibility, the trigger source, **Delay**, and the layer’s duration, and check **Repeat** whenever an animation needs to fire more than once. Switching **Trigger** back to **Timeline** restores the layer’s normal timeline start time.
+
+> Inside the panel’s muted preview, click **Next Action** repeatedly to step through your numbered cues in sequence and verify their order before running a live rehearsal.

@@ -1,18 +1,22 @@
 # Create difficulty versions
 
-Prepare easier and harder parts for one game, keeping shared music and stage design while checking the rules and testing each selected version.
+Keep easier warm-up parts and a full show challenge inside the very same game slide—sharing one backing track and stage design—so you can switch difficulty levels cleanly for rehearsals or different audiences.
 
-## Make a practice version
+## Duplicate and tailor a practice version
 
-1. Select a clap game slide and open **Production** → **Game Difficulties…**.
-2. Duplicate the selected version and name it “Practice”. You can also create a blank score or generate an easier or harder variant.
-3. Review players, round length, hit window, mistake limit, and minimum accuracy.
-4. Choose **Save & Edit Score…** to adjust the score, or **Done** to activate the selected version.
+1. Select a clap game slide in your show and choose **Production → Game Difficulties…**.
+2. Select an existing version, click the duplicate control, and name the copy “Practice” (you can also start from a blank score or generate an easier or harder rhythmic variant).
+3. Review the version’s player count, round length, hit window, mistake limit, and minimum accuracy settings.
+4. Click **Save & Edit Score…** to thin out busy note patterns right away, or click **Done** to make the highlighted version active on the slide.
 
-## Check shared settings
+## Understand per-version rules versus shared stage settings
 
-Each version stores its own parts, melody, player count, entries, and rules. Versions share the backing track, first beat, tempo map, markers, rehearsal range, audience cues, and stage design. Recheck every version after changing the tempo map. Review generated variants manually. Ties across loop boundaries can cause the original rhythm to be retained.
+Each difficulty version stores its own musical parts, melody, player count, entry bars, and judgement rules independently, so loosening rules in “Practice” leaves your main show version untouched. At the same time, every version on the slide shares the backing track, first beat, tempo map, markers, rehearsal range, audience cues, and stage visual layers.
 
-## Test and restore
+Whenever you edit the shared tempo map, revisit and verify every difficulty version afterward. Always review auto-generated variants by ear and eye as well, since notes tied across loop boundaries may retain their original rhythm.
 
-Play through Practice, exit, select the harder version, and restart playback. Playback uses the version locked at its start. Before deleting a version, check which remaining version the panel will keep. Deletion removes that version’s parts and rules. After Done, use Undo to restore an unwanted change and `⌘S` to save.
+## Playtest each version and clean up safely
+
+Play all the way through “Practice”, exit playback, switch back to your harder version, and start playback fresh—Stage Studio locks in the active difficulty version the moment playback begins on that slide.
+
+> Before deleting an unused version, check the panel’s notice confirming which remaining version will stay active, as deletion permanently removes that version’s parts and rules. Right after clicking **Done**, you can still use Undo (`⌘Z`) to revert changes, then press `⌘S` to save your show.

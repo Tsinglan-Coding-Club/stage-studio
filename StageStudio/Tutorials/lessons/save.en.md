@@ -1,19 +1,21 @@
 # Save and move a project
 
-Save a complete show package, keep a separate editing copy, and check the transferred document and media when moving to another Mac.
+Save your work as a self-contained Stage Studio package, spin off clearly named copies before experimenting, and move everything cleanly to your venue’s playback Mac without losing media or local hardware settings.
 
-## Save the document
+## Save your document and create practice copies
 
-1. Press `⌘S` or choose **File → Save**.
-2. On the first save, choose a folder and name. Shows use `.stageshow`. Standalone games use `.stagegame`.
-3. Before experimenting, choose **File → Save As…** and give the file a clear new name. Check the document identity in the window before continuing.
+1. Press `⌘S` or choose **File → Save** regularly while building your show.
+2. On your first save, pick a folder and enter a name: full shows save as `.stageshow` packages, while standalone interactive games save as `.stagegame` packages.
+3. Before experimenting with layout or cue changes, choose **File → Save As…** (or press `⇧⌘S`), give the copy an unmistakable new name, and glance at the window title to confirm you are working in the new copy.
 
-## Transfer complete packages
+## Copy complete packages intact in Finder
 
-In Finder, copy the complete project package and prepare the same application version on the other Mac. A package normally appears as one item. Keep it intact when copying it. Bring reusable standalone game packages separately, and retain a backup on the source computer.
+In Finder, a `.stageshow` or `.stagegame` package appears as a single item that bundles your slides together with imported images, audio, and video. When moving to another Mac, keep a backup on the source computer, install the exact same version of Stage Studio on the destination Mac, and copy the **entire package** as one unit—along with any standalone `.stagegame` packages you plan to reuse.
 
-## Check the destination
+Never open a package’s internal contents in Finder to pull out, rename, or swap individual files inside the bundle, as doing so can break internal asset references and integrity checks.
 
-Open the transferred show and review slide count, fonts, images, music, and videos. Sample both ordinary and game slides, then run a complete rehearsal.
+## Verify media and hardware on the destination Mac
 
-Reconfirm the local output device, display routing, compensation, and player assignments on the destination Mac. If media is missing, first check that the complete package was copied, then follow asset repair prompts. Keep a separate copy before upgrading older work, and rehearse and present with the same app version.
+Open the transferred show on the destination Mac and check total slide count, fonts, images, music, and video playback. Spot-check both regular slides and interactive game slides, then run a full dress rehearsal from start to finish, reconfirming your audio output device, external display routing, latency compensation, and player controller assignments on that specific machine.
+
+> If Stage Studio reports missing media on launch, verify first that the entire `.stageshow` package finished copying intact, then follow the asset-repair prompts with original files—never drop in empty dummy files of the same name, and always save a backup copy before upgrading older projects.

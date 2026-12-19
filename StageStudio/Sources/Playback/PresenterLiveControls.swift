@@ -28,9 +28,23 @@ struct PresenterLiveControls: View {
             } else {
                 PresenterSlots(player: player, hub: nil, layout: layout)
             }
-            Button { assignments.toggle() } label: {
-                Label(L("设备与认领", "Assign Devices"), systemImage: "gamecontroller")
-            }.buttonStyle(PresenterCommandStyle(layout: layout)).fixedSize()
+            HStack(spacing: 8) {
+                Button { model.silentInputCheck.toggle() } label: {
+                    Label(model.silentInputCheck ? L("试拍中", "Checking") : L("静默试拍", "Silent Check"),
+                          systemImage: model.silentInputCheck ? "waveform.path.ecg.rectangle.fill" : "waveform.path.ecg")
+                }
+                .buttonStyle(PresenterCommandStyle(layout: layout))
+                .foregroundStyle(model.silentInputCheck ? PresenterStyle.caution : .white)
+                .fixedSize()
+                .help(model.silentInputCheck
+                    ? L("静默试拍已开启：按键仅闪烁信号灯，不会发声或触发判定。点击退出。", "Silent check is active: presses blink LEDs without sound or scoring. Click to exit.")
+                    : L("仅检测手套／手柄触发信号，不发声也不影响演出计分", "Check controller signals without triggering sound or scoring"))
+                Button { assignments.toggle() } label: {
+                    Label(L("设备与认领", "Assign Devices"), systemImage: "gamecontroller")
+                }.buttonStyle(PresenterCommandStyle(layout: layout)).fixedSize()
+                    .disabled(model.consoleLocked)
+                    .help(model.consoleLocked ? L("控制台已锁定（⌃⌘L 解锁）", "Console locked (⌃⌘L to unlock)") : L("认领手柄或切换键盘输入", "Assign controllers or switch to keyboard"))
+            }
                 .padding(.trailing, layout.margin)
                 .popover(isPresented: $assignments, arrowEdge: .top) {
                     VStack(alignment: .leading, spacing: 14) {
@@ -100,7 +114,11 @@ private struct PresenterSlots: View {
         default: detail = statuses.indices.contains(index) ? statuses[index] : active ? L("参与中", "Playing") : L("本页未启用", "Inactive on this slide")
         }
         return VStack(alignment: .leading, spacing: layout.compact ? 5 : 7) {
-            HStack(spacing: 9) {
+            HStack(spacing: 7) {
+                InputPulseLED(held: hub?.playerHeld.indices.contains(index) == true ? hub!.playerHeld[index] : false,
+                              lastPressTime: hub?.lastPressTime.indices.contains(index) == true ? hub!.lastPressTime[index] : nil,
+                              debounced: hub?.debouncedCount.indices.contains(index) == true ? hub!.debouncedCount[index] : 0,
+                              size: 9)
                 if player.page.game != nil {
                     Text(["A", "B", "C"][index]).font(.system(size: layout.textSize + 3, weight: .semibold))
                     Text(detail).lineLimit(1).help(detail)

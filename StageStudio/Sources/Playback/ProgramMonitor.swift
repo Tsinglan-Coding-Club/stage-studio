@@ -224,10 +224,13 @@ struct ProgramRail<Flow: View, Controls: View>: View {
     let flow: () -> Flow
     let controls: () -> Controls
     @AppStorage("Muxu.PinProgramMonitor") private var pinned = false
+    @State private var blackoutPulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let state = ProgramComparison(model: model, player: player)
         let compare = pinned || state.diverged
+        let isBlackout = player.blackout
         return VStack(alignment: .leading, spacing: 0) {
             if compare {
                 HStack(spacing: 7) {
@@ -239,7 +242,21 @@ struct ProgramRail<Flow: View, Controls: View>: View {
                     pin
                 }.frame(height: layout.compact ? 36 : 43)
                 program(state)
-                    .overlay(Rectangle().strokeBorder(state.tint.opacity(0.7), lineWidth: 1.5))
+                    .overlay(Rectangle().strokeBorder(isBlackout ? PresenterStyle.alert.opacity(reduceMotion ? 1 : (blackoutPulse ? 1 : 0.4)) : state.tint.opacity(0.7),
+                                                      lineWidth: isBlackout ? 3 : 1.5))
+                    .onAppear {
+                        if isBlackout && !reduceMotion {
+                            withAnimation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true)) { blackoutPulse = true }
+                        }
+                    }
+                    .onChange(of: isBlackout) { _, active in
+                        if active && !reduceMotion {
+                            blackoutPulse = false
+                            withAnimation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true)) { blackoutPulse = true }
+                        } else {
+                            withAnimation(.none) { blackoutPulse = false }
+                        }
+                    }
                     .help(L("观众窗显示软件最后一次提交的画面。本机排练显示待输出的内容。请另行核对投影实况。",
                             "The audience window shows the last submitted image. Local rehearsal previews the intended output. Verify the projector separately."))
                 if state.pending, let kind = state.kind {

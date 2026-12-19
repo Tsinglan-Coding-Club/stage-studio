@@ -1,20 +1,22 @@
 # Practice a selected range
 
-Select a difficult passage on the recording, check the draft with count-in, slower playback and repetition, then playtest the range to review the clap timing.
+In this lesson, you will highlight a tricky passage on the audio waveform, loop it at `0.75×` speed with a four-beat count-in, and jump straight into a range playtest using your current score draft without replaying the entire song.
 
-## Select A and B
+## Highlight an A/B range on the waveform
 
-Open the game slide’s **Rhythm & Score** tab and expand **Track & Range**. Enable **Select Range** and drag across the difficult passage on the waveform. Drag the A or B edge to refine it. Turn range selection off to seek by clicking the waveform.
+Open the game slide’s **Rhythm & Score** tab, expand **Track & Range**, and turn on **Select Range**. Drag across the passage you want to practice on the waveform, then drag either the A or B edge handle to fine-tune the boundaries; turn **Select Range** back off whenever you want normal waveform clicks to move the playhead again.
 
-## Repeat the passage
+## Loop the passage with count-in and slow playback
 
 1. Open **Tempo** in the inspector and find **A/B Rehearsal Range**.
-2. Check Start and End in seconds. Begin with a four-beat count-in and two passes. Set a gap if needed.
-3. Enable **Loop Range**, choose `0.75×` for **Playback Speed** and click **Update Range**.
-4. Click **Play from Range Start**. Check that each pass begins at the same position. The recording stays silent during count-in. Changing speed restarts the count-in.
+2. Verify the Start and End times in seconds, set a `4`-beat count-in and `2` passes to start with, and add a brief pause gap between passes if helpful.
+3. Turn on **Loop Range**, set **Playback Speed** to `0.75×`, and click **Update Range**.
+4. Click **Play from Range Start** to audition: the backing track stays silent during the four-beat count-in and then enters cleanly at point A on every pass (changing playback speed mid-stream automatically restarts a fresh count-in).
 
-## Playtest the draft
+## Playtest your draft right inside the range
 
-Click **Playtest Range** to use the current draft and A/B selection. Scores reset whenever the range wraps. Press `Esc` to return to the same score draft. After checking targets and rests, click **Apply to Game Slide** to write the edits back to the show.
+Click **Playtest Range** to launch an interactive playtest of just the A/B passage using your active score draft. Each time the loop wraps back to point A, temporary scores reset cleanly so you can try again, and pressing `Esc` returns you directly to the exact same draft in the score editor.
 
-If the range cannot play, check that End is later than Start and within the recording, then review the first beat and tempo map. Passes 0 means repeat until stopped. Start with two passes for a short exercise. Switching editor tabs stops playback. Restart from the range when you return.
+If a range refuses to play, make sure End comes after Start and stays within the recording’s total length, then double-check your first beat and tempo map. Setting Passes to `0` loops continuously until you stop playback manually, so `2` passes is ideal for quick checks; remember that switching editor tabs stops audio preview until you return and click **Play from Range Start** again.
+
+> Range playtesting never overwrites your document on its own—once the claps and rests feel right, click **Apply to Game Slide** (`⌘↩`) to commit your draft to the show.

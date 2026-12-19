@@ -1,22 +1,24 @@
 # Manage My Templates
 
-Save a named game in the local template folder, insert it again, and understand how imported files and previously inserted copies are kept separately.
+Save a polished game slide into your Mac’s local template catalog so you can drop fresh copies into future shows in seconds, organize template packages safely in Finder, and understand how imported files and inserted copies stay strictly independent.
 
-## Save a named template
+## Save a named local template
 
-1. Select a finished game slide and choose **File** → **Save as My Template…**.
-2. Enter a name such as “Four-bar Rehearsal”, review the inventory, and click **Save Template**.
-3. Press `⇧⌘G` and open **My Templates** in the Slide Library.
-4. Select the saved item and insert it. Check that it appears after the current slide.
+1. Select a finished game slide in your show and choose **File → Save as My Template…**.
+2. Enter a descriptive name such as “Four-bar Rehearsal”, check the asset inventory list, and click **Save Template**.
+3. Press `⇧⌘G` to open the Slide Library and switch to the **My Templates** tab to find your newly saved entry.
+4. Select the template and insert it, confirming that a fresh game slide appears right after your current slide.
 
-Names contain 1 to 100 characters and cannot contain slashes, colons, or control characters. Existing files are not overwritten. Choose another name if a template already exists.
+Template names take 1 to 100 characters and cannot contain slashes (`/`), colons (`:`), or control characters. Stage Studio never overwrites an existing template file—if a name is already taken, simply pick a new name and save again.
 
-## Organize the local folder
+## Organize the local template folder in Finder
 
-Templates are complete `.stagegame` packages in `~/Library/Application Support/Stage Studio/模板`. Open this folder in Finder and back it up before renaming files or moving unwanted templates elsewhere. Keep each package’s internal structure intact. Return to the library and click **Refresh**. Copy the complete package when moving to another Mac, then check it there.
+Every item in **My Templates** is stored as a self-contained `.stagegame` package inside `~/Library/Application Support/Stage Studio/模板`. You can open that folder in Finder—backing it up first—to rename packages or move retired templates out of the list; always leave each `.stagegame` package’s internal contents intact, then click **Refresh** back in the Slide Library to reload your catalog. When moving templates to another Mac, copy the entire `.stagegame` package and playtest it on the receiving machine.
 
-If only the earlier folder exists, Stage Studio keeps using it for both reading and saving. If both folders exist, Stage Studio uses the new one and leaves the earlier files untouched.
+After an app upgrade, if only an earlier version’s template folder exists on your Mac, Stage Studio continues using it for both reading and saving; if both the earlier and current folders exist, Stage Studio uses the new folder while leaving your older files untouched in place.
 
-## Check copy boundaries
+## Keep imported files and inserted copies straight
 
-**Import File…** inserts a standalone game into the current show. It does not automatically add the file to My Templates. Select the inserted slide and save it as a template if you want a local catalog entry. Inserted copies are edited independently, so changing the source template does not update them. Undo an unwanted insertion with `⌘Z` and review story destinations in the receiving show.
+Choosing **Import File…** in the Slide Library inserts a standalone `.stagegame` file directly into your active show without adding it to **My Templates**—if you also want it listed in your local catalog, select the newly inserted slide and choose **File → Save as My Template…**.
+
+> Every game slide you insert from a template or import from disk is an independent copy: editing the source template later never alters copies already placed in your shows. Press `⌘Z` to undo an accidental insertion, and always recheck story jump destinations in the receiving show.

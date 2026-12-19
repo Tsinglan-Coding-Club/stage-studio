@@ -1,20 +1,28 @@
 # Loop music and release the outro
 
-Repeat a section of slide music while waiting for performers, then release it into the outro. Use the built-in show to check music across adjacent slides.
+Hold a musical vamp on a regular slide while performers finish their stage business, release it smoothly into the outro on cue, and verify how music continues across adjacent slides.
 
-## Set a show loop
+## Set up a holding loop for live release
 
-1. Export the original audio from the asset library. Select its music layer, open music replacement, use **Choose File…** to select that exported file, then open **Loop Range**.
-2. Enable **Loop selected range** and set **Loop start** and **Loop end**. Keep the range after the in point and within the file.
-3. Set **Play count**. A value of 0 waits for manual release. Review **Entry & End**, then click **Replace**.
-4. Press `⌥⌘R` to rehearse. Check that the introduction plays before the repeating section.
+1. Export a copy of the original audio from the asset library first, then select the slide’s music layer, open music replacement, click **Choose File…** to pick that exported file, and open **Loop Range**.
+2. Turn on **Loop selected range** and enter **Loop start** and **Loop end**, keeping the start at or after the media in-point and the end before the end of the file.
+3. Set **Play count**: entering 0 tells Stage Studio to keep repeating the loop until the operator releases it live; check **Entry & End**, then click **Replace**.
+4. Press `⌥⌘R` to rehearse from this slide and listen to confirm that the introduction plays once before settling into the repeating loop.
 
-## Release the music
+## Release the loop into the outro on cue
 
-In the console, open **Exit Loop** and choose **Exit After This Pass**. The current pass finishes before the outro. Choose **Exit Loop Now** to enter the outro immediately. A shorter layer duration can still stop playback early, so inspect it too.
+When actors reach their mark during rehearsal or performance, open **Exit Loop** in the live console:
 
-## Check music across slides
+- Choose **Exit After This Pass** so the current loop pass finishes cleanly on beat before flowing into the outro.
+- Choose **Exit Loop Now** when you need to jump straight into the outro immediately.
 
-Open `The Return of the Tonic.stageshow`, rehearse slide 01 and advance to slide 02. The overture should continue. Starting directly from slide 02 uses its saved eight-second in point. Continuation depends on adjacent regular slides sharing an asset and saved continuation settings.
+Check the music layer’s clip duration in the editor as well—a shorter layer duration can still cut playback off early before you release the loop.
 
-Player phrase loops and A/B rehearsal ranges are saved separately from show loops. Undo an unwanted edit with `⌘Z`. Restart the slide to check a released loop again.
+## Compare cross-slide continuation with mid-show starts
+
+1. Open `The Return of the Tonic.stageshow`, start rehearsing on slide 01 with `⌥⌘R`, and advance to slide 02—the overture continues seamlessly across the slide change.
+2. Stop rehearsal, select slide 02 directly, and start rehearsing there: instead of starting from zero, playback begins at slide 02’s saved eight-second in-point so you can rehearse that scene right away.
+
+Seamless continuation relies on adjacent regular slides sharing the exact same library asset along with saved continuation settings; importing a separate copy of the audio file will not guarantee continuity. Note also that player phrase loops and A/B rehearsal ranges in the score editor are stored separately for authoring practice and never override a slide’s live show loop.
+
+> Press `⌘Z` to undo an unwanted loop edit in the editor, and restart the slide in rehearsal whenever you want to retest a loop after releasing it.

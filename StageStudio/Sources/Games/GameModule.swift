@@ -38,6 +38,8 @@ struct GameSignal: Equatable {
     var time: Double
     var player: Int?
     var detail: String?
+    var errorMS: Double? = nil
+    var bar: Int? = nil
 }
 struct GamePresentation {
     var status: String

@@ -21,9 +21,13 @@ open tmp/studio/教程预览/index.html
 3. 先写操作入口、具体动作和可见结果，说明会覆盖什么以及如何撤销。两种语言的按钮名分别按真实界面核对。需要配图时在 `FIGURES` 登记文章、截图键与两种语言的图注。
 4. 运行构建与检查。确认中英文互切后保留同一主题，输入快捷键可以搜到文章。新增功能后同步更新应用内指南中列出的总数。
 
-## 界面图与演示素材
+## 界面图与截图清单
 
-配图来自 Stage Studio 的中英文示例、离屏编辑器和控制台，统一渲染为 WebP。首页装饰来自项目内的可编辑 SVG。若产品界面更新，先运行 `bash StageStudio/Tools/test.sh`，再运行 `bash StageStudio/Tutorials/capture.sh`。后者需要 `cwebp`，会按目录重新生成 `images/` 下登记的图片。检查页码、内容、图注和两种语言后再构建。原始测试窗口和未压缩截图保存在 `tmp/studio/`。
+原[截图任务清单](截图任务清单.md)的 44 组中英文截图已全部补齐，另加了 3 组补图。清单提供每组图片的链接、所在章节和重拍步骤。配图来自 Stage Studio 的中英文示例、离屏编辑器和控制台，统一编码为 WebP。首页装饰来自项目内的可编辑 SVG。
+
+- **文章配图**　在 `catalog.py` 的 `FIGURES` 中登记图片和双语图注。中英文文件保存在 `images/` 下，如 `zh-window-score-notes.webp` 与 `en-window-score-notes.webp`。
+- **指定章节的配图**　在 `SCREENSHOT_REQUESTS` 中登记图片、所属章节（`section`）、画面重点、重拍步骤与双语图注。若缺少某种语言的 WebP，该语言的页面会显示占位卡。补图后重新构建即可点击放大。
+- **批量更新截图**　先运行 `bash StageStudio/Tools/test.sh`，按清单补拍需要更新的画面，再运行 `bash StageStudio/Tutorials/capture.sh`。转码脚本使用 `cwebp` 将 `tmp/studio/` 下的 PNG 写入 `images/`。指定章节的截图若没有对应 PNG，脚本会保留已有 WebP。重新构建后核对两种语言的页码、画面与图注。
 
 ## 可选的浏览器检查
 

@@ -1,20 +1,22 @@
 # Write melody, dots and rests
 
-Write a short phrase with dotted notes and rests on the melody staff and piano roll, audition its pitches and review how onsets can become clap targets.
+In this lesson, you will write a short melodic phrase using dotted notes and rests on the melody staff and piano roll, audition pitches at the keyboard, and learn how melody onsets can be turned into player clap targets.
 
-## Write a short phrase
+## Write a dotted beat
 
-Open the game slide’s **Rhythm & Score** tab and choose **Melody**. Select **Write**, choose `1/8` and one dot in the top toolbar, then click beat one on the staff after checking the snapped position. Remove the dot, choose `1/16` and place a second note in the final quarter of that beat. Together they last one beat.
+1. Open the game slide’s **Rhythm & Score** tab and switch to **Melody**.
+2. Choose the **Write** tool, select `1/8` and turn on one dot in the top toolbar, check the snapped beat guide, and click beat one on the staff to place a dotted eighth note covering three-quarters of the beat.
+3. Turn off the dot, select `1/16`, and click the final quarter of beat one to place a sixteenth note so the pair completes one full beat together.
 
-## Leave a rest and adjust notes
+## Leave a rest and refine notes
 
-1. Leave beat two empty and resume writing on beat three. Gaps in the independent melody act as rests.
-2. If beat two already contains notes, enable **Rest** and click its position with the desired duration to clear sounding notes in that range.
-3. Return to **Select**. Drag notes to change position and pitch. Drag a piano-roll note’s right edge to resize it. Shift-click or drag a rectangle to select several notes.
-4. Click piano keys to audition pitches. Play the phrase and check the dotted rhythm and silent gap. Hovering over keys stays silent.
+1. Leave beat two blank and place your next note on beat three; empty space in the independent melody track automatically acts as silence.
+2. If beat two already has notes you want to silence, choose the **Rest** tool, pick a duration, and click beat two to clear any sounding notes in that span.
+3. Switch back to **Select** to drag notes to new beat positions or pitches, drag the right edge of a piano-roll block to resize its duration, or hold `Shift` while clicking (or drag a selection box) to work with multiple notes at once.
+4. Click the piano keys on the left to audition individual pitches (simply hovering over keys stays quiet), then play back the phrase to hear the dotted lilt and the silent rest on beat two.
 
-## Review clap targets
+## Turn melody onsets into clap targets
 
-Melody edits leave clap scoring unchanged. To make a player follow the rhythm, select notes and a target player, then click **Replace Part with Onsets…**. Review the entire main-phrase replacement and affected players before confirming. Chords and tied notes contribute one onset.
+Editing notes in **Melody** only changes the reference melody and never alters player clap scoring behind your back. When you want a player to clap the rhythm you just wrote, select the melody notes and a target player, then click **Replace Part with Onsets…**. A confirmation dialog shows the full main-phrase replacement scope and every affected player before anything changes—note that simultaneous chord notes and tied notes count as a single clap onset.
 
-Undo mistakes or replacements with `⌘Z`. Click **Apply to Game Slide** to save the draft to the slide.
+> You can undo note edits or an onset replacement right away with `⌘Z`, and remember to click **Apply to Game Slide** (`⌘↩`) when you finish so your draft is saved to the slide.

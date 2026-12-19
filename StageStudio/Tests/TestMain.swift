@@ -135,6 +135,10 @@ func expect(_ condition: @autoclosure () throws -> Bool, _ message: String, file
             ("编辑器工作区", runWorkspaceTests),
             ("整剧闭环", runProductionFlowTests),
             ("完整窗口", runInterfaceTests),
+            ("1.5 工作区与画布", runV15WorkspaceTests),
+            ("1.5 写谱与字幕工具", runV15ScoreAndCaptionTests),
+            ("1.5 现场与硬件链路", runV15LiveAndHardwareTests),
+            ("1.5 音乐可视化同屏", runV15VisualizerTests),
         ]
         if let path = ProcessInfo.processInfo.environment["STUDIO_LEGACY_EXAMPLES"] {
             suites.append(("旧版工程移机", { try checkLegacyExamples(at: URL(fileURLWithPath:path, isDirectory:true)) }))

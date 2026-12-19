@@ -1,20 +1,22 @@
 # Assign controllers to players
 
-Claim each controller for a specific player, practice keyboard takeover for one disconnected player and verify assignments again after reconnecting the device.
+In this lesson, you will claim each wireless controller for a specific player, practice taking over a single disconnected player on the Mac keyboard mid-show, and safely reclaim a controller after it reconnects.
 
-## Claim each controller
+## Claim each player’s controller
 
-1. Pair Joy-Cons in macOS, then press `⌘,` for **Devices & Output**.
-2. Check **SDL Button** and click **Claim** on Player A’s row.
-3. Release the designated controller button, then press it. This claim press makes no sound and earns no points.
-4. Repeat for B and C. Make a separate test press and confirm the intended player receives it. Holding the button does not repeat input.
+1. Pair your Joy-Cons in macOS Bluetooth settings first, then press `⌘,` in Stage Studio to open **Devices & Output**.
+2. Verify the target **SDL Button** number, then click **Claim** on Player A’s row.
+3. Make sure the controller button starts completely released, then press that designated button once to bind the controller—this claim press stays silent and never counts toward game scoring.
+4. Repeat the claim step for Player B and Player C, then press each controller button one more time separately to verify that it lights up only its assigned player and that holding a button down never fires repeated inputs.
 
-## Take over one player
+## Take over a single disconnected player mid-show
 
-If a player disconnects during a show, click **Use J**, **Use K** or **Use L** on that player’s row. Keyboard takeover temporarily disables their assigned controller. Other players can continue. A can also use `A` or Space.
+If one controller drops offline during a performance, click **Use J**, **Use K**, or **Use L** right on that player’s row in the operator console (Player A also responds to `A` or `Space`). Keyboard takeover temporarily disables only that disconnected player’s controller while every other player’s controller keeps working uninterrupted.
 
-After reconnecting, open **Assign Devices**, release the button, claim again and test. Controllers without unique serial numbers require a new claim after reconnection. Device order does not establish player ownership.
+Once the controller reconnects, open **Assign Devices**, release all buttons first, claim the controller again for that player, and make a quick test press. Any controller that does not report a unique hardware serial number must be freshly claimed after reconnecting—never rely on device list order alone to assume which player holds which controller.
 
-## Correct an assignment
+## Fix misassignments and rehearse recovery
 
-Cancel an active claim and start from the intended player’s row if necessary. A connected device still needs an assignment. If a key does nothing, check whether that player is using keyboard input. Verify disconnect and reclaim behavior with the actual show controllers before performing.
+If you accidentally click **Claim** on the wrong row, simply cancel the pending claim and start over on the intended player’s row. Remember that a Bluetooth-connected controller does nothing in a game until it is explicitly claimed for a player, and keyboard keys only drive a player slot when keyboard input is active on that row.
+
+> Before curtain time, test the full recovery loop—disconnect, console keyboard takeover, reconnect, release, and fresh **Claim**—using the exact physical controllers going onstage.

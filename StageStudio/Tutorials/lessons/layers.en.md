@@ -1,21 +1,22 @@
 # Order, Hide and Lock Layers
 
-Place text in front of an image, lock the backdrop and temporarily hide decoration to manage a crowded slide and avoid moving the wrong object.
+Keep busy slides effortless to edit by ordering overlapping layers from front to back, locking full-screen backdrops so you never drag them by mistake, and toggling layer visibility while keeping an eye on media playback states.
 
-## Change the stacking order
+## Reorder layers from front to back
 
-1. Insert an image on an ordinary slide, then add text so the two objects overlap.
-2. Find their rows under **Layer Order** on the right. A layer higher in the list appears in front of lower layers.
-3. Drag a layer name to the upper or lower half of another row. Release when the insertion line appears.
-4. Move the text above the image and check that it is visible on the stage. Unlock a locked layer before dragging it to reorder.
+1. On an ordinary slide, insert an image and add a text box so the two objects overlap on stage.
+2. Locate both rows under **Layer Order** in the right sidebar—layers listed higher up appear closer to the front of the stage, in front of rows below them.
+3. Drag the text layer’s row to the upper half of the image row and release as soon as the insertion line appears (unlock any locked row first before dragging it to a new position).
+4. Confirm on the stage canvas that your lettering now sits cleanly in front of the artwork.
 
-## Lock a backdrop and hide decoration
+## Lock backdrops and hide or disable layers
 
-1. Find the backdrop row and click its lock icon to **Lock** it. Continue editing other objects on the canvas.
-2. To adjust the backdrop, click **Unlock** in the list. A locked layer can still be selected there for inspection.
-3. Click the decoration’s eye icon to **Hide / Disable** it. Check that it disappears from the canvas.
-4. Click again to **Show / Enable** it. For audio and video, hiding also involves disabling the layer, so check the layer type first.
+1. Click the lock icon beside your background image row to **Lock** it so marquee drags and canvas clicks never nudge your backdrop out of alignment; you can still click a locked row in the list to inspect its settings, or click **Unlock** whenever you need to move it again.
+2. Click the eye icon beside a decorative overlay to **Hide / Disable** it temporarily while you work on objects underneath.
+3. Click that eye icon again to **Show / Enable** the layer—and pay extra attention on audio and video rows, because hiding an audio or video layer also disables its playback during the show.
 
-## Reach covered objects
+## Select buried objects without struggle
 
-Select by name in the layer list when the slide is crowded. On the canvas, hold `⌥` to preview the next overlapping layer and click to select it. Hold `⇧` or `⌘` while clicking rows to select multiple editable, visible objects. If content disappears, check its eye state and stacking order. If it cannot move, inspect the lock icon. Use `⌘Z` to recover an unwanted order or state change.
+Whenever several elements overlap, click any layer directly by name in the **Layer Order** list (or hold `⇧` or `⌘` while clicking rows to multi-select visible, unlocked objects). Right on the stage canvas, you can also hold `⌥` over overlapping artwork to preview the next layer underneath and click to select it straight through the front layer.
+
+> If an object vanishes unexpectedly, check its eye icon and stacking position; if it refuses to move, check its lock icon—and press `⌘Z` anytime to undo a layer order or state change.

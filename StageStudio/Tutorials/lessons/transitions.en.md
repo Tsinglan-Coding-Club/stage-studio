@@ -1,18 +1,26 @@
 # Choose and preview a transition
 
-Give an incoming slide a transition, compare its direction and timing, then rehearse from the previous slide to check the complete change.
+Pick an entrance transition for an incoming slide, shape its direction, duration, and easing curve, and rehearse from the preceding slide to see the full scene change in motion.
 
-## Push into slide two
+## Add a leftward push into slide 02
 
-1. In a show, select slide 02 and press `⌥⌘T` to open **Transitions**. Check the previous and incoming slide names at the top.
-2. Hover over **Push** to try it, then click to apply it. Hovering previews a candidate while clicking changes the slide.
-3. Set **Duration** to 1 second, **Direction** to **Left** and **Easing** to **Ease In & Out**.
-4. Play, pause and scrub the preview to inspect intermediate frames. Click the selected style again to replay it, then click **Done**.
+In Stage Studio, every transition belongs to the incoming slide—so to animate the change from slide 01 into slide 02, select slide 02 first.
 
-## Check the actual change
+1. Select slide 02 in your show and press `⌥⌘T` to open **Transitions**, checking the top of the panel to confirm it names slide 01 as the outgoing slide and slide 02 as the incoming one.
+2. Hover your pointer over **Push** to audition the movement—hovering previews candidates without altering your document—then click **Push** to apply it.
+3. Set **Duration** to 1 second, **Direction** to **Left**, and **Easing** to **Ease In & Out** so the slide accelerates and settles smoothly.
+4. Use the preview controls to play, pause, and scrub through intermediate frames, click the active style card once more to replay it, and click **Done**.
 
-Select slide 01, press `⌥⌘R` and advance to slide 02. Both slides should move left and finish the transition within one second. The muted transition preview uses still frames. Rehearse to check audio and game input timing.
+## Rehearse the live handoff from slide 01
 
-## Correct the settings
+1. Select slide 01 in the slide list, press `⌥⌘R` to start rehearsal, and advance to slide 02.
+2. Watch the stage: slide 01 and slide 02 should glide left together and complete the handoff in one second.
 
-The incoming slide owns the transition. If you edited the wrong slide, press `⌘Z` and select the intended slide. A duration of zero produces an instant cut. Starting directly on slide 02 skips its entrance transition, so return to the previous slide to check it.
+Because the muted preview inside the transition window uses still snapshots of each slide, always rehearse live to judge how backing music and game input cues line up across the transition.
+
+## Avoid common transition pitfalls
+
+- Starting rehearsal directly on slide 02 opens immediately on that slide and skips its entrance transition, so always step back to slide 01 when testing.
+- Setting **Duration** to 0 turns any transition style into an instant cut.
+
+> If you accidentally edit the transition on the wrong slide, press `⌘Z` right away, select the incoming slide you meant to change, and press `⌥⌘T` again.

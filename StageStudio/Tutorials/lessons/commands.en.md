@@ -1,21 +1,19 @@
 # Search commands and slides
 
-Find tools and slides using Chinese or English keywords, shortcuts, or slide numbers, then read availability hints before running a result.
+Skip hunting through deep menus or long slide lists: open one quick search bar to run tools or jump to slides using English or Chinese keywords, keyboard shortcuts, or slide numbers, and read clear hints whenever a command needs a different selection first.
 
-## Run a tool
+## Find and run a tool
 
-1. Return to the editor and choose **View → Find Command or Slide…**, or press `⇧⌘P`.
-2. Enter “transition” and read the matching command names and details.
-3. Use the arrow keys to select an available result, then press Return. You can also click a result.
+1. From the document editor, choose **View → Find Command or Slide…** or press `⇧⌘P` to open the command search panel.
+2. Type a keyword such as “transition” (Chinese keywords work even when your interface is in English) and scan the matching command titles, shortcuts, and descriptions.
+3. Highlight an available command with the `↑` and `↓` arrow keys and press Return—or click the row directly—to open that tool for your current document and selection.
 
-The selected tool opens with the current document and selection. Check its title before making changes.
+## Jump straight to a slide
 
-## Go to a slide
+Inside **Sparks in Concert** or your own show, press `⇧⌘P` again and type either a slide number or a word from a slide’s title. Select the matching destination under **Go to Slide** and glance at the highlighted thumbnail in the navigator and the stage canvas to confirm you landed on the right slide.
 
-In **Sparks in Concert**, open the search again and enter part of a slide name or its number. Choose the intended result under **Go to Slide**. Check the selected thumbnail and canvas to confirm the destination.
+## Understand why a command is disabled
 
-## Resolve unavailable commands
+When a search result appears dimmed, its subtitle tells you exactly what condition is missing—for example, selecting a game slide first, unlocking the target layer, or returning from a tool tab to the canvas. Fix that selection and run the search again; if nothing matches at all, try a shorter keyword or click **Clear Search**.
 
-A disabled command explains what it needs, such as a game slide, an unlocked layer, or a return to the canvas. Correct that condition and search again.
-
-If nothing matches, shorten the query or click **Clear Search**. Chinese keywords also work in the English interface. Press `Esc` or **Cancel** to close the search without running a command. After running a tool, use that tool’s own Done, Cancel, or Undo controls to manage its changes.
+> Press `Esc` or click **Cancel** anytime to close search without changing your show, and once you run a command or open a tool, manage or revert edits as usual with that tool’s Done and Cancel buttons or `⌘Z` Undo.

@@ -1,21 +1,19 @@
 # Save named workspace layouts
 
-Keep separate panel arrangements for notes and animation, switch between them by name, and check the preview before replacing a saved layout.
+Save dedicated panel arrangements for different jobs—like writing stage notes versus fine-tuning timeline animations—so you can switch your entire workspace by name in seconds and inspect a visual preview before updating any saved setup.
 
-## Save your first arrangement
+## Save your first named layout
 
-1. Arrange panels on the canvas, then choose **View → Manage Workspace Layouts…**.
-2. Enter “Writing Notes” under **Save Current Layout As** and click **Add Layout**.
-3. Inspect the preview and panel visibility controls, then click **Done** to apply the draft.
+1. Arrange and resize your editor panels for the task at hand, then choose **View → Manage Workspace Layouts…**.
+2. Type a clear, task-focused name such as “Writing Notes” into **Save Current Layout As** and click **Add Layout** so it appears in your saved list.
+3. Check the layout preview diagram and panel visibility checkboxes, then click **Done** to apply your changes.
 
-The saved name should appear in the layout list. Use a distinct name that describes the task you intend to do.
+## Add a second layout and switch by name
 
-## Add another arrangement
+Widen the Timeline and Inspector panels on the canvas, reopen **View → Manage Workspace Layouts…**, and add a second preset named “Animating”. Click **Load** beside “Writing Notes”, verify the arrangement in the preview area, and click **Done** to switch—from now on, you can also pick either saved name directly from the workspace layout menu.
 
-Make more room for Timeline and Inspector, reopen the manager, and add “Animating”. Click **Load** beside Writing Notes, inspect the preview, then click **Done**. You can also select saved names from the workspace layout menu.
+## Update, cancel, or recover safely
 
-## Update or recover a layout
+Inside the manager, use **Rename** to tidy up a title, or use **Replace with Current** to overwrite a saved preset with the arrangement shown in the preview above—always double-check which row is selected before confirming a replacement. Clicking **Cancel** discards any uncommitted edits made inside the manager dialog, while **Undo Layout Change** and **Restore Default Layout** let you recover anytime after applying an arrangement.
 
-Use **Rename** to change a label. **Replace with Current** overwrites the selected saved arrangement using the preview above, so check its name before confirming.
-
-**Cancel** discards the manager’s draft operations. After applying an unsuitable arrangement, use **Undo Layout Change** or **Restore Default Layout**. Layouts are stored on this Mac. Arrange the panels again when working on another computer.
+> Saved workspace layouts live on your local Mac rather than inside the `.stageshow` file, so plan a quick moment to set up your preferred panel arrangement whenever you move a production to a new booth computer.

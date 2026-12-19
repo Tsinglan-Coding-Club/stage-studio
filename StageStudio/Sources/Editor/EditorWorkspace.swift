@@ -25,6 +25,7 @@ struct EditorWorkspace: View {
     let layout: EditorLayout
     @State private var magnifyStart: Double?
     @State private var dropping = false
+    @State private var showGuidePopover = false
     private var margin: CGFloat { layout.compact ? 18 : 24 }
     var body: some View {
         VStack(spacing: 0) {
@@ -86,7 +87,36 @@ struct EditorWorkspace: View {
             if !narrow {
                 Text("32∶10").font(.system(size: 12.5)).monospacedDigit().fixedSize().foregroundStyle(StudioStyle.muted).help(L("舞台尺寸 2560 × 800", "Canvas size 2560 × 800"))
             }
-            GlyphButton(icon: "viewfinder", hint: L("显示或隐藏舞台安全区（5%）", "Show or hide the 5% safe area"), active: model.safeArea, size: 24) { model.safeArea.toggle() }
+            Menu {
+                ForEach(StageSignalSimulation.allCases) { mode in
+                    Button {
+                        model.signalSimulation = mode
+                    } label: {
+                        if model.signalSimulation == mode {
+                            Label(mode.title, systemImage: "checkmark")
+                        } else {
+                            Text(mode.title)
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "view.3d")
+                    if !narrow || model.signalSimulation != .standard {
+                        Text(model.signalSimulation.shortTitle).lineLimit(1)
+                    }
+                }
+                .font(.system(size: 11.5, weight: model.signalSimulation == .standard ? .medium : .semibold))
+                .foregroundStyle(model.signalSimulation == .standard ? StudioStyle.muted : StudioStyle.amber)
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help(L("预览信号模拟（不影响实际舞台输出）", "Preview signal simulation (does not affect stage output)"))
+            GlyphButton(icon: "viewfinder", hint: L("显示或隐藏舞台安全区（5%）", "Show or hide the 5% safe area"), active: model.safeArea || model.stageGuides.hasAny, size: 24) { model.safeArea.toggle() }
+            GlyphButton(icon: "chevron.down", hint: L("舞台参考线与遮挡框设置", "Stage guides and edge mask"), size: 18) { showGuidePopover.toggle() }
+                .popover(isPresented: $showGuidePopover, arrowEdge: .bottom) {
+                    StageGuidePopover(model: model)
+                }
             zoomControls
         }.font(.system(size: 13, weight: .medium))
             .padding(.horizontal, margin).frame(height: layout.compact ? 39 : 46)
@@ -118,23 +148,112 @@ struct EditorWorkspace: View {
     }
 
     private func stage(_ viewport: StageViewport) -> some View {
-        StageCanvas(frameData: model.assets.editFrame(model.page, time: model.playhead, event: model.simulatedEvent, eventTime: model.simulationTime),
+        let frameData = model.assets.editFrame(model.page, time: model.playhead, event: model.simulatedEvent, eventTime: model.simulationTime)
+        let showSimulation = model.signalSimulation != .standard && model.inlineText == nil && model.activeCrop == nil && model.activeGestureID == nil
+        return StageCanvas(frameData: frameData,
                     selection: model.layerID, interactive: true, select: { model.selectLayer($0) }, edit: model.editLayer,
                     transform: { model.changePose($0, pose: $1, final: $2) }, remove: model.removeLayer, editor: model)
             .frame(width: viewport.width, height: viewport.height)
             .overlay {
-                if model.safeArea {
-                    Rectangle().strokeBorder(.white.opacity(0.88), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                        .shadow(color: .black.opacity(0.65), radius: 1)
-                        .frame(width: viewport.width * 0.9, height: viewport.height * 0.9)
-                        .allowsHitTesting(false).accessibilityHidden(true)
+                if showSimulation {
+                    let rendered = StageRenderer.image(frameData, width: 1920)
+                    let simulated = StageSignalSimulator.process(rendered, mode: model.signalSimulation)
+                    Image(nsImage: simulated)
+                        .resizable()
+                        .interpolation(.medium)
+                        .allowsHitTesting(false)
+                        .overlay(alignment: .topTrailing) {
+                            Label(model.signalSimulation.shortTitle, systemImage: "view.3d")
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .padding(.horizontal, 7).padding(.vertical, 3)
+                                .foregroundStyle(Color.black.opacity(0.9))
+                                .background(StudioStyle.amber.opacity(0.9), in: Capsule())
+                                .padding(8)
+                        }
+                        .allowsHitTesting(false)
+                }
+                if model.safeArea || model.stageGuides.hasAny {
+                    StageGuideOverlayView(safeArea5: model.safeArea, guides: model.stageGuides)
                 }
                 if dropping { Rectangle().strokeBorder(StudioStyle.accent, lineWidth: 3).allowsHitTesting(false) }
+                if model.player == nil && model.inlineText == nil && model.activeCrop == nil && model.activeGestureID == nil {
+                    canvasFloatingPill(viewport)
+                }
             }
             .shadow(color: .black.opacity(0.13), radius: 4, y: 1)
             .onDrop(of: [.fileURL], isTargeted: $dropping) { providers, location in
                 StageFileDrop.accept(providers, at: viewport.designPoint(location), model: model)
             }
+    }
+
+    private func floatingPillY(centerY: Double, height: Double, viewport: StageViewport) -> CGFloat? {
+        let sy = viewport.height / 800
+        if height * sy > viewport.height * 0.82 { return nil }
+        let below = (centerY + height / 2) * sy + 34
+        if below <= viewport.height - 16 { return below }
+        let above = (centerY - height / 2) * sy - 42
+        return above >= 18 ? above : nil
+    }
+
+    @ViewBuilder private func canvasFloatingPill(_ viewport: StageViewport) -> some View {
+        if model.hasMultipleLayers, let group = model.selectionLayout,
+           let y = floatingPillY(centerY: group.box.y, height: group.box.height, viewport: viewport) {
+            let box = group.box
+            let sx = viewport.width / 2560
+            let x = min(viewport.width - 120, max(120, box.x * sx))
+            HStack(spacing: 4) {
+                GlyphButton(icon: "align.horizontal.left", hint: L("左对齐", "Align left"), size: 22) { model.arrangeSelectedLayers(.left) }
+                GlyphButton(icon: "align.horizontal.center", hint: L("水平居中", "Center horizontally"), size: 22) { model.arrangeSelectedLayers(.horizontalCenter) }
+                GlyphButton(icon: "align.horizontal.right", hint: L("右对齐", "Align right"), size: 22) { model.arrangeSelectedLayers(.right) }
+                Line(vertical: true).frame(height: 14)
+                GlyphButton(icon: "folder.badge.plus", hint: L("编组  ⌘G", "Group  ⌘G"), size: 22) { model.groupSelectedLayers() }
+            }
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(.regularMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(StudioStyle.line))
+            .shadow(color: .black.opacity(0.18), radius: 5, y: 2)
+            .position(x: x, y: y)
+        } else if let layer = model.layer, !layer.hidden, !layer.kind.isAudio,
+                  !model.hasMultipleLayers,
+                  let pose = Optional(layer.pose(at: model.playhead, includeMotion: false)),
+                  let y = floatingPillY(centerY: pose.y, height: pose.height, viewport: viewport) {
+            let sx = viewport.width / 2560
+            let x = min(viewport.width - 130, max(130, pose.x * sx))
+            HStack(spacing: 4) {
+                if layer.kind == .image || layer.kind == .video {
+                    pillButton(L("裁切", "Crop"), "crop") { model.beginCrop(layer.id) }.disabled(layer.locked)
+                    pillButton(L("全屏", "Fit"), "arrow.up.left.and.arrow.down.right") { model.changePose(layer.id, pose: .full, sizingImage: true) }.disabled(layer.locked)
+                    if MotionPathSheet.canEdit(layer) {
+                        pillButton(L("路径", "Path"), "point.topleft.down.curvedto.point.bottomright.up") { ProductionTool.motionPath.perform(in: model) }.disabled(layer.locked)
+                    }
+                } else if layer.kind == .text {
+                    GlyphButton(icon: "textformat.size.smaller", hint: L("减小字号", "Smaller"), size: 22) {
+                        var copy = layer; copy.fontSize = max(8, copy.fontSize - 8); model.updateLayer(copy)
+                    }.disabled(layer.locked)
+                    GlyphButton(icon: "textformat.size.larger", hint: L("增大字号", "Larger"), size: 22) {
+                        var copy = layer; copy.fontSize = min(4096, copy.fontSize + 8); model.updateLayer(copy)
+                    }.disabled(layer.locked)
+                } else if layer.kind == .game {
+                    pillButton(L("编辑游戏", "Edit Game"), "slider.horizontal.3") { model.enterGame() }.disabled(layer.locked)
+                    pillButton(L("分谱", "Score"), "music.note.list") { model.openGameTool(0) }
+                }
+                Line(vertical: true).frame(height: 14)
+                GlyphButton(icon: layer.locked ? "lock.fill" : "lock.open", hint: layer.locked ? L("解锁", "Unlock") : L("锁定", "Lock"), active: layer.locked, size: 22) {
+                    var copy = layer; copy.locked.toggle(); model.updateLayer(copy)
+                }
+            }
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(.regularMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(StudioStyle.line))
+            .shadow(color: .black.opacity(0.18), radius: 5, y: 2)
+            .position(x: x, y: y)
+        }
+    }
+    private func pillButton(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon).font(.system(size: 11, weight: .medium))
+                .padding(.horizontal, 4).frame(height: 21).contentShape(Rectangle())
+        }.buttonStyle(.plain).studioRowHover(radius: 4).studioPointer(.pointingHand)
     }
 }
 

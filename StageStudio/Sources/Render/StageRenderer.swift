@@ -10,6 +10,9 @@ struct RenderFrame {
     var previous: NSImage?
     var transitionProgress = 1.0
     var blackout = false
+    var blackoutFadeDuration: Double = 0
+    var visualizerSpectrum: AudioSpectrumSnapshot? = nil
+    var visualizerFrame: ((UUID) -> CGImage?)? = nil
     var magicMove: MagicMoveSnapshot?
     var program: ProgramStamp?
 }
@@ -90,6 +93,12 @@ enum StageRenderer {
                 c.translateBy(x:rect.minX+area.minX,y:rect.minY+area.minY)
                 c.scaleBy(x:area.width/nativeSize.width,y:area.height/nativeSize.height)
                 frame.drawGame?(c)
+            case .visualizer:
+                let config = layer.visualizer ?? VisualizerConfig()
+                let snapshot = frame.visualizerSpectrum ?? .silent(bandCount: config.barCount)
+                let external = frame.visualizerFrame?(layer.id)
+                VisualizerRenderer.draw(config: config, snapshot: snapshot, externalFrame: external,
+                                        time: frame.time, in: rect, context: c)
             case .music, .sound: break
             }
             if isolated { c.endTransparencyLayer() }

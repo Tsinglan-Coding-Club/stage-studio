@@ -1,20 +1,24 @@
 # Arrange music and sound effects
 
-Place background music and a short effect on a slide, give them separate timing, and check which music track controls music-based slide advancement.
+Layer background music and a punctual sound effect on the same slide, give each its own entry time and volume, and verify which track drives music-based slide timing.
 
-## Add two sounds
+## Add background music and a cue effect
 
 1. Select a regular slide and press `⇧⌘L` to open the asset library.
-2. Import background music and a short effect. Use **Add as Music** for the backing music and **Add as Sound** for the effect.
-3. Select each layer and set **Start**, **Media In** and **Duration** under **Timing**. For practice, start the effect at slide time 3 seconds.
-4. Under **Playback & Audio**, lower the backing volume and set suitable fades.
+2. Import a backing track and a short sound effect, then insert the backing track with **Add as Music** and the cue with **Add as Sound**.
+3. Select each audio layer in turn and set **Start**, **Media In**, and **Duration** under **Timing**—for practice, set the sound effect’s **Start** to 3 seconds so it fires three seconds after the slide opens.
+4. Under **Playback & Audio**, lower the backing music volume and add smooth fades so the sound effect cuts through clearly.
 
-## Check the main music track
+## Verify the main music track and rehearse
 
-A regular slide normally uses its first visible music layer as the main track. A designated music advancement track takes precedence. Inspect the music advancement information under **Slide** and confirm the intended track. A sound effect can play alongside music without becoming the main music track.
+A regular slide normally treats its first visible music layer as the main track, unless you specifically designate a music advancement track. Sound effects play freely alongside music without ever taking over as the main music reference.
 
-Press `⌥⌘R` and listen for the effect at three seconds. Open **Audio Mixer…** to compare the channels.
+1. Open the **Slide** inspector and check the music advancement readout to confirm it names your intended backing track.
+2. Press `⌥⌘R` to rehearse from this slide and listen for the sound effect entering cleanly at the three-second mark.
+3. Open **Audio Mixer…** if you want to solo or balance the channels against one another in real time.
 
-## Correct timing or silence
+## Troubleshoot early cutoffs or silence
 
-With looping disabled, duration 0 plays to the end of the media. If a sound ends early, check duration and source position. If it is silent, check visibility, Mute and Solo. A game’s main backing track starts from its beginning and has protected timing. Undo unwanted edits with `⌘Z`, then save with `⌘S`.
+When looping is turned off, a **Duration** of 0 does not mean zero length—it tells Stage Studio to play through to the end of the audio file. If audio stops too early, inspect both **Duration** and **Media In**; if a track is silent, check layer visibility along with **Mute** and **Solo**. Note that a rhythm game’s main backing track always starts from the beginning with protected timing rather than free slide trimming.
+
+> Press `⌘Z` to undo an accidental timing or volume tweak, then save your show with `⌘S`.

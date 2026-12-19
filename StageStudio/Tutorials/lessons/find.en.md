@@ -1,21 +1,21 @@
 # Find and replace show text
 
-Limit the search, inspect a result in context, then replace reviewed matches and use the panel’s undo control to correct a mistaken batch.
+When a character name or stage term changes across your production, narrow down where to search, jump straight to a match to check its context on stage, and replace verified results in batches—with built-in protection for locked layers and one-click batch undo.
 
-## Find the wording
+## Narrow your search and inspect context
 
-1. Finish direct text editing. Choose **Edit → Find & Replace Text…**, or press `⌘F` in the editor.
-2. Choose **Scope** and **Content**. For practice, search Text Boxes on the Current Slide for a word you can see.
-3. Enable **Match Case** if needed. Click **Locate** beside a match to inspect its context. This closes the panel.
+1. Press `Esc` first to finish any active text-box typing, then choose **Edit → Find & Replace Text…** or press `⌘F`.
+2. Set the **Scope** and **Content** filters—for a safe test run, limit the search to Text Boxes on the Current Slide—and type a word you can see on screen.
+3. Turn on **Match Case** whenever capitalization matters, then click **Locate** beside any match to close the panel and jump straight to that object on stage so you can read the surrounding sentence first.
 
-## Replace reviewed matches
+## Replace verified matches safely
 
-Reopen the panel and fill in **Replace with**. Check the intended results and click **Replace Selected**. You can also use **Select All Editable** or **Replace All** after reviewing the scope.
+1. Press `⌘F` to reopen the panel and enter your new wording in **Replace with**.
+2. Check the specific matches you reviewed and click **Replace Selected**—or use **Select All Editable** or **Replace All** once you have verified the full list and read the confirmation summary carefully.
+3. Review the replacement report afterward and visit the updated slides to check line wrapping, box fit, and surrounding punctuation.
 
-Read the confirmation before proceeding. Inspect the replacement report and affected slides afterward, including line wrapping and punctuation.
+## Watch out for locked layers and blank replacements
 
-## Correct a mistake
+Matches inside locked layers still show up in search and work with **Locate**, but batch replacement safely skips them until you unlock those layers first. Be careful when leaving **Replace with** empty: a blank replacement deletes the matched words outright, and whole subtitles or stage cues cannot be emptied out completely because every cue requires valid text.
 
-Locked matches can be located, but replacement skips them. Unlock the relevant object before trying again. An empty replacement deletes matched text. Entire subtitles and stage cues must retain valid text.
-
-If no results appear, check the scope, content filter, and case option. Use **Undo** at the bottom of the panel to restore the last batch, then narrow the selection and retry.
+> If a search comes up empty, double-check your **Scope**, **Content** filter, and **Match Case** toggle—and if a replacement batch ever changes more than you intended, click **Undo** right at the bottom of the Find & Replace panel to restore the entire last batch in one click.

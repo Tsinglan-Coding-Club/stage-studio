@@ -1,20 +1,25 @@
 # Calibrate taps and input offset
 
-Estimate tempo and first-beat phase from steady quarter-note taps, then distinguish score offsets from local device compensation without treating personal timing as measured hardware latency.
+In this lesson, you will tap steady quarter notes to estimate a track’s tempo and first-beat phase, and learn how score-level input offset differs from per-device hardware latency compensation on your Mac.
 
-## Record steady taps
+## Record steady quarter-note taps
 
-Select a game slide and open **Rhythm & Score**. Select a passage with a steady beat and enough time for repeated taps, then open **Calibrate** in the inspector.
+Select a game slide, open the **Rhythm & Score** tab, drag a waveform selection across a passage with a clear, steady beat long enough for sixteen beats, and open **Calibrate** in the inspector.
 
-1. Under **Tap Calibration**, choose **Tempo** and click **Play Range & Record Taps**.
-2. Tap Space or the configured Joy-Con button on quarter notes. Record at least eight consecutive taps and aim for sixteen steady ones. Sampling uses the original playback speed.
-3. Review the used and excluded tap counts. Listen for a half- or double-tempo estimate before clicking **Use Result**.
-4. Choose **First Beat** and sample again. Phase correction covers only half a beat in either direction. Move the first beat manually for whole-beat errors.
+1. Under **Tap Calibration**, select **Tempo** and click **Play Range & Record Taps** (sampling always plays at original `1×` speed).
+2. Tap `Space` or your assigned Joy-Con button steadily on every quarter note for at least eight consecutive taps—aiming for sixteen steady taps gives the cleanest estimate.
+3. Check the counts of used and excluded taps, audition the result to make sure it did not lock onto half-time or double-time, and click **Use Result**.
+4. Switch to **First Beat** and sample again to fine-tune beat alignment; note that phase calibration nudges the downbeat within half a beat in either direction, so move the first beat manually if the score is off by a full beat.
 
-## Set offsets separately
+## Keep score offset separate from venue hardware offset
 
-In **Rules**, **Input Offset (ms)** belongs to the score. The nearby readout shows the additional device offset and total. The device panel’s **Audio** section has a separate **Input Offset**, saved locally per audio device. Enter a measured value there. Positive values subtract from clap times, moving scored inputs earlier.
+Because human tap-along always includes personal anticipation and reaction habits, tapping to music cannot measure physical audio hardware latency on its own—never copy a first-beat tap suggestion into your hardware device offset. Stage Studio keeps the two offsets strictly separate:
 
-## Review and recover
+- **Input Offset (ms)** in the **Rules** inspector is saved inside the show file with this specific game slide for song-specific feel adjustments, and displays a nearby readout of your Mac’s local device offset plus the combined total.
+- **Input Offset** in the device panel’s **Audio** section is saved locally on this Mac for each individual audio output device (such as built-in speakers, an audio interface, or HDMI); enter actual measured hardware delay here, where positive millisecond values subtract hardware delay from press timestamps so player inputs are scored earlier.
 
-Tap estimates include personal timing and cannot isolate hardware latency. Avoid copying a first-beat suggestion into the device offset. Undo score tempo or first-beat changes with `⌘Z`. Use **Reset** to clear the local offset. Recheck the relevant setting after changing output devices. If sampling is insufficient or unstable, select a steadier passage and record again. Click **Apply to Game Slide** for score settings. Device compensation is stored separately on this Mac.
+## Recheck after changing gear
+
+Whenever you switch audio interfaces or plug into a venue sound system, check the **Audio** section to verify the local **Input Offset** remembered for that output device, or click **Reset** to clear it back to zero. If a tap session reports too few or uneven taps, simply highlight a steadier section of the song and sample again.
+
+> Press `⌘Z` to undo any unwanted tempo or first-beat changes in the score, and click **Apply to Game Slide** (`⌘↩`) to save slide settings—your local device **Input Offset** is stored automatically on this Mac.

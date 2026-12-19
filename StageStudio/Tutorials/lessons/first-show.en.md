@@ -1,23 +1,24 @@
 # Make your first interactive show
 
-Start with a blank show, add a title and a clap game, rehearse with the keyboard and save both slides with their music in one file.
+In this hands-on walkthrough, you will start from a blank project, build an opening title slide and a clap rhythm game slide, rehearse the sequence on your Mac keyboard, and save both slides with their backing music in a single file.
 
-## Write a title
+## Create an opening title slide
 
-1. Open Stage Studio and choose **New Show** or press `⌘N`. One blank slide appears on the left.
-2. Click **Text** in the toolbar and type “Clap four times with me”. Click outside the text box to finish. Drag its edge to move the words to the center.
-3. Press `⌘↩` to preview. Check the title from a few steps back. Press `Esc` to edit again.
+1. Open Stage Studio and click **New Show** or press `⌘N` to create a project with one blank slide in the left navigator and an empty stage canvas in the center.
+2. Click **Text** in the toolbar, type “Clap four times with me”, click outside the text box to finish typing, and drag the box border to place the title in the middle of the stage.
+3. Press `⌘↩` to preview the slide full-screen, step back from your screen to make sure the lettering reads clearly from a distance, and press `Esc` to return to the editor.
 
-## Add a game
+## Insert a clap game and rehearse
 
-1. Press `⇧⌘G` to open the game slide library. Choose **Rhythm Only** and click **Insert Slide**. The slide includes a sample score and backing track.
-2. Double-click the game area. For a solo rehearsal, set the player count to one and return to the show.
-3. Select slide 01 and press `⌥⌘R` to rehearse. Press `→` to enter the game. Tap `J` after the first beat to start. Wait through the count-in. Tap and release the key as a note for Player A crosses the clap line.
+1. Press `⇧⌘G` to open the game slide library, choose **Rhythm Only**, and click **Insert Slide**; a new game slide appears right away with a sample score and backing track ready to play.
+2. Double-click the game area on the canvas, set the player count to one for a solo practice run, and return to the full show view.
+3. Select slide 01 on the left and press `⌥⌘R` to rehearse from that slide: press `→` to advance into the game, tap `J` after the first musical beat to start, listen through the count-in bar, and tap and release `J` right as Player A’s note crosses the clap line.
 
-Watch for input and hit feedback. If the key registers but the hit misses, first compare the note with the line. Then check the beat and timing offsets.
+As you play, watch the difference between input feedback and hit scoring: if your key press lights up on screen but misses the score window, compare your tap against the moment the note crosses the clap line before adjusting tempo or timing offsets.
 
-## Save and reopen
+## Save and reopen your show
 
-Press `Esc` to return and `⌘S` to save the show as `First rehearsal.stageshow`. Close the document with `⌘W`. Press `⌘O` to reopen it. Check that both slides are there and the game still plays.
+1. Press `Esc` to exit rehearsal and press `⌘S` to save everything into one package named `First rehearsal.stageshow`.
+2. Press `⌘W` to close the tab, then press `⌘O` to reopen `First rehearsal.stageshow` and confirm that both slides appear in the navigator and the game still plays with sound.
 
-> A keyboard rehearsal checks the sequence. Test the actual controllers, sound system and projection at the venue.
+> Keyboard rehearsal is great for checking slide flow—and `⌘Z` in the editor quickly undoes any stray edits—but always test your real stage controllers, sound system, and projector together at the venue before showtime.

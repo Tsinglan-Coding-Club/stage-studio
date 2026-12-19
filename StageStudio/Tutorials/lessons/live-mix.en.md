@@ -1,20 +1,22 @@
 # Adjust the live mix
 
-Balance channels temporarily in the Show Console, restore a trial adjustment and use track status to distinguish a normal pause from interrupted media playback.
+Fine-tune channel balance temporarily inside the Show Console during rehearsal or performance, undo trial tweaks safely, and use track status to tell a simple pause apart from an audio device interruption.
 
-## Adjust and listen
+## Balance channels and check the full mix
 
-1. Rehearse a slide containing music with **Silent Rehearsal** cleared.
-2. Click **Mixer** at the bottom of the console to view available channels.
-3. Make a small volume or pan change. Use mute or solo to identify a part, then clear the test state.
-4. Check the slide master and console master volume. Listen to all channels together and clear any unintended solo.
+1. Start rehearsing a slide that contains music, making sure **Silent Rehearsal** is turned off.
+2. Click **Mixer** at the bottom of the console to view all channels available on the current slide.
+3. Make a gentle volume or pan adjustment, use mute or solo briefly to isolate a part, and then clear those test buttons right away.
+4. Check both the slide master and console master levels, and listen to all channels playing together so an accidental solo never mutes the rest of your backing track.
 
-These changes belong to the current presentation. To retain a mix, return to **Production** → **Audio Mixer…** in the editor and save the document. Use the panel’s restore and undo controls to reverse trial changes.
+Adjustments made in the console’s **Mixer** apply only to the current presentation session and never overwrite your saved project file—use the panel’s restore and undo controls anytime you want to roll back a trial tweak. To keep a mix change permanently, return to the editor, open **Production → Audio Mixer…**, and save your document.
 
-## Find the cause of silence
+## Diagnose unexpected silence
 
-Open **Tracks** to inspect position, output state and audio device information. Check mute, solo, master volume and the system output first. For a normal pause, click **Resume**. Silent rehearsal readings cannot validate the venue sound system.
+Open **Tracks** at the bottom of the console to inspect the playback position, output status, and active audio device. Check mute buttons, solo buttons, master volume, and macOS output routing first; if playback is simply paused, click **Resume**. Remember that meter activity during **Silent Rehearsal** cannot validate your venue’s physical sound system.
 
-## Recover interrupted media
+## Recover from interrupted media playback
 
-When an error appears, confirm the audio device and media are ready, then click **Recover Media**. If recovery fails, keep backup or blackout active and follow the stage cue to reload, replay or jump. Meter estimates require listening checks for combined level and distortion. Device latency reports do not measure sound arrival at a performer’s ear.
+If an audio playback error appears, confirm your audio interface and media are ready, then click **Recover Media**. Should recovery fail during a live scene, keep **Backup** or **Blackout** active to protect the stage screen and follow the stage manager’s cue to reload, replay the slide, or jump ahead.
+
+> Software level meters are only estimates—always listen in the room to verify overall balance and distortion, and remember that reported audio-device latency does not measure acoustic arrival time at a performer’s ear on stage.

@@ -1,22 +1,22 @@
 # Share and continue phrases
 
-Link two players to one main phrase, then set individual repeat ranges and a following phrase while checking which edits affect the linked players.
+In this lesson, you will link two players to the same main phrase so rhythm updates stay in sync, then configure each player’s own repeat loop and ending phrase independently.
 
-## Link a main phrase
+## Link or unlink a main phrase
 
-Open **Clap Parts** in the game slide’s **Rhythm & Score** tab. Enable at least two players. Select Player B, open **Share Phrase** and choose **Share Player A’s Main Phrase**. Check the linked-player message. Edit one note for A, then switch to B to confirm that the main phrase matches.
+1. Open **Clap Parts** in the game slide’s **Rhythm & Score** tab, make sure at least two players are enabled, and start with a main phrase that has at least two full bars.
+2. Select Player B, open **Share Phrase**, and choose **Share Player A’s Main Phrase**; notice the linked-player banner, edit a single note in Player A’s score, and switch back to Player B to see the exact same change reflected automatically.
+3. When you only want to copy a rhythm once as a starting point, choose an independent copy instead; to break an existing link later, click **Unlink and Keep Copy** so that player becomes independent while any other linked players stay synchronized.
 
-Choose an independent copy when you only want to borrow the phrase once. For an existing link, click **Unlink and Keep Copy** to edit separately. Other linked players remain linked.
+## Loop bars and add a following phrase
 
-## Repeat and add an ending
+1. Open the **Rules** inspector and turn on **Loop This Player’s Phrase**.
+2. Set First Part Bar to `1`, Last Part Bar to `2`, and Passes to `2`.
+3. Expand **Next Phrase**, type `r4 r4 r4 r4` for a full bar of rest, and click **Update**.
+4. Play back the part to hear the exact sequence: bars 1–2 play twice, followed by any remaining bars of the main phrase, and finally the silent ending bar from **Next Phrase** (make sure the game round itself is long enough to reach that ending).
 
-1. In the **Rules** inspector, enable **Loop This Player’s Phrase**.
-2. For practice, set First Part Bar to 1, Last Part Bar to 2 and Passes to 2. The main phrase needs at least two full bars.
-3. Expand **Next Phrase**, enter `r4 r4 r4 r4` and click **Update**.
-4. Preview the first two bars twice, followed by the rest of the main phrase and finally the silent ending bar. Make the round long enough to reach the ending.
+## Know what syncs and what stays per-player
 
-## Check each player
+Phrase sharing synchronizes only the notes of the main phrase—each player still maintains their own entry bar, repeat range, pass count, and **Next Phrase**. Keep two special `0` values in mind: setting Last Part Bar to `0` loops all the way to the end of the main phrase, while setting Passes to `0` repeats continuously until the game round finishes (which means playback will never move on to **Next Phrase** during that round).
 
-Sharing synchronizes only the main phrase. Each player keeps independent entry, repeat range, pass count and next phrase settings. Last Part Bar 0 means the phrase end. Passes 0 repeats until the round ends, leaving no time for the following phrase during that round.
-
-Use `⌘Z` to undo. Review the link message and playback before clicking **Apply to Game Slide**.
+> Press `⌘Z` to undo mistakes at any point, and double-check the linked-player banner and preview playback before clicking **Apply to Game Slide** (`⌘↩`).

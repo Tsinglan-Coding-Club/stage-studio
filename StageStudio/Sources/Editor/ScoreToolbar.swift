@@ -9,18 +9,24 @@ struct ScoreDurationPalette: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(Self.values, id: \.self) { denominator in
+                let shortcut = String(7 - Int(log2(Double(denominator))))
                 Button { choose(denominator) } label: {
                     VStack(spacing: 1) {
                         ScoreValueGlyph(denominator: denominator, rest: rest).frame(width: 24, height: 27)
                         Text("1/\(denominator)").font(.system(size: 9, weight: .medium)).monospacedDigit()
                     }.frame(width: 34, height: 44)
+                        .overlay(alignment: .topTrailing) {
+                            Text(shortcut).font(.system(size: 8, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(value == denominator ? Color.white.opacity(0.85) : StudioStyle.faint)
+                                .padding(.trailing, 3).padding(.top, 2)
+                        }
                         .foregroundStyle(value == denominator ? Color.white : StudioStyle.white)
                         .background(value == denominator ? StudioStyle.actionFill : StudioStyle.field, in: RoundedRectangle(cornerRadius: 5))
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain).studioPointer(.pointingHand)
                     .accessibilityLabel(ScoreEditing.noteValueTitle(denominator) + (rest ? L("休止", " rest") : ""))
                     .accessibilityAddTraits(value == denominator ? .isSelected : [])
-                    .help(ScoreEditing.noteValueTitle(denominator) + L(" · 快捷键 ", " · Shortcut ") + String(7 - Int(log2(Double(denominator)))))
+                    .help(ScoreEditing.noteValueTitle(denominator) + L(" · 快捷键 ", " · Shortcut ") + shortcut)
             }
         }.fixedSize()
     }

@@ -28,6 +28,29 @@ struct GameArtboard: View {
                     Text((model.gameModule?.events.first { $0.id == event }?.name ?? event) + (model.simulatedEvent == nil ? L("  /  动作", "  /  Actions") : L("  /  动作预览", "  /  Action Preview")))
                         .foregroundStyle(StudioStyle.accent).lineLimit(1)
                 }
+                Menu {
+                    ForEach(StageSignalSimulation.allCases) { mode in
+                        Button {
+                            model.signalSimulation = mode
+                        } label: {
+                            if model.signalSimulation == mode {
+                                Label(mode.title, systemImage: "checkmark")
+                            } else {
+                                Text(mode.title)
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "view.3d")
+                        Text(model.signalSimulation.shortTitle).lineLimit(1)
+                    }
+                    .font(.system(size: 11, weight: model.signalSimulation == .standard ? .medium : .semibold))
+                    .foregroundStyle(model.signalSimulation == .standard ? StudioStyle.muted : StudioStyle.amber)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help(L("预览信号模拟（不影响实际舞台输出）", "Preview signal simulation (does not affect stage output)"))
                 GlyphButton(icon:"minus",hint:L("缩小", "Zoom Out"),size:22) { model.gameZoom = max(0.5,model.gameZoom-0.25) }.disabled(model.gameZoom <= 0.5)
                 Button { model.gameZoom = 1 } label: {
                     Text("\(Int(model.gameZoom*100))%").monospacedDigit().fixedSize().padding(3).contentShape(Rectangle())
@@ -269,7 +292,13 @@ final class GameObjectView: PointerTrackingView {
         let page = model.page
         let frame = model.assets.editFrame(page,time:model.playhead,event:model.simulatedEvent,eventTime:model.simulationTime,
                                            selectedPlayer:model.gamePlayer,state:model.gameState)
-        StageRenderer.draw(frame,in:context,size:bounds.size,stretch:true)
+        if model.signalSimulation == .standard {
+            StageRenderer.draw(frame,in:context,size:bounds.size,stretch:true)
+        } else {
+            let rendered = StageRenderer.image(frame, width: 1920)
+            let simulated = StageSignalSimulator.process(rendered, mode: model.signalSimulation)
+            simulated.draw(in: bounds, from: .zero, operation: .copy, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.medium])
+        }
         let m = map, pen = StageInk(c:context)
         guard canEdit, !m.visible.isNull else { return }
         let layout = model.gameLayout

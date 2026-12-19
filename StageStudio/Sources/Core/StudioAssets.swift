@@ -155,7 +155,7 @@ final class StudioAssets {
         case .music, .sound:
             guard duration(asset.id) != nil, let local = url(asset.id) else { throw StudioError.invalid(L("音频无法解码或长度为零。", "The audio is empty or can’t be decoded.")) }
             _ = try MediaDeck.decode(local)
-        case .game, .text: throw StudioError.invalid(L("此图层不接受文件。", "This layer doesn’t accept files."))
+        case .game, .text, .visualizer: throw StudioError.invalid(L("此图层不接受文件。", "This layer doesn’t accept files."))
         }
         return asset
     }

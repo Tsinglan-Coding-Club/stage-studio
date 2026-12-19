@@ -3,6 +3,7 @@ import AVFoundation
 import CoreGraphics
 import CoreImage
 import CoreAudio
+import AudioToolbox
 
 /// One serialized transport. No completion handlers survive a stop, seek or new page.
 final class MediaDeck {
@@ -11,6 +12,7 @@ final class MediaDeck {
         var cue: MediaCue
         var duration: Double
         var buffer: AVAudioPCMBuffer?
+        var analyzer: AudioSpectrumAnalyzer?
         var node: AVAudioPlayerNode?
         var player: AVPlayer?
         var soundtrack: MovieSoundtrack?
@@ -67,10 +69,12 @@ final class MediaDeck {
     // 在独立串行队列完成，避免旧设备图拖住下一页的第一段动画。
     private static let disposalQueue = DispatchQueue(label: "stage.media.dispose", qos: .userInitiated)
     private let outputEnabled: Bool
+    private let preferredOutputUID: String?
     private var engine = AVAudioEngine()
     private var graphReady = false
     private var needsRecovery = false
     private var outputDevice: AudioDeviceID = 0
+    private var boundToPreferred = false
     private var deviceCheckTime = 0.0
     private var tracks: [Track] = []
     private var scheduleResyncs = 0
@@ -104,8 +108,9 @@ final class MediaDeck {
     private let context = CIContext(options: [.cacheIntermediates: false])
     private var configurationObserver: NSObjectProtocol?
     /// Silent rehearsals still follow the real host clock and video output.
-    init(outputEnabled: Bool = true) {
+    init(outputEnabled: Bool = true, preferredOutputUID: String? = nil) {
         self.outputEnabled = outputEnabled
+        self.preferredOutputUID = preferredOutputUID
         let source = DispatchSource.makeTimerSource(queue: queue)
         source.schedule(deadline: .now(), repeating: .milliseconds(5), leeway: .milliseconds(1))
         source.setEventHandler { [weak self] in self?.tick() }
@@ -123,6 +128,7 @@ final class MediaDeck {
     init(offlineAtHostUptime time: Double) {
         precondition(time.isFinite && time >= 0)
         outputEnabled = false
+        preferredOutputUID = nil
         offlineHostTime = time
     }
     func advanceOffline(toHostUptime time: Double) throws {
@@ -255,6 +261,23 @@ final class MediaDeck {
         queue.sync {
             guard let track = tracks.first(where: { $0.cue.kind == .music }) else { return nil }
             return track.plan.sourcePosition(at: track.offset(current()))
+        }
+    }
+    func audioSpectrumSnapshot(for cueID: UUID? = nil) -> AudioSpectrumSnapshot? {
+        queue.sync {
+            let candidate = cueID.flatMap { id in tracks.first { $0.cue.id == id && $0.buffer != nil } }
+                ?? tracks.first(where: { $0.cue.kind == .music && $0.buffer != nil })
+                ?? tracks.first(where: { $0.cue.kind == .sound && $0.buffer != nil })
+            guard let track = candidate, let buffer = track.buffer else { return nil }
+            let offset = track.offset(current())
+            guard let source = track.plan.sourcePosition(at: offset), running, now >= anchor else {
+                return .silent(bandCount: AudioSpectrumAnalyzer.defaultBandCount)
+            }
+            if track.analyzer == nil {
+                track.analyzer = try? AudioSpectrumAnalyzer(buffer: buffer)
+            }
+            guard let analyzer = track.analyzer else { return nil }
+            return analyzer.snapshot(at: source, smoothing: 0, gain: 1)
         }
     }
     func sourceDuration(for cueID: UUID) -> Double? { queue.sync { tracks.first { $0.cue.id == cueID }?.duration } }
@@ -543,16 +566,40 @@ final class MediaDeck {
         guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr else { return 0 }
         return device
     }
+    private func expectedOutputDevice() -> AudioDeviceID {
+        if boundToPreferred, let uid = preferredOutputUID, !uid.isEmpty {
+            return AudioDeviceProfile.deviceID(forUID: uid) ?? AudioDeviceID(kAudioObjectUnknown)
+        }
+        return Self.defaultOutputDevice()
+    }
     private func startEngine() throws {
         guard outputEnabled else { return }
         guard !needsRecovery else { throw MediaError.output(errorText ?? L("音频设备需要恢复", "Use Recover to restore the audio device.")) }
         if !graphReady {
             // Query CoreAudio before accessing mainMixerNode: AVAudioEngine can raise
             // an Objective-C exception when its implicit output has a zero-rate format.
-            let device = Self.defaultOutputDevice()
+            let preferredID = preferredOutputUID.flatMap { $0.isEmpty ? nil : AudioDeviceProfile.deviceID(forUID: $0) }
+            let device = preferredID ?? Self.defaultOutputDevice()
             guard device != kAudioObjectUnknown else {
                 errorText = L("没有可用的音频输出设备", "No audio output device is available."); needsRecovery = true
                 throw MediaError.output(errorText!)
+            }
+            if let preferredID, let audioUnit = engine.outputNode.audioUnit {
+                var target = preferredID
+                let status = AudioUnitSetProperty(audioUnit,
+                                                  kAudioOutputUnitProperty_CurrentDevice,
+                                                  kAudioUnitScope_Global,
+                                                  0,
+                                                  &target,
+                                                  UInt32(MemoryLayout<AudioDeviceID>.size))
+                guard status == noErr else {
+                    errorText = L("无法绑定所选音频输出设备（\(status)）。", "Could not bind the selected audio output device (\(status)).")
+                    needsRecovery = true
+                    throw MediaError.output(errorText!)
+                }
+                boundToPreferred = true
+            } else {
+                boundToPreferred = false
             }
             outputDevice = device
             let format = engine.outputNode.outputFormat(forBus: 0)
@@ -812,7 +859,7 @@ final class MediaDeck {
         }
         if graphReady && host - deviceCheckTime > 0.5 {
             deviceCheckTime = host
-            if Self.defaultOutputDevice() != outputDevice || !engine.isRunning {
+            if expectedOutputDevice() != outputDevice || !engine.isRunning {
                 fail(L("音频设备已改变或停止，播放暂停；请使用恢复。", "Audio device changed or stopped. Playback paused. Use Recover to resume."), audio: true)
             }
         }

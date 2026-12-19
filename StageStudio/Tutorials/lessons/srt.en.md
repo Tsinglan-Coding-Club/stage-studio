@@ -1,21 +1,23 @@
 # Exchange subtitles with SRT
 
-Import external subtitle text into one slide, choose whether to merge or replace it, then export timings for review while keeping appearance in the show.
+In this lesson, you will import external `.srt` captions into an individual slide, choose cleanly between merging and replacing existing lines, and export a fresh `.srt` file for script proofreading while keeping all visual styling safely inside your show document.
 
-## Prepare a slide transcript
+## Prepare a slide-relative SRT file
 
-Use UTF-8 or UTF-16 with a byte order mark. For practice, prepare two entries covering 1–4 seconds and 5–8 seconds. SRT timings are relative to this slide. Split a whole-show transcript into slides and adjust its offsets before importing.
+Save your `.srt` file as UTF-8 (or UTF-16 with a byte order mark); for a quick practice file, include two entries timed at `1–4` seconds and `5–8` seconds. Because Stage Studio measures subtitle times from `0` seconds at the beginning of each individual slide, split any full-length show transcript into per-slide files and shift their timestamps to slide time before importing.
 
-## Import and review
+## Import captions and inspect the preview
 
-1. Select a slide and open **Production → Captions & Stage Cues…**.
-2. Click **Import SRT…** and choose the file.
-3. Choose **Merge** to keep existing subtitles and sort the combined entries, or **Replace Subtitles** to replace the subtitle track.
-4. Review text, start and end values in the draft. Seek into each entry to inspect the audience preview.
-5. Click **Done**, then save the document with `⌘S`.
+1. Select the destination slide and choose **Production → Captions & Stage Cues…**.
+2. Click **Import SRT…** and pick your `.srt` file.
+3. Choose **Merge** if you want to keep existing lines on the slide and sort the new entries chronologically alongside them, or choose **Replace Subtitles** to wipe the old subtitle track and start clean from the file.
+4. Check the imported wording, start times, and end times in the draft list, then scrub the playhead across both entries to inspect the audience preview.
+5. Click **Done** to commit the draft to the slide, and press `⌘S` to save your show document.
 
-## Export and correct
+## Export for review and avoid duplicate merges
 
-**Export SRT…** writes the draft subtitle text and times. Appearance and stage cues stay in the document. Exporting does not apply the panel draft. Clicking **Cancel** afterwards still discards document edits while leaving the exported file in place.
+Clicking **Export SRT…** writes out the panel draft’s current subtitle lines and timestamps while leaving font styling and operator stage cues untouched inside your `.stageshow` document. Keep in mind that exporting a file does not automatically commit the panel draft to your slide: if you click **Cancel** after exporting, the exported `.srt` file remains on disk while any unapplied edits inside the panel are discarded.
 
-Merging the same file repeatedly can duplicate lines. Cancel before applying, or use `⌘Z` after applying, then import again with the intended choice. For a read error, check the encoding and SRT time syntax. Rehearse after import to verify the actual timing.
+If you accidentally import the same file twice using **Merge**, you will see duplicate lines stacked on top of each other—click **Cancel** before applying (or press `⌘Z` right after clicking **Done**) and re-import with **Replace Subtitles**. Whenever an import fails to read, check that the file uses UTF-8 encoding and standard SRT timestamp formatting (`00:00:01,000 --> 00:00:04,000`).
+
+> After importing an `.srt` file, press `⌥⌘R` to rehearse the slide in real time and confirm every line lands smoothly with the music and action.

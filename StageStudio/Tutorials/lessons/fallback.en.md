@@ -1,20 +1,25 @@
 # Use backup and reconnect output
 
-Prepare a standby image, replace the audience picture while playback continues and follow the protected reconnection sequence before returning the intended screen to live output.
+Configure a clean standby image ahead of time, swap it onto the audience screen whenever you need a visual cover while the slide keeps running, and follow Stage Studio’s protected reconnection steps if a display cable ever drops.
 
-## Prepare and test backup
+## Set up and test a backup image
 
-1. Import an image in the Asset Library. Press `⌘,` for **Devices & Output** and select **Backup Image**.
+1. Import a standby graphic into the Asset Library, press `⌘,` to open **Devices & Output**, and choose that graphic under **Backup Image**.
 2. Start a local rehearsal and click **Backup** in the console.
-3. Confirm Output Preview shows the image while the current slide continues in the center.
-4. Click **Hide Backup** to return. If blackout is also active, end it first to see the backup.
+3. Confirm that Output Preview switches to your standby graphic while the active slide continues running in the center monitor.
+4. Click **Hide Backup** to return to the live slide; note that if blackout is also turned on, blackout takes priority until you lift it first.
 
-With no image selected or an unreadable image, backup is black. The backup image travels with the show. Check local display and audio settings again on the destination Mac.
+If no backup image is chosen—or if the image cannot be read—activating **Backup** outputs solid black instead. Your chosen backup image travels inside the project package, though physical display routing and audio devices should always be rechecked on the performance Mac.
 
-## Reconnect a disconnected display
+## Reconnect a dropped display safely
 
-Have the venue processor freeze, black out or switch to a backup source first. Check cables and macOS extended desktop mode. Open **Displays…**, verify the target and click **Reconnect**. The backup appears first. Confirm it on the intended physical screen before clicking **Restore**.
+1. Ask the venue video operator to freeze, black out, or switch the hardware switcher to a backup feed first so display handshakes cannot flash on the house screen.
+2. Check your cables and confirm macOS is using extended desktop mode rather than mirroring, then open **Displays…** in the console, verify the intended target screen, and click **Reconnect**.
+3. Upon reconnecting, Stage Studio automatically puts up your **Backup** image first to protect the audience from sudden visual jumps.
+4. Have someone visually confirm that the backup image appears cleanly on the physical stage screen before clicking **Restore** to reveal live playback.
 
-## Resolve remaining problems
+## Keep live fallback boundaries in mind
 
-The application will not automatically redirect output to the control display. Select the target explicitly after an identity change or with several external displays. Backup and blackout leave playback running. Press `P` separately to stop the show. Power loss and complete signal loss require venue processor backup support.
+Stage Studio never redirects audience output onto your operator screen automatically—if a display’s hardware identity changes or multiple external screens are attached, pick the target screen explicitly in **Displays…**. Remember that **Backup** and **Blackout** only cover the audience video feed while background audio and cues keep running, so press `P` separately whenever you want to pause playback.
+
+> Software backup screens still rely on a working Mac and signal cable; for total power loss or severed video lines, always coordinate a separate hardware backup feed on the venue’s video processor.

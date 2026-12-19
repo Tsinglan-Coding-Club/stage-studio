@@ -1,21 +1,21 @@
 # Restore missing project media
 
-Use the repair list to find original assets, verify backups by content, and save the repaired copy after every required file is recovered.
+Follow Stage Studio’s asset-repair checklist to locate missing or damaged media files, let content fingerprinting confirm you have the exact original file, and save a clean repaired copy of your show.
 
-## Read the repair prompt
+## Read the clues in the repair prompt
 
-When opening a project with missing or damaged media, review the remaining assets, original paths, fingerprints, and references. Use those clues to identify the picture, music, or video you need. Prepare a folder containing your original media backups.
+When a project opens with missing or unreadable media, Stage Studio lists every affected item along with its original file path, content fingerprint, and the slides where it appears. Use those slide references and original paths to identify which image, backing track, or video clip is needed, and connect the drive or folder holding your original media backups.
 
-## Locate files or search a folder
+## Match single files or scan an entire backup folder
 
-1. Click **Choose File…** and select an original asset.
-2. For several assets, click **Search Folder…** and choose a backup directory. The search includes its subfolders.
-3. Review the recovered count and remaining list. Repeat until all required assets pass verification.
+1. For one or two known items, click **Choose File…** and point directly to the original media file.
+2. When several assets are missing, click **Search Folder…** and pick a top-level backup folder—Stage Studio automatically scans its subfolders as well, and you can click **Stop Searching** anytime if you picked the wrong drive.
+3. Check the count of newly matched files against the remaining list, and repeat with additional backup folders until every required asset passes verification.
 
-Matching uses SHA-256 content fingerprints. A renamed original can match. A different edit with the same filename can fail, so inspect the backup’s origin when a file is rejected.
+Verification relies on SHA-256 content fingerprints rather than filenames alone: an original file still matches cleanly even if it was renamed, whereas a re-edited export that happens to share the old filename will be rejected so an out-of-sync track never sneaks into your show.
 
-## Save the repaired result
+## Check playback and save your repaired copy
 
-Once all assets are restored, Stage Studio opens a separate copy. Check affected slides and media playback, then save it to a new location.
+As soon as every missing file is accounted for, Stage Studio opens the repaired show as a separate copy while leaving your untouched original file intact. Play through the affected slides to verify visuals and audio, then save the repaired project to a new location.
 
-If nothing matches, try another backup folder. Use **Stop Searching** to interrupt a search. Asset repair cannot reconstruct a damaged project manifest. Restore a complete project backup if the manifest itself is unreadable.
+> If a folder scan finds no match, check an earlier raw-media archive; keep in mind that if the project’s internal manifest itself is corrupted, media repair alone cannot rebuild the document—restore from a complete `.stageshow` backup copy instead.

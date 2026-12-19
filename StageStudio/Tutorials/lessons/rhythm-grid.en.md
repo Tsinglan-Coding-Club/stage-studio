@@ -1,20 +1,22 @@
 # Edit rhythm in the grid
 
-Overwrite claps and rests at chosen beat positions in the rhythm grid, follow the blue input cursor and check the targets and bar length on the staff.
+In this lesson, you will switch a player’s clap part to the visual rhythm grid, place claps and rests directly on their beat rows, and switch back to the rhythm staff to verify the notation and bar length.
 
-## Open the grid
+## Open the rhythm grid
 
-Select a game slide and open **Clap Parts** in **Rhythm & Score**. Choose a player and bar, then select **Grid**. The grid, rhythm staff and piano roll share the same part.
+Select a game slide, go to the **Rhythm & Score** tab, and open **Clap Parts**. Pick a player and bar, then switch the view to **Grid**. Because **Grid**, **Rhythm**, and the piano roll all display the exact same underlying part draft, any edit you make in the grid immediately updates the staff view as well.
 
-## Rest on beat three
+## Turn beat three into a rest
 
-1. Choose a 4/4 bar containing four quarter notes. Press `N` to enable **Input** and choose `1/4` in the top palette.
-2. Click beat three in the lower **Rest** row to overwrite it with a quarter rest. The upper **Clap** row writes clap targets. The blue cursor advances by the written duration.
-3. Return to **Rhythm**. Check that beat three shows a quarter rest, the total remains four beats and beat four stays in place.
-4. Leave Input and preview the bar. Clap on beats one, two and four, keeping silent on beat three.
+1. Select a 4/4 bar filled with four quarter notes, press `N` to turn on **Input**, and choose `1/4` in the top duration palette.
+2. Click beat three in the lower **Rest** row to overwrite that beat in place with a quarter rest (clicking in the upper **Clap** row writes clap targets instead, and each click advances the blue cursor by the active duration).
+3. Switch the view back to **Rhythm** and confirm that beat three now displays a quarter rest, the measure still totals four full beats, and beat four’s clap target has not shifted.
+4. Press `N` to leave **Input** mode, play the preview, and clap along on beats one, two, and four while staying silent on beat three.
 
-## Switch between selection and input
+## Move smoothly between Input and selection
 
-In Input, clicking a beat overwrites there. Outside Input, click to select, double-click to switch clap and rest, or drag vertically between them. Select a note and press `N` to resume writing at its onset. Keys `A–G` or `0` write at the blue cursor and advance it, continuing into the next bar at the end.
+While **Input** is active, clicking any beat overwrites at that spot, and pressing `A–G` or `0` writes at the blue cursor and advances straight across barlines. Once you press `N` to leave **Input**, a single click selects an item, while double-clicking or dragging vertically flips a beat between a clap and a rest; selecting any item and pressing `N` places the blue cursor right at its onset so you can resume writing from there.
 
-In selection mode, duration and dot edits preserve later beat positions. `Delete` makes an equal-length rest. Undo mistakes with `⌘Z`. **Append** can still overfill a bar, so undo or correct that addition first. Click **Apply to Game Slide** when ready. Switching editor tabs stops playback.
+In selection mode, changing durations or dots preserves later beat positions, and pressing `Delete` turns the selected clap into an equal-length rest. Remember that **Append** adds notes to the end of the bar and can overfill it—if that happens, undo with `⌘Z` or trim the extra note first, and keep in mind that switching editor tabs stops audio playback.
+
+> Press `⌘Z` to undo any accidental clicks in the grid, and click **Apply to Game Slide** (`⌘↩`) when you are ready to commit your draft to the slide.

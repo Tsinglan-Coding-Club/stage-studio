@@ -1,23 +1,23 @@
 # Reuse a slide master
 
-Capture shared artwork from a slide, apply it to chosen slides, and check inheritance and overlap before committing the shared design.
+Keep recurring stage backdrops, show logos, and decorative frames consistent across whole acts by capturing them once as a Slide Master and applying them to as many slides as you need—so future design tweaks update every linked slide together.
 
-## Create a master
+## Capture artwork into a Slide Master
 
-1. Select an ordinary slide and move the playhead to the image you want to capture.
-2. Open **Production → Masters & Global Styles…** and select **Slide Masters**.
-3. Click **From Current Slide**, or select artwork first and use **From Selection**. You can also start with **Blank Master**.
+1. Select an ordinary slide that already shows the shared backdrop or corner branding you want to reuse, and move the playhead to the exact visual moment you want to capture.
+2. Open **Production → Masters & Global Styles…** and choose **Slide Masters** (use **Slide Masters** whenever several slides share identical background art and fixed graphics, whereas **Text Styles** next door lets different titles keep their own wording while sharing one font and color).
+3. Click **From Current Slide** to capture the slide’s visible static design, use **From Selection** if you only highlighted specific logos or frames first, or start fresh with **Blank Master**.
 
-Extraction captures a static background and visible text, images, and shapes. Media playback, games, and animation remain on the source slide.
+Capturing a master stores static backgrounds along with visible text, images, and shapes, while audio/video playback, interactive games, and timeline animations stay right on the source slide.
 
-## Apply it to slides
+## Apply the master to chosen slides
 
-Check two practice slides under **Apply to Slides**. Choose **Background** and **Artwork**, click **Apply Master**, then **Done**. Inspect each slide to confirm the shared elements appear where intended.
+1. Under **Apply to Slides**, check two or more practice slides—and remember to clear any active search filter before applying so you can review every checked slide that might be hidden outside the filtered list.
+2. Choose whether target slides inherit the master’s **Background** and **Artwork**, click **Apply Master**, and click **Done** to commit.
+3. Click through your target slides in the navigator to confirm the shared background and fixed artwork line up cleanly on stage.
 
-Search can hide checked destinations. Review the checked set before applying, including slides outside the visible search results.
+## Handle source-slide overlaps or detach a single slide
 
-## Correct overlapping artwork
+If you apply a master back onto the very same source slide you extracted it from, that slide’s original local objects can sit right on top of the inherited master artwork—watch the overlap warning in the panel and adjust your target list or clean up duplicate local layers accordingly. Whenever one special slide needs local customization later, choose **Detach → Keep Appearance as Local Layers** to convert the master elements into ordinary editable layers on that slide, or choose **Remove Master & Restore Original** to revert to the slide’s own prior background.
 
-The source slide can retain local objects that overlap the captured master. Check the warning before including that slide.
-
-Use **Detach → Keep Appearance as Local Layers** to continue editing locally, or **Remove Master & Restore Original** to return to the slide’s own design. **Cancel** discards the panel draft. After Done, press `⌘Z` to undo the completed batch.
+> Click **Cancel** inside the dialog anytime to discard uncommitted draft changes, or press `⌘Z` back on the canvas after clicking **Done** to undo the entire applied batch at once.

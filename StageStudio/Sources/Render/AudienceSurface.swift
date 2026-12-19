@@ -12,6 +12,7 @@ final class AudienceSurface: NSView {
     private let blackoutCover = NSView()
     private var needsFreshView = false
     private var blackoutEpoch = 0
+    private var coverAnimationEpoch = 0
     private var uploadRetries = 0
     #if STUDIO_TEST
     var testUpload: ((@escaping () -> Void) -> Void)?
@@ -50,6 +51,7 @@ final class AudienceSurface: NSView {
         if MTLCreateSystemDefaultDevice() != nil { installSpriteView() }
         blackoutCover.wantsLayer = true
         blackoutCover.layer?.backgroundColor = NSColor.black.cgColor
+        blackoutCover.layer?.opacity = 0
         blackoutCover.frame = bounds
         blackoutCover.autoresizingMask = [.width, .height]
         blackoutCover.isHidden = true
@@ -70,10 +72,50 @@ final class AudienceSurface: NSView {
         addSubview(view, positioned: .below, relativeTo: blackoutCover.superview == nil ? nil : blackoutCover)
         spriteView = view
     }
-    private func setCover(_ visible: Bool) {
+    private func setCover(_ visible: Bool, fadeDuration: Double = 0) {
+        coverAnimationEpoch += 1
+        let epoch = coverAnimationEpoch
+        guard let layer = blackoutCover.layer else {
+            blackoutCover.isHidden = !visible
+            return
+        }
+        if fadeDuration <= 0 {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer.removeAllAnimations()
+            layer.opacity = visible ? 1 : 0
+            blackoutCover.isHidden = !visible
+            CATransaction.commit()
+            return
+        }
+        let target: Float = visible ? 1 : 0
+        let from: Float = blackoutCover.isHidden ? 0 : (layer.presentation()?.opacity ?? layer.opacity)
+        if visible {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            blackoutCover.isHidden = false
+            layer.opacity = from
+            CATransaction.commit()
+        }
+        guard abs(from - target) > 0.001 else {
+            if !visible { blackoutCover.isHidden = true }
+            return
+        }
         CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        blackoutCover.isHidden = !visible
+        CATransaction.setCompletionBlock { [weak self] in
+            guard let self, self.coverAnimationEpoch == epoch else { return }
+            if !visible && self.currentFrame?.blackout == false {
+                self.blackoutCover.isHidden = true
+            }
+        }
+        let anim = CABasicAnimation(keyPath: "opacity")
+        anim.fromValue = from
+        anim.toValue = target
+        anim.duration = fadeDuration
+        anim.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        layer.removeAnimation(forKey: "blackoutFade")
+        layer.opacity = target
+        layer.add(anim, forKey: "blackoutFade")
         CATransaction.commit()
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -84,7 +126,7 @@ final class AudienceSurface: NSView {
         if frame.blackout {
             monitor?.commit(self, frame: frame, bitmap: nil)
             if !wasBlackout {
-                setCover(true)
+                setCover(true, fadeDuration: frame.blackoutFadeDuration)
                 blackoutEpoch += 1; uploadRetries = 0
                 needsFreshView = spriteView != nil
                 signature = nil
@@ -122,7 +164,7 @@ final class AudienceSurface: NSView {
                             images: images.mapValues(ObjectIdentifier.init), poses: poses,
                             subtitles: frame.page.subtitleTrack?.active(at: frame.time).map(\.id) ?? [],
                             size: size, stretch: stretchOutput)
-        let dynamic = !frame.blackout && frame.page.layers.contains { !$0.hidden && ($0.kind == .video || $0.kind == .game) }
+        let dynamic = !frame.blackout && frame.page.layers.contains { !$0.hidden && ($0.kind == .video || $0.kind == .game || $0.kind == .visualizer) }
         guard dynamic || key != signature else {
             renderedGeneration = generation
             monitor?.commit(self, frame: frame, bitmap: bitmap, reused: true)
@@ -142,7 +184,7 @@ final class AudienceSurface: NSView {
             needsDisplay = true
             // 降级视图本身同步显示当前位图，不能先撤掉遮幕。
             displayIfNeeded()
-            setCover(false)
+            setCover(false, fadeDuration: frame.blackoutFadeDuration)
             monitor?.commit(self, frame: frame, bitmap: bitmap)
             return
         }
@@ -187,7 +229,7 @@ final class AudienceSurface: NSView {
                 // 新 SKView 从未显示过遮幕前的 drawable，先显示黑底再绘制新纹理。
                 self.installSpriteView()
                 self.needsFreshView = false
-                self.setCover(false)
+                self.setCover(false, fadeDuration: self.currentFrame?.blackoutFadeDuration ?? 0)
             }
             if self.renderedGeneration != self.generation { self.updateOutput() }
         }

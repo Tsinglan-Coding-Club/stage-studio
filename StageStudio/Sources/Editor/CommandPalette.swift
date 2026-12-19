@@ -266,6 +266,7 @@ struct StudioCommandIndex {
         add("music", "插入音乐…", "Insert Music…", "music.note", aliases: "伴奏 音轨 backing track", disabled: pageEditing) { $0.insertMedia(.music) }
         add("sound", "插入音效…", "Insert Sound Effect…", "waveform", aliases: "音频 audio sfx", disabled: pageEditing) { $0.insertMedia(.sound) }
         add("shape", "插入形状…", "Insert Shape…", "square.on.circle", aliases: "图形", disabled: browseReason) { $0.insertShape() }
+        add("visualizer", "插入可视化图层", "Insert Visualizer", LayerKind.visualizer.icon, aliases: "频谱 波形 音乐可视化 spectrum visualizer", disabled: pageEditing) { $0.insertVisualizer() }
 
         section = L("游戏", "Game")
         if !m.editingGame {

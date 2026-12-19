@@ -1,21 +1,21 @@
 # Find a recent project
 
-Use the welcome page to find a show by name or path, pin regular projects, and reconnect a file after moving it.
+Use the Welcome page to locate any show by name or folder path, pin the files you rehearse every day to the top of the list, reconnect projects after moving or renaming them, and jump straight back to your open editor tab without losing work.
 
-## Open the welcome page
+## Open the Welcome page while editing
 
-1. While editing, choose **File → Welcome & Recent Projects**.
-2. Enter part of a project name in **Search by name or path**. Read its path before opening the row.
-3. To resume the current document, click **Back to Editor**. Your edits and undo history remain available.
+1. From an open document, choose **File → Welcome & Recent Projects** to switch to your project list without closing your current show.
+2. Type part of a show title or folder name into **Search by name or path**, and read the full folder path beneath the title before opening it so you pick the right version.
+3. For quick practice, open the **Sparks in Concert** sample directly from the Welcome page, or click **Back to Editor** to return to your open document with all unsaved edits and `⌘Z` undo history intact.
 
-For a practice project, use the **Sparks in Concert** sample on the welcome page. Check its title and slide content after opening it.
+## Pin everyday shows and reconnect moved files
 
-## Keep regular files within reach
+1. Open a row’s **More Actions** menu and choose **Pin** to keep your active production at the top of the list, or choose **Show in Finder** to inspect where the file lives on disk.
+2. If you renamed a project or moved it into another folder, choose **Locate…** and select the complete `.stageshow` package; Stage Studio updates the saved path as soon as the project opens cleanly.
+3. After plugging an external drive back into your Mac, click **Check File Locations Again** so the list refreshes the status of projects stored on that volume.
 
-Use the row’s **More Actions** menu to **Pin** a project. Choose **Show in Finder** to inspect its actual location.
+## Clean up the list safely
 
-If you renamed or moved a package, choose **Locate…** and select the complete package. The record updates after a successful open. After reconnecting an external drive, try **Check File Locations Again**.
+If an expected project does not appear, clear the search box first and verify that any external drive is connected. Using **Remove from Recent Projects** or **Clear Unpinned Recents…** only tidies up the shortcuts on the Welcome page—it never deletes your actual files from disk.
 
-## Correct the list
-
-Clear the search if the expected row is absent. **Remove from Recent Projects** and **Clear Unpinned Recents…** remove list entries only. You can restore an entry by using **Open Document…** to open the file again.
+> If you accidentally clear a project from the recents list, simply click **Open Document…** (or press `⌘O`) and open the file once from Finder to add it right back.

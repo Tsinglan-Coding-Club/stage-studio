@@ -1,22 +1,24 @@
 # Insert a game slide
 
-Add a clap game to a show, enter its workspace, and run a short keyboard practice before arranging the slide in the show.
+Add an interactive clap game slide to your show, step inside the game workspace to inspect each play stage and run a quick keyboard rehearsal, then return to the show view to position the interaction on stage.
 
 ## Insert Rhythm Only
 
-1. Open a show and select the position for the interaction.
-2. Press `⇧⌘G`, choose **Rhythm Only**, and insert it.
-3. Double-click the game area to enter the game workspace.
-4. Switch **Preview State** between **Waiting**, **Count-In**, and **Playing** to inspect the layout.
+1. Open your show project and select the slide after which the audience interaction should appear.
+2. Press `⇧⌘G` to open the game templates, select **Rhythm Only**, and insert it to add a clean rhythm slide right after your selection.
+3. Double-click the game area on the canvas to enter the dedicated game workspace, where internal layers, musical parts, and rules are edited.
+4. Switch **Preview State** at the top between **Waiting**, **Count-In**, and **Playing** to see how the screen layout changes before and during gameplay.
 
-## Play and return
+## Playtest with the keyboard and return
 
-1. Click **Playtest Slide**. After the backing track reaches its first beat, press and release `J` once.
-2. Wait through the full count-in bar, then follow player A’s notes.
-3. Press `Esc`, then click **Back to Show**.
+1. Click **Playtest Slide** to launch the interaction; once the backing track reaches its first beat, press and release `J` once to trigger the start.
+2. Let the full count-in bar finish, then tap `J` in time with player A’s notes and watch the score light up as you play.
+3. Press `Esc` to exit playtesting, then click **Back to Show** to return to the main show timeline.
 
-The original slide, selection, zoom, and playhead should return. Moving the game area here changes the whole interaction’s placement.
+When you return to the show, Stage Studio restores your original slide, selection, canvas zoom, and playhead position. Dragging or resizing the game area in this view moves the entire interactive block as a single unit on the slide.
 
-## Reopen internal editing
+## Reopen internal game editing
 
-A single click selects the game area. Double-click it or use **Edit Game** to edit its contents. Each game slide has one interaction area. Insert another slide for a separate game section. Use `⌘Z` to undo an unwanted edit, then `⌘S` to save.
+In the main show view, a single click selects the outer game frame for layout adjustments. Whenever you need to adjust the rhythm score, rules, or internal visual components again, double-click the game area or click **Edit Game**.
+
+> Each game slide contains a single interaction area—if your show includes another clap segment later on, press `⇧⌘G` to insert a separate game slide. Press `⌘Z` to undo any unwanted edit, and press `⌘S` to save your project.

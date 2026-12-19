@@ -1,22 +1,25 @@
 # Start and navigate a show
 
-Present from the selected slide or the beginning, confirm destinations in the running order and practice sequential navigation and direct jumps during rehearsal.
+Start a performance from the opening slide or from any specific scene, preview upcoming destinations safely in the running order, and switch smoothly between sequential cues and direct slide jumps.
 
 ## Choose a starting point
 
-1. Open the show and complete **Preflight**.
-2. Select one slide. Choose **Show** → **Present from Current Slide**, or press `⌥⌘↩`.
-3. For the complete opening, choose **Present from Beginning**, or press `⇧⌘↩`.
-4. Check the current slide, audience output and next-slide preview before following the stage cue.
+1. Open your show project and complete **Preflight** so media, games, and outputs are ready.
+2. To start mid-show, select a single slide and choose **Show → Present from Current Slide**, or press `⌥⌘↩`, to launch the console right on that slide.
+3. For a full run from the top, choose **Show → Present from Beginning**, or press `⇧⌘↩`, to start from slide 01.
+4. Check the current slide in the center, the audience output on the right, and the next-slide preview before following your first stage cue.
 
-Playback uses a locked show snapshot. End and restart the presentation to include later document changes.
+Once presentation starts, Stage Studio runs from a locked show snapshot so background edits cannot disrupt a live scene. If you change the document later, end and restart the presentation to see your updates.
 
-## Advance and jump
+## Practice sequential cues and direct jumps
 
-Use `→` or Return for the next slide in sequence and `←` for the previous slide. In `Sparks in Concert.stageshow`, advance from slide 01 to 02, then single-click slide 04 in Run of Show. This selects a destination while playback stays on the current slide.
+1. Start presenting `Sparks in Concert.stageshow`, press `→` or `Return` to step from slide 01 to slide 02 in sequence, and use `←` whenever you need to go back one slide.
+2. Single-click slide 04 in **Run of Show**; notice that single-clicking only highlights the destination for review while live playback stays safely on slide 02.
+3. Confirm the target slide and click **Jump** to switch the live output to slide 04, or double-click any slide in **Run of Show** when you want to jump immediately.
+4. To jump by number, click **Jump…**, enter a valid slide number, verify the slide title shown in the prompt, and click **Jump**.
 
-Click **Jump** after checking the target. Double-clicking a slide jumps directly. For a numbered destination, click **Jump…**, enter a valid slide number, verify its displayed name and click **Jump**.
+## Recover from a wrong jump
 
-## Correct a wrong destination
+If you jump to the wrong slide, simply select the intended slide in **Run of Show** and click **Jump**. Keep in mind that jumping always enters the target slide fresh from its initial state rather than resuming where you left off.
 
-Select and jump to the intended slide. Jumping enters the destination again, so check its starting state. Press `Esc` or `⌘.` to end and confirm when prompted for external or locked output.
+> Press `Esc` or `⌘.` to end the presentation. When external audience output or output locking is active, Stage Studio asks for confirmation first so you never cut off a live stage screen by accident.

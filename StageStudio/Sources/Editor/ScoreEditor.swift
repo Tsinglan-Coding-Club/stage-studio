@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import AppKit
+import UniformTypeIdentifiers
 
 /// 分析器返回从文件开头起算的时间。采用后不再叠加旧的拍点微调，也不改输入延迟。
 struct ScoreBeatSuggestion: Equatable {
@@ -293,6 +294,33 @@ struct ScoreEditor: View {
     @State private var preparationBeats=4
     @State private var rehearsalGap=0.0
     @State private var rehearsalCount=0
+    // SCORE-01: multi-bar & ensemble view
+    @State private var barSpan = 1
+    @State private var ensembleMode = false
+    @State private var pendingSelectBar: Int?
+    // SCORE-02: multi-bar range selection & clipboard
+    @State private var barRange: ClosedRange<Int>?
+    @State private var barClipboard: [[RhythmNote]] = []
+    // SCORE-03: live tap recording
+    @State private var showTapRecorder = false
+    @State private var tapGrid = 16
+    @State private var tapStyle: TapQuantizeStyle = .compactRests
+    @State private var tapCountIn = 4
+    @State private var tapBarCount = 2
+    @State private var tapAllPlayers = false
+    @State private var tapRecording = false
+    @State private var tapRecordStartTime = 0.0
+    @State private var tapRecordUseWallClock = false
+    @State private var tapCountInRemaining = 0
+    @State private var tapBuffers: [[Double]] = [[], [], []]
+    @State private var tapKeyMonitor: Any?
+    @State private var tapTimer: Timer?
+    // SCORE-04: MIDI import sheet wrapper
+    private struct MIDIImportItem: Identifiable {
+        let id = UUID()
+        let document: MIDIScoreDocument
+    }
+    @State private var pendingMIDI: MIDIImportItem?
     private let accent = StudioStyle.accent
     init(config:RhythmConfig,musicURL:URL?,onApply:@escaping(RhythmConfig)->Void) {self.init(config:config,musicURL:musicURL,initialWorkspace:0,onApply:onApply)}
     init(config: RhythmConfig, musicURL: URL?, initialWorkspace:Int, localInputOffsetMS:Double=0, tryExcerpt:((RhythmConfig)->Void)?=nil, musicTitle:String?=nil, changeMusic:(() -> Void)?=nil, isActive:Bool=true, submissionID:UUID?=nil, onDraftChange:((RhythmConfig)->Void)?=nil, onDirtyChange:((Bool)->Void)?=nil, onClose:(()->Void)?=nil, onRecoveryChange:((RhythmConfig,Int,String,String)->Void)?=nil, onApply: @escaping (RhythmConfig)->Void) {
@@ -416,12 +444,31 @@ struct ScoreEditor: View {
             audio.seek(savedAudioPosition)
             rebuildAudio()
         }
-        .onDisappear {savedAudioPosition=audio.position;audio.close()}
+        .onDisappear {
+            stopTapRecordingResources()
+            savedAudioPosition=audio.position
+            audio.close()
+        }
         .onChange(of:selected) { _,value in if value != nil {inspectorTab=3} }
         .onChange(of: text) { _,_ in reportDirty() }
         .onChange(of: nextPhraseText) { _,_ in reportDirty() }
-        .onChange(of:workspace) { _,value in if value != 0 && inspectorTab==3 {inspectorTab=0} }
-        .onChange(of:player) { _,_ in bar=0; inputBeat=0; selected=nil; syncText(); rebuildAudio() }
+        .onChange(of:workspace) { _,value in
+            if value != 0 && inspectorTab==3 {inspectorTab=0}
+            if value != 0 && tapRecording {finishTapRecording(apply:false)}
+        }
+        .onChange(of:player) { _,_ in
+            if let nextBar = pendingSelectBar {
+                pendingSelectBar = nil
+                bar = max(0, min(max(0, phrase.count - 1), nextBar))
+            } else {
+                bar = 0
+            }
+            barRange = nil
+            inputBeat = 0
+            selected = nil
+            syncText()
+            rebuildAudio()
+        }
         .onChange(of:draft) { old,_ in
             let restored=undoing;if undoing {undoing=false} else {revisions.record(old)}
             if restored {audio.endRehearsal()}
@@ -429,7 +476,11 @@ struct ScoreEditor: View {
             if old.bpm != draft.bpm || old.firstBeat != draft.firstBeat || old.offsetMS != draft.offsetMS || old.tempoPoints != draft.tempoPoints {audio.endRehearsal();loadRehearsal()}
             result=nil;taps=[];rebuildAudio();onDraftChange?(draft);reportDirty()
         }
-        .onChange(of:draft.playerCount) { _,_ in player=min(player,max(0,draft.playerCount-1)); normalize() }
+        .onChange(of:draft.playerCount) { _,count in
+            player=min(player,max(0,count-1))
+            if count <= 1 { ensembleMode = false; tapAllPlayers = false }
+            normalize()
+        }
     }
     private var loopEditor: some View { draftEditor
         .onChange(of:looping) { _,v in rehearsalTouched=true;if !v && !calibrating {audio.endRehearsal()};audio.loop=false }
@@ -438,7 +489,12 @@ struct ScoreEditor: View {
         .onReceive(NotificationCenter.default.publisher(for:Notification.Name("StageStudioCalibrationPress"))) { notification in
             guard isActive, let uptime=notification.object as? Double,uptime.isFinite else{return}
             let age=ProcessInfo.processInfo.systemUptime-uptime
-            guard age >= -0.01,age<0.5 else{return}; recordTap(at:audio.position-max(0,age))
+            guard age >= -0.01,age<0.5 else{return}
+            if tapRecording {
+                recordScoreTap(for: player, age: max(0, age))
+            } else {
+                recordTap(at:audio.position-max(0,age))
+            }
         }
         .onChange(of:calibration) { _,_ in result=nil;taps=[];calibrating=false }
     }
@@ -481,7 +537,14 @@ struct ScoreEditor: View {
             }
             commitScore()
         }
-        .onChange(of:isActive) { _,active in if !active {audio.stop();calibrating=false;scoreFocused=false} }
+        .onChange(of:isActive) { _,active in
+            if !active {
+                audio.stop()
+                calibrating=false
+                if tapRecording { finishTapRecording(apply: false) }
+                scoreFocused=false
+            }
+        }
     }
     var body: some View { toolNavigation
         .onChange(of:waveZoom) { old,new in let center=waveStart+audio.duration/max(1,old)/2;waveStart=max(0,min(max(0,audio.duration-audio.duration/new),center-audio.duration/new/2)) }
@@ -505,6 +568,11 @@ struct ScoreEditor: View {
         } message: { plan in
             Text(plan.detail)
         }
+        .sheet(item: $pendingMIDI) { item in
+            ScoreMIDIImportSheet(document: item.document, meter: draft.beatsPerBar, playerCount: draft.playerCount) { importTempo, melodyTrackID, playerTrackIDs in
+                applyMIDIImport(item.document, importTempo: importTempo, melodyTrackID: melodyTrackID, playerTrackIDs: playerTrackIDs)
+            }
+        }
     }
     private var waveformPanel:some View {VStack(alignment:.leading,spacing:10) {
                     HStack {Text(L("原曲波形", "Track Waveform")).font(.caption.weight(.medium));Spacer();Button {waveStart=max(0,min(max(0,audio.duration-waveSpan),audio.position-waveSpan/2))} label:{Image(systemName:"scope")}.accessibilityLabel(L("定位到当前播放头", "Center on Playhead")).help(L("定位到当前播放头", "Center on Playhead"));Image(systemName:"minus.magnifyingglass").foregroundStyle(.secondary);Slider(value:$waveZoom,in:1...32).frame(width:100).accessibilityLabel(L("波形缩放", "Waveform Zoom")).help(L("波形缩放，1–32 倍", "Waveform zoom, 1–32×"));Image(systemName:"plus.magnifyingglass").foregroundStyle(.secondary);Text("\(waveZoom,specifier:"%.1f")×").font(.system(.caption,design:.monospaced)).frame(width:35)}.controlSize(.small)
@@ -520,21 +588,78 @@ struct ScoreEditor: View {
                     }.controlSize(.small)
     }}
     private var workspaceContent:some View {Group {
-                    if workspace==0 {HStack {
-                        Picker(L("分谱", "Parts"),selection:Binding(get:{player},set:{ newPlayer in switchPlayer(newPlayer) })) { ForEach(0..<max(1,draft.playerCount),id:\.self) { Text(L("玩家 \(["A","B","C"][$0])", "Player \(["A","B","C"][$0])")).tag($0) } }.pickerStyle(.segmented).frame(maxWidth:270)
-                        Spacer()
-                        Picker(L("显示", "View"),selection:$mode) { Text(notes.contains(where:{$0.pitched}) ? L("五线谱", "Staff"):L("节奏谱", "Rhythm")).tag(0); Text(L("钢琴卷帘", "Piano Roll")).tag(1);Text(L("节奏网格", "Grid")).tag(2) }.pickerStyle(.segmented).frame(width:275)
-                    }
-                    sharedPhraseBar
-                    HStack(spacing:8) {
-                        Text(L("谱面小节", "Bars")).font(.caption).foregroundStyle(.secondary)
-                        ScrollView(.horizontal,showsIndicators:false) {HStack(spacing:6) {ForEach(phrase.indices,id:\.self) { index in
-                            Button {bar=index;inputBeat=0;selected=nil} label: {VStack(spacing:3) {Text("\(index+1)").font(.body.weight(.semibold));Text(L("\(phrase[index].count) 音", "\(phrase[index].count) \(phrase[index].count == 1 ? "note" : "notes")")).font(.system(size:9))}.frame(width:StudioLanguage.isEnglish ? 55 : 40,height:38).foregroundStyle(bar==index ? Color.white:StudioStyle.white).background(bar==index ? StudioStyle.actionFill:StudioStyle.field,in:RoundedRectangle(cornerRadius:5)).contentShape(Rectangle())}.buttonStyle(.plain).help(L("编辑第 \(index+1) 小节", "Edit Bar \(index+1)")).contextMenu {Button(L("试听此小节", "Play from This Bar")) {bar=index;guard let map else{return};audio.seek(map.time(atBeat:auditionStartBeat(player)+Double(index*draft.beatsPerBar)));if !audio.playing {audio.play()}}.disabled(musicURL==nil)}
-                        }}}
-                        Menu {Button(L("新增四分拍小节", "Add Bar of Quarter Notes")) {addBar()};Button(L("复制当前小节", "Duplicate Bar")) {duplicateBar()};Button(L("删除当前小节", "Delete Bar"),role:.destructive) {removeBar()}.disabled(phrase.count<=1)} label:{Image(systemName:"plus.rectangle.on.rectangle")}.menuStyle(.borderlessButton).frame(width:28).accessibilityLabel(L("编辑小节", "Edit Bars")).help(L("新增、复制或删除小节", "Add, duplicate or delete a bar"))
-                        let total = notes.reduce(0) { $0 + ScoreToken.length($1) }
-                        Text(String(format: L("%.2f / %d 拍", "%.2f / %d beats"), total, draft.beatsPerBar)).font(.system(.caption,design:.monospaced)).foregroundStyle(barValid ? StudioStyle.muted:StudioStyle.danger)
-                    }
+                    if workspace==0 {
+                        HStack {
+                            Picker(L("分谱", "Parts"),selection:Binding(get:{player},set:{ newPlayer in switchPlayer(newPlayer) })) { ForEach(0..<max(1,draft.playerCount),id:\.self) { Text(L("玩家 \(["A","B","C"][$0])", "Player \(["A","B","C"][$0])")).tag($0) } }.pickerStyle(.segmented).frame(maxWidth:270)
+                            Spacer()
+                            Picker(L("显示", "View"),selection:$mode) { Text(notes.contains(where:{$0.pitched}) ? L("五线谱", "Staff"):L("节奏谱", "Rhythm")).tag(0); Text(L("钢琴卷帘", "Piano Roll")).tag(1);Text(L("节奏网格", "Grid")).tag(2) }.pickerStyle(.segmented).frame(width:275)
+                        }
+                        scoreProToolbar
+                        sharedPhraseBar
+                        HStack(spacing:8) {
+                            Text(L("谱面小节", "Bars")).font(.caption).foregroundStyle(.secondary)
+                            ScrollView(.horizontal,showsIndicators:false) {
+                                HStack(spacing:6) {
+                                    ForEach(phrase.indices,id:\.self) { index in
+                                        let inRange = barRange?.contains(index) ?? false
+                                        let isCurrent = bar == index
+                                        Button {
+                                            if NSEvent.modifierFlags.contains(.shift) {
+                                                let anchor = barRange?.lowerBound ?? bar
+                                                barRange = min(anchor, index)...max(anchor, index)
+                                                bar = index
+                                            } else {
+                                                barRange = nil
+                                                bar = index
+                                            }
+                                            inputBeat = 0
+                                            selected = nil
+                                        } label: {
+                                            VStack(spacing:3) {
+                                                Text("\(index+1)").font(.body.weight(.semibold))
+                                                Text(L("\(phrase[index].count) 音", "\(phrase[index].count) \(phrase[index].count == 1 ? "note" : "notes")")).font(.system(size:9))
+                                            }
+                                            .frame(width:StudioLanguage.isEnglish ? 55 : 40,height:38)
+                                            .foregroundStyle(isCurrent ? Color.white : (inRange ? accent : StudioStyle.white))
+                                            .background(isCurrent ? StudioStyle.actionFill : (inRange ? accent.opacity(0.20) : StudioStyle.field), in:RoundedRectangle(cornerRadius:5))
+                                            .overlay(RoundedRectangle(cornerRadius:5).stroke(inRange && !isCurrent ? accent.opacity(0.75) : .clear, lineWidth: 1))
+                                            .contentShape(Rectangle())
+                                        }
+                                        .buttonStyle(.plain)
+                                        .help(L("编辑第 \(index+1) 小节；按住 ⇧ 点击可连选多小节", "Edit Bar \(index+1). ⇧-click to select a range."))
+                                        .contextMenu { barContextMenu(for: index) }
+                                    }
+                                }
+                            }
+                            if let range = barRange, range.count > 1 {
+                                Button {
+                                    barRange = nil
+                                } label: {
+                                    Label(L("M\(range.lowerBound + 1)–\(range.upperBound + 1)", "M\(range.lowerBound + 1)–\(range.upperBound + 1)"), systemImage: "xmark.circle.fill")
+                                        .font(.caption.monospacedDigit())
+                                }
+                                .buttonStyle(.plain)
+                                .foregroundStyle(accent)
+                                .help(L("清除多小节选区", "Clear bar range selection"))
+                            }
+                            Menu {Button(L("新增四分拍小节", "Add Bar of Quarter Notes")) {addBar()};Button(L("复制当前小节", "Duplicate Bar")) {duplicateBar()};Button(L("删除当前小节", "Delete Bar"),role:.destructive) {removeBar()}.disabled(phrase.count<=1)} label:{Image(systemName:"plus.rectangle.on.rectangle")}.menuStyle(.borderlessButton).frame(width:28).accessibilityLabel(L("编辑小节", "Edit Bars")).help(L("新增、复制或删除小节", "Add, duplicate or delete a bar"))
+                            let total = notes.reduce(0) { $0 + ScoreToken.length($1) }
+                            Text(String(format: L("%.2f / %d 拍", "%.2f / %d beats"), total, draft.beatsPerBar)).font(.system(.caption,design:.monospaced)).foregroundStyle(barValid ? StudioStyle.muted:StudioStyle.danger)
+                        }
+                        if ensembleMode || barSpan > 1 {
+                            ScoreEnsembleView(
+                                draft: draft,
+                                playerCount: draft.playerCount,
+                                startBar: bar,
+                                span: barSpan,
+                                fullEnsemble: ensembleMode && draft.playerCount > 1,
+                                activePlayer: player,
+                                playBeat: ensemblePlayBeat,
+                                selectBar: { targetPlayer, targetBar in
+                                    selectEnsembleBar(player: targetPlayer, bar: targetBar)
+                                }
+                            )
+                        }
                     Group {if mode==2 {ScoreRhythmGrid(notes:notes,meter:draft.beatsPerBar,selected:selected,playBeat:localPlayBeat,select:{writingNotes=false;selected=$0;scoreFocused=true},rest:{i,value in editNote(i){$0.isRest=value;$0.tieToNext=false}},cursorBeat:writingNotes ? inputBeat:nil,inputDenominator:inputValue,inputDots:inputDots,write:writingNotes ? {beat,rest in inputRest=rest;writeAt(beat)}:nil).frame(height:165)}else {ScoreNotation(notes:notes, beats:draft.beatsPerBar, piano:mode==1, selected:selected, accent:accent, playBeat:localPlayBeat, select:{writingNotes=false;selected=$0;scoreFocused=true;if notes.indices.contains($0),!notes[$0].isRest {audio.audition(pitch:notes[$0].midiPitch,velocity:notes[$0].velocity,percussive:!notes[$0].pitched)}}, change:{index,pitch,denominator in
                         editNote(index) {if let pitch {$0.midiPitch=pitch;$0.pitched=true};if let denominator {$0.denominator=denominator}}
                     },insert:{pitch in appendInput(pitch:pitch)},cursorBeat:writingNotes ? inputBeat:nil,inputDenominator:inputValue,inputDots:inputDots,write:writingNotes ? {beat,pitch in writeAt(beat,pitch)}:nil)
@@ -567,7 +692,28 @@ struct ScoreEditor: View {
                         HStack { Text(L("4 四分  ·  8. 附点八分  ·  r8 休止  ·  @64 音高  ·  ~ 延音", "4 Quarter  ·  8. Dotted eighth  ·  r8 Rest  ·  @64 Pitch  ·  ~ Tie")).font(.caption2).foregroundStyle(.secondary); Spacer(); Button(L("更新分谱", "Update Part"),action:applyText) }
                     }
                     }
-                    if !barValid {Label(L("本小节尚未填满，或已超出拍号。请调整时值后应用。", "This bar is too short or too long. Adjust the note values before applying."),systemImage:"exclamationmark.triangle").font(.caption).foregroundStyle(StudioStyle.danger)}
+                    if !barValid {
+                        let currentTotal = ScoreBarRepair.totalBeats(notes)
+                        let meterBeats = Double(max(1, draft.beatsPerBar))
+                        HStack(spacing: 10) {
+                            Label(L("本小节尚未填满，或已超出拍号。请调整时值后应用。", "This bar is too short or too long. Adjust the note values before applying."),
+                                  systemImage: "exclamationmark.triangle")
+                                .font(.caption)
+                                .foregroundStyle(StudioStyle.danger)
+                            Spacer(minLength: 4)
+                            if currentTotal < meterBeats - 1e-8 {
+                                Button(L("补齐休止", "Fill with Rests")) { quickFixBar(.fill) }
+                                    .buttonStyle(StudioButtonStyle(compact: true))
+                            }
+                            if currentTotal > meterBeats + 1e-8 {
+                                Button(L("裁齐至拍号", "Trim to Meter")) { quickFixBar(.trim) }
+                                    .buttonStyle(StudioButtonStyle(compact: true))
+                                Button(L("顺延至下小节", "Overflow to Next Bar")) { quickFixBar(.overflow) }
+                                    .buttonStyle(StudioButtonStyle(compact: true))
+                            }
+                        }
+                        .controlSize(.small)
+                    }
                     } else if workspace==1 {
                         ScoreMelodyWorkspace(melody:$draft.melody,meter:draft.beatsPerBar,playerCount:draft.playerCount,playBeat:map?.beat(atTime:audio.position),audition:{pitch,velocity in audio.audition(pitch:pitch,velocity:velocity)},copyOnsets:copyMelody,reference:MelodyReference(config:draft,peaks:audio.peaks,duration:audio.duration,formalStartBar:formalAuditionBar,seek:{ audio.seek($0) }))
                     } else if workspace==2 {
@@ -577,6 +723,503 @@ struct ScoreEditor: View {
                         Stepper(L("分谱试听：正式段从原曲第 \(formalAuditionBar) 小节起", "Preview parts with the round starting at track bar \(formalAuditionBar)"),value:$formalAuditionBar,in:1...4096).font(.caption)
                     }
     }}
+    private var ensemblePlayBeat: Double? {
+        guard let location = playLocation, let sourceBar = location.sourceBar else { return nil }
+        return Double(sourceBar * draft.beatsPerBar) + location.beatInBar
+    }
+
+    private func selectEnsembleBar(player targetPlayer: Int, bar targetBar: Int) {
+        let safeBar = max(0, targetBar)
+        if targetPlayer != player {
+            pendingSelectBar = safeBar
+            switchPlayer(targetPlayer)
+        } else {
+            bar = min(safeBar, max(0, phrase.count - 1))
+            barRange = nil
+            inputBeat = 0
+            selected = nil
+        }
+    }
+
+    private var scoreProToolbar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                Text(L("跨小节", "Span")).font(.caption).foregroundStyle(StudioStyle.muted)
+                Picker(L("跨小节", "Span"), selection: $barSpan) {
+                    Text("1").tag(1)
+                    Text("2").tag(2)
+                    Text("4").tag(4)
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .frame(width: 96)
+                .help(L("选择连续显示的小节数量", "Choose how many consecutive bars to display"))
+            }
+            Toggle(L("总谱", "Ensemble"), isOn: $ensembleMode)
+                .toggleStyle(.button)
+                .disabled(draft.playerCount <= 1)
+                .help(L("并排显示全部玩家分谱，并标出合拍起音", "Show all player parts stacked with unison onset guides"))
+            Spacer(minLength: 4)
+            Button {
+                showTapRecorder.toggle()
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: tapRecording ? "record.circle.fill" : "circle.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(tapRecording ? StudioStyle.danger : Color(hex: "#E05A47"))
+                    Text(tapRecording ? L("录谱中…", "Recording…") : L("跟拍录谱", "Tap Record"))
+                }
+            }
+            .buttonStyle(StudioButtonStyle(compact: true))
+            .popover(isPresented: $showTapRecorder, arrowEdge: .bottom) {
+                tapRecorderPopover
+            }
+            Menu {
+                Button(L("导入 MIDI…", "Import MIDI…"), action: importMIDI)
+                Button(L("导出 MIDI…", "Export MIDI…"), action: exportMIDI)
+            } label: {
+                Label("MIDI", systemImage: "pianokeys")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help(L("导入或导出标准 MIDI（.mid）文件", "Import or export Standard MIDI (.mid) files"))
+        }
+        .controlSize(.small)
+    }
+
+    private var tapRecorderPopover: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "record.circle")
+                    .foregroundStyle(tapRecording ? StudioStyle.danger : StudioStyle.accent)
+                Text(L("实时跟拍录谱", "Live Tap Recording")).font(.headline)
+                Spacer()
+                Text(L("从第 \(bar + 1) 小节起", "From Bar \(bar + 1)"))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(StudioStyle.muted)
+            }
+            Picker(L("量化网格", "Grid"), selection: $tapGrid) {
+                Text("1/4").tag(4)
+                Text("1/8").tag(8)
+                Text("1/16").tag(16)
+            }
+            .pickerStyle(.segmented)
+            .disabled(tapRecording)
+            Picker(L("时值风格", "Note Style"), selection: $tapStyle) {
+                ForEach(TapQuantizeStyle.allCases) { style in
+                    Text(style.title).tag(style)
+                }
+            }
+            .disabled(tapRecording)
+            HStack(spacing: 14) {
+                Stepper(L("预备拍 \(tapCountIn)", "Count-in \(tapCountIn)"), value: $tapCountIn, in: 0...8)
+                    .disabled(tapRecording)
+                Stepper(L("录制 \(tapBarCount) 小节", "Bars \(tapBarCount)"), value: $tapBarCount, in: 1...16)
+                    .disabled(tapRecording)
+            }
+            if draft.playerCount > 1 {
+                Picker(L("目标声部", "Target"), selection: $tapAllPlayers) {
+                    Text(L("仅玩家 \(["A","B","C"][player])", "Player \(["A","B","C"][player]) Only")).tag(false)
+                    Text(L("全员（J / K / L）", "All (J / K / L)")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .disabled(tapRecording)
+            }
+            if tapRecording {
+                HStack(spacing: 8) {
+                    if tapCountInRemaining > 0 {
+                        Text(L("预备拍：\(tapCountInRemaining)", "Count-in: \(tapCountInRemaining)"))
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(StudioStyle.amber)
+                    } else {
+                        let counts = (0..<max(1, draft.playerCount)).map {
+                            "\(["A","B","C"][$0]): \(tapBuffers[$0].count)"
+                        }.joined(separator: "  ·  ")
+                        Text(L("正在录谱  ", "Recording  ") + counts)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(StudioStyle.danger)
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, 4)
+            } else {
+                Text(L("录谱时按空格、J/K/L 或手柄敲击。完成后将自动量化并写入草稿，可按 ⌘Z 撤销。",
+                       "Tap Space, J/K/L, or a controller while recording. Taps are quantized in one undoable edit."))
+                    .font(.caption)
+                    .foregroundStyle(StudioStyle.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                if tapRecording {
+                    Button(L("记一拍", "Tap")) { recordScoreTap(for: player) }
+                        .buttonStyle(StudioButtonStyle(compact: true))
+                    Spacer()
+                    Button(L("取消", "Cancel")) { finishTapRecording(apply: false) }
+                        .buttonStyle(StudioButtonStyle(compact: true))
+                    Button(L("停止并量化", "Stop & Quantize")) { finishTapRecording(apply: true) }
+                        .buttonStyle(StudioButtonStyle(primary: true, compact: true))
+                } else {
+                    Spacer()
+                    Button(L("开始跟拍录谱", "Start Recording")) { startTapRecording() }
+                        .buttonStyle(StudioButtonStyle(primary: true, compact: true))
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 340)
+        .controlSize(.small)
+    }
+
+    @ViewBuilder private func barContextMenu(for index: Int) -> some View {
+        let activeRange: ClosedRange<Int> = {
+            if let barRange, barRange.contains(index),
+               barRange.lowerBound >= 0, barRange.upperBound < phrase.count {
+                return barRange
+            }
+            return index...index
+        }()
+        let rangeLabel = activeRange.count > 1
+            ? L("（M\(activeRange.lowerBound + 1)–\(activeRange.upperBound + 1)）", " (M\(activeRange.lowerBound + 1)–\(activeRange.upperBound + 1))")
+            : ""
+        Button(L("试听此小节", "Play from This Bar")) {
+            bar = index
+            guard let map else { return }
+            audio.seek(map.time(atBeat: auditionStartBeat(player) + Double(index * draft.beatsPerBar)))
+            if !audio.playing { audio.play() }
+        }.disabled(musicURL == nil)
+        Divider()
+        Button(L("复制小节", "Copy Bars") + rangeLabel) { copyBarRange(activeRange) }
+        Button(L("粘贴到之后", "Paste After") + " (M\(activeRange.upperBound + 1))") {
+            pasteBars(after: activeRange.upperBound)
+        }.disabled(barClipboard.isEmpty)
+        if draft.playerCount > 1 {
+            Menu(L("复制到玩家", "Copy to Player")) {
+                ForEach(0..<draft.playerCount, id: \.self) { target in
+                    if target != player {
+                        Button(L("玩家 \(["A","B","C"][target])", "Player \(["A","B","C"][target])")) {
+                            copyBarRange(activeRange, toPlayer: target)
+                        }
+                    }
+                }
+            }
+        }
+        Divider()
+        Button(L("清空为休止符", "Clear to Rests") + rangeLabel) { clearBarRangeToRests(activeRange) }
+        Button(L("删除小节", "Delete Bars") + rangeLabel, role: .destructive) {
+            deleteBarRange(activeRange)
+        }.disabled(phrase.count - activeRange.count < 1)
+    }
+
+    private enum BarQuickFix { case fill, trim, overflow }
+    private func quickFixBar(_ fix: BarQuickFix) {
+        guard protectPendingText() else { return }
+        do {
+            var p = try pendingPhrase()
+            guard p.indices.contains(bar) else { return }
+            let meter = draft.beatsPerBar
+            switch fix {
+            case .fill:
+                p[bar] = ScoreBarRepair.fillWithRests(p[bar], meter: meter)
+            case .trim:
+                p[bar] = ScoreBarRepair.trimToMeter(p[bar], meter: meter)
+            case .overflow:
+                p = ScoreBarRepair.overflowToNextBar(p, bar: bar, meter: meter)
+            }
+            try draft.setPhrase(p, for: player)
+            bar = min(bar, max(0, p.count - 1))
+            syncText()
+            message = L("已修复第 \(bar + 1) 小节时值。可按 ⌘Z 撤销。", "Fixed bar \(bar + 1). Press ⌘Z to undo.")
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func copyBarRange(_ range: ClosedRange<Int>) {
+        guard phrase.indices.contains(range.lowerBound), phrase.indices.contains(range.upperBound) else { return }
+        barClipboard = Array(phrase[range])
+        message = L("已复制 \(barClipboard.count) 个小节。", "Copied \(barClipboard.count) \(barClipboard.count == 1 ? "bar" : "bars").")
+    }
+
+    private func pasteBars(after index: Int) {
+        guard !barClipboard.isEmpty, protectPendingText() else { return }
+        do {
+            var p = try pendingPhrase()
+            let insertAt = max(0, min(p.count, index + 1))
+            p.insert(contentsOf: barClipboard, at: insertAt)
+            try draft.setPhrase(p, for: player)
+            bar = insertAt
+            barRange = insertAt...(insertAt + barClipboard.count - 1)
+            syncText()
+            message = L("已粘贴 \(barClipboard.count) 个小节。", "Pasted \(barClipboard.count) \(barClipboard.count == 1 ? "bar" : "bars").")
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func copyBarRange(_ range: ClosedRange<Int>, toPlayer target: Int) {
+        guard draft.players.indices.contains(target), protectPendingText() else { return }
+        do {
+            var next = try pendingTextDraft()
+            let source = try next.resolvedPlayer(at: player).phrase
+            guard source.indices.contains(range.lowerBound), source.indices.contains(range.upperBound) else { return }
+            let slice = Array(source[range])
+            var dest = try next.resolvedPlayer(at: target).phrase
+            while dest.count <= range.upperBound {
+                dest.append(Array(repeating: RhythmNote(isRest: true), count: next.beatsPerBar))
+            }
+            for (offset, barNotes) in slice.enumerated() {
+                dest[range.lowerBound + offset] = barNotes
+            }
+            try next.setPhrase(dest, for: target)
+            draft = next
+            syncText()
+            message = L("已将第 \(range.lowerBound + 1)–\(range.upperBound + 1) 小节复制到玩家 \(["A","B","C"][target])。",
+                        "Copied bars \(range.lowerBound + 1)–\(range.upperBound + 1) to Player \(["A","B","C"][target]).")
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func clearBarRangeToRests(_ range: ClosedRange<Int>) {
+        guard protectPendingText() else { return }
+        do {
+            var p = try pendingPhrase()
+            guard p.indices.contains(range.lowerBound), p.indices.contains(range.upperBound) else { return }
+            let rests = Array(repeating: RhythmNote(isRest: true), count: max(1, draft.beatsPerBar))
+            for i in range { p[i] = rests }
+            try draft.setPhrase(p, for: player)
+            syncText()
+            message = L("已清空第 \(range.lowerBound + 1)–\(range.upperBound + 1) 小节为休止符。",
+                        "Cleared bars \(range.lowerBound + 1)–\(range.upperBound + 1) to rests.")
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func deleteBarRange(_ range: ClosedRange<Int>) {
+        guard protectPendingText() else { return }
+        do {
+            var p = try pendingPhrase()
+            guard p.indices.contains(range.lowerBound), p.indices.contains(range.upperBound),
+                  p.count - range.count >= 1 else { return }
+            p.removeSubrange(range)
+            try draft.setPhrase(p, for: player)
+            barRange = nil
+            bar = min(range.lowerBound, max(0, p.count - 1))
+            syncText()
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func startTapRecording() {
+        guard protectPendingText() else { return }
+        if calibrating { calibrating = false }
+        audio.stop()
+        tapBuffers = [[], [], []]
+        tapRecording = true
+        tapCountInRemaining = max(0, tapCountIn)
+        tapRecordUseWallClock = (musicURL == nil || audio.duration <= 0 || map == nil)
+        installTapKeyMonitor()
+
+        let beatInterval = 60.0 / max(1, draft.bpm)
+        if tapCountInRemaining > 0 {
+            audio.audition(pitch: 84, velocity: 90, percussive: true)
+            tapTimer = Timer.scheduledTimer(withTimeInterval: beatInterval, repeats: true) { _ in
+                Task { @MainActor in
+                    guard tapRecording else { return }
+                    tapCountInRemaining -= 1
+                    if tapCountInRemaining > 0 {
+                        let isAccent = tapCountInRemaining % max(1, draft.beatsPerBar) == 0
+                        audio.audition(pitch: isAccent ? 84 : 76, velocity: 85, percussive: true)
+                    } else {
+                        beginTapCapturePhase()
+                    }
+                }
+            }
+        } else {
+            beginTapCapturePhase()
+        }
+    }
+
+    private func beginTapCapturePhase() {
+        tapTimer?.invalidate()
+        tapTimer = nil
+        guard tapRecording else { return }
+        if !tapRecordUseWallClock, let map {
+            let startBeat = Double(bar * draft.beatsPerBar)
+            let startTime = min(max(0, audio.duration - 0.1), map.time(atBeat: startBeat))
+            tapRecordStartTime = startTime
+            audio.seek(startTime)
+            audio.play()
+        } else {
+            tapRecordStartTime = ProcessInfo.processInfo.systemUptime
+        }
+        let duration = Double(tapBarCount * max(1, draft.beatsPerBar)) * (60.0 / max(1, draft.bpm))
+        tapTimer = Timer.scheduledTimer(withTimeInterval: duration + 0.15, repeats: false) { _ in
+            Task { @MainActor in
+                if tapRecording { finishTapRecording(apply: true) }
+            }
+        }
+    }
+
+    private func recordScoreTap(for target: Int, age: Double = 0) {
+        guard tapRecording, tapCountInRemaining <= 0 else { return }
+        let safeTarget = tapAllPlayers ? max(0, min(max(0, draft.playerCount - 1), target)) : player
+        let now = tapRecordUseWallClock ? ProcessInfo.processInfo.systemUptime : audio.position
+        let elapsed = max(0, now - age - tapRecordStartTime)
+        if let last = tapBuffers[safeTarget].last, elapsed - last < 0.04 { return }
+        tapBuffers[safeTarget].append(elapsed)
+    }
+
+    private func finishTapRecording(apply: Bool) {
+        let wasRecording = tapRecording
+        tapRecording = false
+        tapCountInRemaining = 0
+        stopTapRecordingResources()
+        if !tapRecordUseWallClock { audio.stop() }
+        guard wasRecording, apply else { return }
+
+        guard protectPendingText() else { return }
+        let targets = tapAllPlayers ? Array(0..<max(1, draft.playerCount)) : [player]
+        guard let qMap = try? RhythmTempoMap(bpm: draft.bpm, firstBeat: 0, points: []) else { return }
+        do {
+            var next = try pendingTextDraft()
+            var totalTaps = 0
+            for p in targets {
+                let tapsForPlayer = tapBuffers[p]
+                totalTaps += tapsForPlayer.count
+                let quantized = ScoreTapQuantizer.quantize(
+                    taps: tapsForPlayer,
+                    tempoMap: qMap,
+                    startBar: 0,
+                    barCount: tapBarCount,
+                    meter: next.beatsPerBar,
+                    gridDenominator: tapGrid,
+                    style: tapStyle
+                )
+                var dest = try next.resolvedPlayer(at: p).phrase
+                while dest.count < bar + quantized.count {
+                    dest.append(Array(repeating: RhythmNote(isRest: true), count: next.beatsPerBar))
+                }
+                for (offset, b) in quantized.enumerated() {
+                    dest[bar + offset] = b
+                }
+                try next.setPhrase(dest, for: p)
+            }
+            draft = next
+            syncText()
+            showTapRecorder = false
+            message = L("已量化 \(totalTaps) 次敲击并写入第 \(bar + 1)–\(bar + tapBarCount) 小节。可按 ⌘Z 撤销。",
+                        "Quantized \(totalTaps) taps into bars \(bar + 1)–\(bar + tapBarCount). Press ⌘Z to undo.")
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func installTapKeyMonitor() {
+        if let tapKeyMonitor { NSEvent.removeMonitor(tapKeyMonitor) }
+        tapKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard tapRecording, isActive else { return event }
+            if event.modifierFlags.intersection([.command, .control, .option]).isEmpty == false { return event }
+            if event.keyCode == 53 { // Escape
+                finishTapRecording(apply: false)
+                return nil
+            }
+            if event.keyCode == 36 { // Return
+                finishTapRecording(apply: true)
+                return nil
+            }
+            if event.keyCode == 49 { // Space
+                recordScoreTap(for: player)
+                return nil
+            }
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "j": recordScoreTap(for: 0); return nil
+            case "k": recordScoreTap(for: 1); return nil
+            case "l": recordScoreTap(for: 2); return nil
+            default: return event
+            }
+        }
+    }
+
+    private func stopTapRecordingResources() {
+        tapTimer?.invalidate()
+        tapTimer = nil
+        if let tapKeyMonitor {
+            NSEvent.removeMonitor(tapKeyMonitor)
+            self.tapKeyMonitor = nil
+        }
+    }
+
+    private var midiFileType: UTType {
+        UTType(filenameExtension: "mid") ?? .midi
+    }
+
+    private func importMIDI() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [midiFileType, .midi]
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = L("导入", "Import")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let data = try Data(contentsOf: url)
+            let doc = try MIDIScoreIO.read(data)
+            pendingMIDI = MIDIImportItem(document: doc)
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func applyMIDIImport(_ doc: MIDIScoreDocument, importTempo: Bool, melodyTrackID: Int?, playerTrackIDs: [Int?]) {
+        guard protectPendingText() else { return }
+        do {
+            var next = try pendingTextDraft()
+            if importTempo {
+                if doc.initialBPM.isFinite, (1...600).contains(doc.initialBPM) {
+                    next.bpm = doc.initialBPM
+                }
+                next.tempoPoints = doc.tempoPoints(firstBeat: next.firstBeat)
+            }
+            if let mID = melodyTrackID, let track = doc.tracks.first(where: { $0.id == mID }) {
+                next.melody = doc.melodyNotes(from: track)
+            }
+            for p in 0..<min(3, max(1, next.playerCount)) {
+                if let tID = playerTrackIDs[p], let track = doc.tracks.first(where: { $0.id == tID }) {
+                    let bars = doc.clapBars(from: track, meter: next.beatsPerBar)
+                    try next.setPhrase(bars, for: p)
+                }
+            }
+            draft = next
+            bar = 0
+            barRange = nil
+            syncText()
+            message = L("已从 MIDI 导入草稿。可按 ⌘Z 撤销。", "Imported MIDI into draft. Press ⌘Z to undo.")
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func exportMIDI() {
+        do {
+            let value = try pendingTextDraft()
+            let data = MIDIScoreIO.write(config: value)
+            let panel = NSSavePanel()
+            panel.allowedContentTypes = [midiFileType, .midi]
+            panel.canCreateDirectories = true
+            let base = (musicTitle ?? musicURL?.deletingPathExtension().lastPathComponent ?? "score")
+                .replacingOccurrences(of: "/", with: "-")
+            panel.nameFieldStringValue = base + ".mid"
+            panel.prompt = L("导出", "Export")
+            guard panel.runModal() == .OK, let url = panel.url else { return }
+            try data.write(to: url, options: .atomic)
+            message = L("已导出 MIDI 到「\(url.lastPathComponent)」。", "Exported MIDI to “\(url.lastPathComponent)”.")
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
     private func auditionStartBeat(_ player:Int)->Double {Double((formalAuditionBar-1+(draft.simultaneousStart ? 0:draft.players[player].joinBar-1))*draft.beatsPerBar)}
     private var sharedPhraseBar:some View {
         let members=(try? draft.phraseUsers(for:player)) ?? [player]
@@ -1026,7 +1669,10 @@ struct ScoreEditor: View {
     private func recordTap(at time:Double) { guard calibrating,audio.playing,time>=loopStart,time<=loopEnd, taps.last.map({time-$0>=0.1}) ?? true else{return};taps.append(time);if taps.count>=16,calibrationEstimate()?.ready == true {finishCalibration()} else if taps.count>=32 {finishCalibration()} }
     private func switchPlayer(_ next:Int) {
         do { let staged=try pendingTextDraft();draft=staged;player=next }
-        catch {message=L("请先修正当前分谱：\(error.localizedDescription)", "Fix this part first. \(error.localizedDescription)")}
+        catch {
+            pendingSelectBar = nil
+            message=L("请先修正当前分谱：\(error.localizedDescription)", "Fix this part first. \(error.localizedDescription)")
+        }
     }
     private func calibrationEstimate() -> RhythmCalibrationEstimate? {
         if calibration == 0 { let c=RhythmTempoCalibrator(); if loopEnd>loopStart {try? c.selectInterval(start:loopStart,end:loopEnd)}; for tap in taps { _ = try? c.add(tap) }; return c.estimate() }

@@ -1,23 +1,22 @@
 # Keep drafts in tool tabs
 
-Edit subtitles and the mix on one slide at the same time. Switch between tools, compare your work and apply each draft separately.
+Open dedicated tools like subtitles and the audio mixer for the same slide at the same time, switch freely between tabs to check your work, and apply each draft back to the show independently whenever it is ready.
 
-## Open two tools on one slide
+## Open two tool tabs for the same slide
 
-1. Open slide 02 of **Sparks in Concert**. Choose **Production → Captions & Stage Cues…**. Change a few words in the first subtitle. Leave the tool open.
-2. Click the document title to return to the canvas. Choose **Production → Audio Mixer…**. Lower the first track, listen and switch back to the subtitle tab. Playback stops.
-3. Check the slide number on each tab. A blue dot beside a tool indicates an unapplied draft. Hover to see the document and slide it belongs to.
+1. Open slide 02 of **Sparks in Concert**, choose **Production → Captions & Stage Cues…**, edit a few words in the first subtitle, and leave the tab open without clicking Done yet.
+2. Click the main document tab title to return to the slide canvas, choose **Production → Audio Mixer…**, turn down the first track, test playback, and switch back to the subtitle tab—audio preview stops automatically when you leave the mixer.
+3. Look closely at the slide number and blue dot on each tool tab: unlike a blue dot on a document tab (which means unsaved file changes on disk), a blue dot on a tool tab means your draft has not yet been applied back to the slide, and hovering over the tab shows exactly which document and slide it belongs to.
 
-**Rhythm & Score** and **Motion Path & Easing** also open in tabs. Reopening a tool for the same slide returns to its draft. Motion paths have separate tabs for individual layers.
+**Rhythm & Score** and **Motion Path & Easing** open in their own tool tabs as well. Reopening a tool from the same slide brings you right back to your open draft, while motion paths keep separate tabs per individual layer.
 
-## Apply one draft
+## Apply one draft at a time and save smartly
 
-Click **Done** in Subtitles & Cues. Preview the words on the slide. The mixer draft stays in its own tab. Press `⌘Z` on the canvas to undo the subtitle change. The score editor calls its commit button **Apply to Game Slide**.
+1. Click **Done** in the Captions & Stage Cues tab to write your updated lines onto the slide (in Rhythm & Score, the commit button is labeled **Apply to Game Slide**); your audio mixer draft remains untouched in its own tab, and pressing `⌘Z` on the document canvas cleanly undoes the applied subtitle edit.
+2. Pay attention to where you press `⌘S`: pressing `⌘S` inside a tool tab validates and applies that tool’s draft first and then saves the show file, whereas pressing `⌘S` on the main document tab saves only changes already applied to slides while leaving any other open tool drafts untouched with their blue dots.
 
-Pressing `⌘S` in a tool checks and applies that draft before saving the document. Pressing it on a document tab saves the applied changes. Other tool drafts keep their blue dots.
+## Resolve an editing conflict without losing work
 
-## Handle a conflict
+If the target slide was deleted or the same content was modified elsewhere while your tool tab was open, Stage Studio keeps your draft open instead of overwriting anything blindly. Click **Back to Draft** if you want to return to the document tab, undo the conflicting change, and apply again, or click **Make Copy with Draft** to save a separate show file.
 
-If someone deletes the slide or changes the same content while you edit, the tool keeps your draft open. Choose **Back to Draft**, undo the conflicting edit on the document tab and apply again. Or choose **Make Copy with Draft** and save the new document separately.
-
-> The copy combines the show as it was when you opened the tool with your draft. Later edits to the original remain in the original tab. If you close a changed draft, choose Keep Editing to return to it.
+> **Make Copy with Draft** merges your draft into a snapshot of the show from the exact moment you first opened that tool tab, while any later edits made in the original document remain safely in the original tab; if you accidentally close a tool tab with a blue dot, choose **Keep Editing** at the prompt to stay in your draft.

@@ -1,20 +1,22 @@
 # View output full screen locally
 
-Use one display to inspect the audience composition during local rehearsal, then return to the console to check the running order and device status.
+In this lesson, you will toggle a single-display Mac between the rehearsal operator console and an edge-to-edge full-screen stage view so you can inspect audience composition cleanly without interrupting playback.
 
-## Switch from the console
+## Toggle between the console and full screen
 
-1. On a Mac with only its control display, open `Sparks in Concert.stageshow` and select slide 01.
-2. Press `⌥⌘R` for local rehearsal. Confirm the console and current slide are visible.
-3. Choose **Show** → **Toggle Full Screen on This Display**, or press `⇧⌘F`.
-4. Inspect the stage picture without console controls, then press `⇧⌘F` again to return.
+1. On a Mac using only its built-in or primary display, open `Sparks in Concert.stageshow` and select slide 01.
+2. Press `⌥⌘R` to start a local rehearsal and confirm that the operator console and current slide view appear.
+3. Choose **Show → Toggle Full Screen on This Display** or press `⇧⌘F` to fill your screen exclusively with the clean stage image, hiding all console panels.
+4. Check the full-screen layout from an audience perspective, then press `⇧⌘F` again to step right back into the console.
 
-Switching presentation size does not restart playback. Press `P` first to compare text edges, captions and game placement at the same moment. Return to the console, then press `P` to resume.
+Toggling full screen resizes the local view on the fly without restarting the slide or interrupting audio. When you want to inspect layout alignment at a specific instant, press `P` to pause first, press `⇧⌘F` to check text margins, subtitles, and game lanes at full size, return to the console with `⇧⌘F`, and press `P` to resume playback.
 
-## Keep the exit controls clear
+## Keep `⇧⌘F` separate from `Esc`
 
-Press `B` to practice blackout in full screen, then press it again to restore. Use `⇧⌘F` to return to the console. `Esc` or `⌘.` ends the playback session and returns to editing. Confirm when prompted.
+While viewing full screen locally, pressing `B` still toggles blackout on and off just as it does in the console. Be careful to distinguish the two exit shortcuts: press `⇧⌘F` whenever you simply want to return to the console and keep your rehearsal running, whereas pressing `Esc` or `⌘.` ends the entire playback session and returns to the slide editor (confirming when prompted).
 
-## Resolve an unavailable command
+## Why the command may be unavailable
 
-The command requires rehearsal or presentation mode with no external audience output or output lock. A single-slide playtest started with `⌘↩` uses a different view. Resolve display connection problems before trying again. Local full-screen inspection helps with composition. Check signal and proportions on the actual audience display at the venue.
+**Toggle Full Screen on This Display** (`⇧⌘F`) requires an active rehearsal or presentation console session with no external audience display active and no output lock in effect—note that a single-slide playtest opened with `⌘↩` uses its own playtest window rather than this console toggle. If the menu item is dimmed while an external cable or adapter is attached, check your display settings and clear any disconnected-screen lock first.
+
+> Single-screen `⇧⌘F` checks are ideal for proofreading visual composition on a laptop, while final signal routing and aspect ratio checks always belong on the physical audience display at the venue.

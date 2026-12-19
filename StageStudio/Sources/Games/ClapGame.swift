@@ -336,8 +336,17 @@ final class ClapSession: GameRuntime {
         let pending = min(events.count, engine.emittedCount-consumed)
         consumed = engine.emittedCount
         return events.suffix(pending).map { e in
-            GameSignal(name: e.kind.rawValue, time: e.time, player: e.player,
-                       detail: e.errorMS.map { String(format: "%+.1f ms", $0) })
+            var bar: Int?
+            if let formal = engine.snapshot.formalStart, e.time >= formal {
+                let meter = Double(max(1, engine.config.beatsPerBar))
+                let beat = engine.tempoMap.beat(atTime: e.time)
+                let formalBeat = engine.tempoMap.beat(atTime: formal)
+                let computed = 1 + Int(floor((beat - formalBeat + 1e-8) / meter))
+                bar = engine.config.bars > 0 ? min(engine.config.bars, max(1, computed)) : max(1, computed)
+            }
+            return GameSignal(name: e.kind.rawValue, time: e.time, player: e.player,
+                              detail: e.errorMS.map { String(format: "%+.1f ms", $0) },
+                              errorMS: e.errorMS, bar: bar)
         }
     }
     var presentation: GamePresentation {

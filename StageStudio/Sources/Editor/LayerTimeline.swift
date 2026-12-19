@@ -328,6 +328,7 @@ struct LayerTimeline: View {
     var dockControls: AnyView? = nil
     @State private var scale = TimelineEditing.initialScale
     @State private var snap = true
+    @State private var snapToBeats = true
     @State private var editingTime = false
     @State private var destination = 0.0
     private var expanded: Bool { commands?.expanded ?? true }
@@ -341,7 +342,7 @@ struct LayerTimeline: View {
             if expanded {
                 Divider()
                 TimelineScrollArea(page: page, selection: selection, time: time, durations: durations,
-                                   scale: scale, snap: snap, select: select, seek: seek, update: update, assetURL: assetURL, editor: editor)
+                                   scale: scale, snap: snap, snapToBeats: snapToBeats, select: select, seek: seek, update: update, assetURL: assetURL, editor: editor)
             }
         }
         .font(.system(size: 12)).foregroundStyle(StudioStyle.white)
@@ -384,6 +385,14 @@ struct LayerTimeline: View {
         HStack(spacing: narrow ? 5 : 9) {
             Line(vertical: true).frame(height: 15).padding(.horizontal, 3)
             GlyphButton(icon: "backward.end.fill", hint: L("播放头回到开头", "Move the playhead to the start"), size: 23) { seek(0) }
+            if let editor {
+                let auditionPlaying = editor.timelineAudition.playing
+                GlyphButton(icon: auditionPlaying ? "pause.fill" : "headphones",
+                            hint: auditionPlaying ? L("停止就地试听", "Stop inline audition") : L("就地有声试听（不切全屏）", "Inline audio audition"),
+                            active: auditionPlaying, size: 24) {
+                    editor.timelineAudition.toggle(editor: editor)
+                }
+            }
             if let commands {
                 let hint = page.game == nil ? L("从播放头预览", "Preview from the playhead") : L("从零试玩", "Playtest from the start")
                 Button(action: commands.preview) {
@@ -406,7 +415,8 @@ struct LayerTimeline: View {
             }
             Spacer(minLength: 4)
             if expanded {
-                GlyphButton(icon: "align.horizontal.center", hint: L("吸附至 0.1 秒", "Snap to 0.1 s increments"), active: snap, size: 24) { snap.toggle() }
+                GlyphButton(icon: "align.horizontal.center", hint: L("吸附至 0.1 秒或边缘", "Snap to 0.1 s or edges"), active: snap, size: 24) { snap.toggle() }
+                GlyphButton(icon: "metronome", hint: L("显示并吸附音乐拍点网格", "Show and snap to music beat grid"), active: snapToBeats, size: 24) { snapToBeats.toggle() }
                 let layer = selectedLayer
                 let target = layer.flatMap { item -> TimelineKeyframeTarget? in
                     guard !item.kind.isAudio, TimelineEditing.editable(item, page: page) else { return nil }
@@ -452,6 +462,7 @@ private struct TimelineScrollArea: NSViewRepresentable {
     let durations: [UUID: Double]
     let scale: Double
     let snap: Bool
+    var snapToBeats: Bool = true
     let select: (UUID?) -> Void
     let seek: (Double) -> Void
     let update: (StageLayer, Bool) -> Void
@@ -605,7 +616,7 @@ private final class TimelineDocumentView: PointerTrackingView {
     private var hairline: NSColor { StudioStyle.nsLine }
     private static let videoColor = StudioStyle.adaptiveNSColor("#7553A5", "#C6A7F5")
     private func color(_ layer: StageLayer) -> NSColor {
-        layer.kind.isAudio ? StudioStyle.nsTeal : layer.kind == .video ? Self.videoColor : blue
+        layer.kind.isAudio ? StudioStyle.nsTeal : layer.kind == .video ? Self.videoColor : layer.kind == .visualizer ? StudioStyle.nsAmber : blue
     }
     private func fill(_ rect: NSRect, _ color: NSColor) { color.setFill(); rect.fill() }
     private func text(_ value: String, rect: NSRect, size: Double = 11, color: NSColor = .labelColor, weight: NSFont.Weight = .regular) {
@@ -701,6 +712,18 @@ private final class TimelineDocumentView: PointerTrackingView {
         for tick in ticks {
             let x = labelWidth + tick * model.scale
             line(NSPoint(x: x, y: body.minY), NSPoint(x: x, y: visible.maxY), color: hairline.withAlphaComponent(0.45))
+        }
+        if model.snapToBeats {
+            let visStart = max(0, (body.minX - labelWidth) / model.scale)
+            let visEnd = (body.maxX - labelWidth) / model.scale
+            for beatLine in TimelineBeatGrid.lines(for: model.page, visibleStart: visStart, visibleEnd: visEnd) {
+                let x = labelWidth + beatLine.time * model.scale
+                let color = beatLine.isBarLine ? blue.withAlphaComponent(0.26) : blue.withAlphaComponent(0.11)
+                line(NSPoint(x: x, y: body.minY), NSPoint(x: x, y: visible.maxY), color: color, width: beatLine.isBarLine ? 1.1 : 0.7)
+                if beatLine.isBarLine {
+                    text("M\(beatLine.bar)", rect: NSRect(x: x + 2, y: body.minY + 1, width: 28, height: 12), size: 9, color: blue.withAlphaComponent(0.65), weight: .semibold)
+                }
+            }
         }
         let layers = rows
         let trackRows = TimelineEditing.tracks(model.page)
@@ -943,7 +966,14 @@ private final class TimelineDocumentView: PointerTrackingView {
         }
         if drag.hit.part == .scrub { model.seek(scrubTime(point.x, scale: model.scale)); return }
         let delta = (point.x - drag.origin.x) / model.scale
-        let snapped = model.snap ? (delta * 10).rounded() / 10 : delta
+        let bypassSnap = (NSApp.currentEvent?.modifierFlags.contains(.option) == true)
+        var snapped = model.snap && !bypassSnap ? (delta * 10).rounded() / 10 : delta
+        if !bypassSnap && model.snapToBeats && drag.hit.part == .move, let base = drag.base {
+            let threshold = 6.0 / max(1, model.scale)
+            if let magnet = TimelineBeatGrid.nearestSnap(to: base.start + delta, in: model.page, excludingLayer: base.id, durations: model.durations, threshold: threshold) {
+                snapped = magnet - base.start
+            }
+        }
         if let editor = model.editor, let loc = editor.project.locate(drag.original.id) {
             if let item = drag.item {
                 var time = item.start

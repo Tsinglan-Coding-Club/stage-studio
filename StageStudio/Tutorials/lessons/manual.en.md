@@ -1,20 +1,22 @@
 # Take control of automatic advance
 
-Keep media running while performers wait, take control before an automatic cue and decide whether to restore upcoming conditions or advance manually.
+Hold back an automatic page turn when performers need extra time on stage while keeping background music, subtitles, and animations flowing smoothly until your manual cue.
 
-## Take control before the cue
+## Take control before the automatic cue
 
-1. Open a practice copy of `The Return of the Tonic.stageshow`. Select slide 02 and press `⌥⌘R`.
-2. This slide normally advances at music position 30.500 seconds. Before that point, click **Take Control** at the console bottom.
-3. Check **Slide Advance** for the manual waiting state. Music, subtitles and animation keep running.
-4. Let the music pass the original cue and confirm the slide stays. Press `→` on the stage cue to advance in sequence.
+1. Open a practice copy of `The Return of the Tonic.stageshow`, select slide 02, and press `⌥⌘R` to rehearse from the current slide.
+2. Slide 02 is configured to advance automatically when the music reaches 30.500 seconds; before that timestamp arrives, click **Take Control** at the bottom of the console.
+3. Look at **Slide Advance** on the right to confirm it now waits for a manual cue while music, subtitles, and animations continue playing uninterrupted.
+4. Let the music play past 30.500 seconds and confirm the slide stays on screen, then press `→` on the stage cue to step smoothly to the next slide.
 
-## Restore an upcoming condition
+## Restore an upcoming automatic cue
 
-Restart rehearsal on the slide, take control early and click **Resume Auto** before the original condition arrives. Upcoming conditions become active again. Watch for the configured advance.
+To test restoring automation in time, restart rehearsal on slide 02, click **Take Control** early, and then click **Resume Auto** before 30.500 seconds arrives. Because the cue is still in the future, it becomes active again and advances the slide right on schedule.
 
-If a condition expired during manual control, resuming will not execute it immediately. The console reports that the automatic action was canceled. Advance or jump deliberately. Entering another slide uses that slide’s own settings.
+If the scheduled cue timestamp passes while manual control is active, clicking **Resume Auto** later will not trigger a sudden late jump; instead, the console reports that the automatic action for this slide was canceled. Advance or jump manually when ready—as soon as you enter another slide, that new slide uses its own advance settings.
 
-## Check control after restarting
+## Tell manual control apart from pause
 
-**Retry Round** and **Replay Slide** retain manual control on the same slide. Check the button after restarting. To freeze media and scoring, press `P` separately, then press it again to resume. Press `Esc` to return to editing after practice.
+**Take Control** only holds back automatic advance on the current slide, and both **Retry Round** and **Replay Slide** preserve that manual state on the same slide, so glance at the button whenever you restart.
+
+> When you need to freeze audio, animation, and game scoring completely, press `P` to pause and `P` again to resume; press `Esc` when finished practicing to return to the editor.

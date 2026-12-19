@@ -115,12 +115,21 @@ struct CaptionCueSheet: View {
     @ObservedObject var model: EditorStore
     @Environment(\.dismiss) private var dismiss
     @State private var draft: CaptionDraft
+    @StateObject private var audio = CaptionAudioPlayer()
     @State private var styleShown = false
+    @State private var pasteShown = false
+    @State private var pasteText = ""
+    @State private var pasteDuration = 2.5
+    @State private var keyMonitor: Any?
     @State private var pending: [SubtitleCue] = []
     @State private var error: String?
     @State private var status: String?
     @State private var busy = false
     @State private var reading: Task<Void, Never>?
+
+    private var musicTrack: StageLayer? {
+        draft.source.musicLayer ?? draft.source.layers.first(where: { $0.kind.isAudio && !$0.hidden })
+    }
 
     init(model: EditorStore) {
         self.model = model
@@ -141,7 +150,19 @@ struct CaptionCueSheet: View {
                     VStack(alignment: .leading, spacing: 12) {
                         previewHeader
                         CaptionStill(page: model.project.resolvedPage(draft.page), assets: model.assets, time: draft.time)
-                        CaptionRuler(draft: $draft)
+                        CaptionRuler(
+                            draft: $draft,
+                            audio: audio,
+                            musicStart: musicTrack?.start ?? 0,
+                            musicTrimStart: musicTrack?.trimStart ?? 0,
+                            onTogglePlay: toggleAudio,
+                            onStep: stepPlayhead,
+                            onSeek: { audio.seek(pageTime: $0) },
+                            pasteShown: $pasteShown,
+                            pasteText: $pasteText,
+                            pasteDuration: $pasteDuration,
+                            onPaste: insertPastedLines
+                        )
                         Line()
                         inspector
                     }.padding(.horizontal, 18).padding(.vertical, 12)
@@ -155,8 +176,19 @@ struct CaptionCueSheet: View {
             .onReceive(NotificationCenter.default.publisher(for: .studioSubmitTool)) { event in
                 if event.object as? EditorStore === model && model.toolIsActive && !busy { applyDraft() }
             }
-            .onAppear { model.captionCueID = nil }
-            .onDisappear { reading?.cancel() }
+            .onAppear {
+                model.captionCueID = nil
+                audio.load(page: draft.source, assets: model.assets)
+                installKeyMonitor()
+            }
+            .onDisappear {
+                reading?.cancel()
+                audio.stop()
+                removeKeyMonitor()
+            }
+            .onChange(of: model.toolIsActive) { _, active in
+                if !active { audio.stop() }
+            }
             .alert(L("如何导入 \(pending.count) 条字幕？", "Import \(pending.count) subtitles?"),
                    isPresented: Binding(get: { !pending.isEmpty }, set: { if !$0 { pending = [] } }), presenting: pending) { items in
                 Button(L("合并", "Merge")) { install(items, merge: true) }
@@ -210,12 +242,115 @@ struct CaptionCueSheet: View {
     private var previewHeader: some View {
         HStack(spacing: 9) {
             SectionHeader(name: L("观众画面", "Audience Preview"), icon: "display")
-            Text(CaptionTiming.display(draft.time)).foregroundStyle(StudioStyle.accent).monospacedDigit().font(.system(size: 12))
+            Text(CaptionTimebase.describe(pageTime: draft.time, page: draft.source))
+                .foregroundStyle(StudioStyle.accent)
+                .monospacedDigit()
+                .font(.system(size: 12))
+                .lineLimit(1)
+                .truncationMode(.middle)
             Spacer()
             Toggle(L("显示字幕", "Show subtitles"), isOn: $draft.track.enabled).toggleStyle(.checkbox).controlSize(.small)
             Button(L("字幕样式", "Style")) { styleShown.toggle() }.buttonStyle(StudioButtonStyle(compact: true))
                 .help(L("调整本页整条字幕轨道的样式", "Style all subtitles on this slide"))
                 .popover(isPresented: $styleShown, arrowEdge: .bottom) { CaptionStylePanel(style: $draft.track.style) }
+        }
+    }
+
+    private func toggleAudio() {
+        audio.toggle(pageTime: draft.time) { pageTime in
+            draft.time = CaptionTiming.snapped(pageTime)
+        }
+    }
+
+    private func stepPlayhead(_ delta: Double) {
+        let next = CaptionTiming.snapped(max(0, min(CaptionTiming.limit, draft.time + delta)))
+        draft.time = next
+        audio.seek(pageTime: next)
+    }
+
+    private func insertPastedLines() {
+        let lines = pasteText
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        guard !lines.isEmpty else {
+            pasteShown = false
+            return
+        }
+        let duration = max(0.2, min(60, pasteDuration))
+        var cursor = draft.time
+        var firstID: UUID?
+        var inserted = 0
+        for line in lines {
+            guard draft.track.items.count < CaptionTiming.itemLimit, cursor < CaptionTiming.limit - 0.05 else { break }
+            let end = CaptionTiming.snapped(min(CaptionTiming.limit, cursor + duration))
+            guard end > cursor else { break }
+            let item = SubtitleCue(start: CaptionTiming.snapped(cursor), end: end, text: line)
+            draft.track.items.append(item)
+            if firstID == nil { firstID = item.id }
+            inserted += 1
+            cursor = end
+        }
+        if let firstID {
+            draft.select(firstID, at: draft.track.items.first(where: { $0.id == firstID })?.start ?? draft.time)
+        }
+        pasteText = ""
+        pasteShown = false
+        status = L("已按顺序插入 \(inserted) 条字幕。", "Inserted \(inserted) sequential subtitles.")
+    }
+
+    private func setStartAtPlayhead() {
+        guard let item = draft.subtitle else { return }
+        let updated = item.adjusted(.start, delta: draft.time - item.start)
+        draft.update(updated)
+    }
+
+    private func setEndAtPlayheadAndAdvance() {
+        guard let item = draft.subtitle,
+              let index = draft.track.items.firstIndex(where: { $0.id == item.id }) else { return }
+        let updated = item.adjusted(.end, delta: draft.time - item.end)
+        draft.update(updated)
+        if index + 1 < draft.track.items.count {
+            draft.selection = draft.track.items[index + 1].id
+        }
+    }
+
+    private func installKeyMonitor() {
+        removeKeyMonitor()
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard model.toolIsActive, pending.isEmpty, !pasteShown, !styleShown else { return event }
+            guard event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return event }
+            if let responder = NSApp.keyWindow?.firstResponder,
+               responder is NSText || responder is NSTextField {
+                return event
+            }
+            if event.keyCode == 49 { // Space
+                guard audio.duration > 0 else { return event }
+                toggleAudio()
+                return nil
+            }
+            switch event.charactersIgnoringModifiers {
+            case "[":
+                setStartAtPlayhead()
+                return nil
+            case "]":
+                setEndAtPlayheadAndAdvance()
+                return nil
+            case "m", "M":
+                draft.appendCue()
+                return nil
+            default:
+                return event
+            }
+        }
+    }
+
+    private func removeKeyMonitor() {
+        if let keyMonitor {
+            NSEvent.removeMonitor(keyMonitor)
+            self.keyMonitor = nil
         }
     }
     private func list(subtitles: Bool) -> some View {
@@ -618,15 +753,98 @@ struct CaptionViewport {
 
 private struct CaptionRuler: View {
     @Binding var draft: CaptionDraft
+    @ObservedObject var audio: CaptionAudioPlayer
+    let musicStart: Double
+    let musicTrimStart: Double
+    let onTogglePlay: () -> Void
+    let onStep: (Double) -> Void
+    let onSeek: (Double) -> Void
+    @Binding var pasteShown: Bool
+    @Binding var pasteText: String
+    @Binding var pasteDuration: Double
+    let onPaste: () -> Void
     @State private var span: Double?
     @State private var gesture: (CaptionViewport, CaptionViewport.Target)?
     private var visible: Double { min(span ?? draft.length, draft.length) }
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 7) {
+                Button(action: onTogglePlay) {
+                    Image(systemName: audio.playing ? "pause.fill" : "play.fill").frame(width: 14)
+                }
+                .buttonStyle(StudioButtonStyle(primary: true, compact: true))
+                .disabled(audio.duration <= 0)
+                .accessibilityLabel(audio.playing ? L("暂停音频", "Pause audio") : L("播放音频", "Play audio"))
+                .help(L("播放或暂停本页音频（Space）", "Play or pause slide audio (Space)"))
+
+                Button { onStep(-0.1) } label: { Text("−0.1s").monospacedDigit() }
+                    .buttonStyle(StudioButtonStyle(compact: true))
+                    .help(L("播放头后退 0.1 秒", "Step playhead back 0.1 s"))
+                Button { onStep(0.1) } label: { Text("+0.1s").monospacedDigit() }
+                    .buttonStyle(StudioButtonStyle(compact: true))
+                    .help(L("播放头前进 0.1 秒", "Step playhead forward 0.1 s"))
+
+                Picker(L("倍速", "Speed"), selection: $audio.rate) {
+                    Text("0.75×").tag(0.75)
+                    Text("1.0×").tag(1.0)
+                    Text("1.5×").tag(1.5)
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .frame(width: 148)
+                .disabled(audio.duration <= 0)
+                .help(L("调整打点试听倍速", "Adjust audio spotting speed"))
+
+                Spacer(minLength: 4)
+
+                Text(L("[ 开始 · ] 结束并下条 · M 舞台提示", "[ Start · ] End & Next · M Cue"))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(StudioStyle.faint)
+                    .lineLimit(1)
+
+                Button(L("批量粘贴台词…", "Paste Script…")) { pasteShown.toggle() }
+                    .buttonStyle(StudioButtonStyle(compact: true))
+                    .popover(isPresented: $pasteShown, arrowEdge: .bottom) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(L("批量粘贴台词", "Paste Script Lines")).font(.headline)
+                            Text(L("每行拆分为一条字幕，从当前播放头顺序排布。", "Each non-empty line becomes a sequential subtitle starting at the playhead."))
+                                .font(.caption).foregroundStyle(StudioStyle.muted)
+                            TextEditor(text: $pasteText)
+                                .font(.system(size: 13))
+                                .frame(height: 120)
+                                .padding(4)
+                                .background(StudioStyle.surface)
+                                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(StudioStyle.line))
+                            HStack {
+                                NumericBox(label: L("每条时长", "Duration"), value: $pasteDuration,
+                                           range: 0.5...30, suffix: L("秒", "s"), digits: 1)
+                                    .frame(width: 150)
+                                Spacer()
+                                Button(L("取消", "Cancel")) { pasteShown = false }
+                                    .buttonStyle(StudioButtonStyle(compact: true))
+                                Button(L("顺序插入", "Insert"), action: onPaste)
+                                    .buttonStyle(StudioButtonStyle(primary: true, compact: true))
+                                    .disabled(pasteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            }
+                        }
+                        .padding(14)
+                        .frame(width: 360)
+                    }
+            }.controlSize(.small)
             HStack(spacing: 6) {
-                NumericBox(label: L("定位", "Seek"), value: Binding(get: { draft.time }, set: { draft.time = CaptionTiming.snapped($0) }),
-                           range: 0...CaptionTiming.limit, suffix: L("秒", "s"), digits: 3).frame(width: 142)
-                Slider(value: $draft.time.roundedForSlider(1000), in: 0...draft.length).controlSize(.small).labelsHidden()
+                NumericBox(label: L("定位", "Seek"), value: Binding(get: { draft.time }, set: {
+                    let next = CaptionTiming.snapped($0)
+                    draft.time = next
+                    onSeek(next)
+                }), range: 0...CaptionTiming.limit, suffix: L("秒", "s"), digits: 3).frame(width: 142)
+                Slider(value: Binding(
+                    get: { draft.time },
+                    set: {
+                        let next = (max(0, min(draft.length, $0)) * 1000).rounded() / 1000
+                        draft.time = next
+                        onSeek(next)
+                    }
+                ), in: 0...draft.length).controlSize(.small).labelsHidden()
                     .accessibilityLabel(L("页面时间", "Slide time"))
                 GlyphButton(icon: "minus.magnifyingglass", hint: L("缩小时间刻度", "Zoom out")) {
                     span = min(draft.length, visible * 2)
@@ -650,6 +868,7 @@ private struct CaptionRuler: View {
                             let current = gesture ?? (viewport, viewport.hit(move.startLocation, draft: draft))
                             gesture = current
                             current.0.drag(current.1, location: move.location.x, delta: move.translation.width, draft: &draft)
+                            if case .scrub = current.1 { onSeek(draft.time) }
                         }.onEnded { _ in gesture = nil })
                         .studioPointer(drag: gesture?.1.pointer) { point, _ in viewport.hit(point, draft: draft).pointer }
                         .accessibilityLabel(L("字幕与舞台提示双轨时间轴", "Subtitle and stage cue timeline"))
@@ -679,6 +898,23 @@ private struct CaptionRuler: View {
         let width = size.width
         for y in [21.0, 46.0] {
             context.fill(Path(roundedRect: CGRect(x: 0, y: y, width: width, height: 23), cornerRadius: 4), with: .color(StudioStyle.field))
+        }
+        if !audio.peaks.isEmpty, audio.duration > 0 {
+            let count = audio.peaks.count
+            let midY = 32.5
+            var wave = Path()
+            let pixels = max(1, Int(width))
+            for px in 0..<pixels {
+                let pageTime = view.start + (Double(px) / Double(pixels)) * view.span
+                let localTime = pageTime - musicStart + musicTrimStart
+                guard pageTime >= musicStart, localTime >= 0, localTime < audio.duration else { continue }
+                let idx = min(count - 1, max(0, Int((localTime / audio.duration) * Double(count))))
+                let amp = Double(min(1, max(0, audio.peaks[idx]))) * 9.5
+                guard amp > 0.3 else { continue }
+                wave.move(to: CGPoint(x: Double(px), y: midY - amp))
+                wave.addLine(to: CGPoint(x: Double(px), y: midY + amp))
+            }
+            context.stroke(wave, with: .color(StudioStyle.teal.opacity(0.28)), lineWidth: 1)
         }
         for i in 0...5 {
             let x = width * Double(i) / 5

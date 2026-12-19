@@ -57,6 +57,7 @@ final class StudioTabs: ObservableObject {
         document.finishGesture()
         window?.makeFirstResponder(nil)
         document.stopSimulation()
+        document.timelineAudition.stop()
         activeTool?.editor.toolIsActive = false
     }
 
@@ -269,6 +270,49 @@ final class StudioTabs: ObservableObject {
         release(target)
         changed()
     }
+    func closeAppliedTools(for owner: EditorStore) {
+        guard canNavigate else { return }
+        let clean = tools.filter { $0.owner === owner && !$0.dirty }
+        guard !clean.isEmpty else { return }
+        for tab in clean { removeTool(tab) }
+    }
+    func closeOtherDocuments(keeping keep: EditorStore) {
+        guard canNavigate else { return }
+        let others = documents.filter { $0 !== keep }
+        guard !others.isEmpty, confirm(others) else { return }
+        if document !== keep || activeTool != nil { select(keep.documentID) }
+        for target in others {
+            for tab in tools where tab.owner === target { tab.stopRecovery() }
+            tools.removeAll { $0.owner === target }
+            documents.removeAll { $0 === target }
+            release(target)
+        }
+        changed()
+    }
+    func locateSource(for tab: StudioToolTab) {
+        guard canNavigate, documents.contains(where: { $0 === tab.owner }) else { return }
+        select(tab.owner.documentID)
+        if tab.owner.project.locate(tab.source.id) != nil {
+            tab.owner.selectPage(tab.source.id)
+            if let layer = tab.selectedLayer, tab.owner.page.layers.contains(where: { $0.id == layer }) {
+                tab.owner.selectLayer(layer)
+            }
+        }
+    }
+    func applyFromMenu(_ tab: StudioToolTab) {
+        guard canNavigate, tools.contains(where: { $0 === tab }) else { return }
+        select(tab.id)
+        window?.makeFirstResponder(nil)
+        NotificationCenter.default.post(name: .studioSubmitTool, object: tab.editor)
+    }
+    func reorderDocument(from sourceID: UUID, before targetID: UUID) {
+        guard canNavigate, sourceID != targetID,
+              let from = documents.firstIndex(where: { $0.documentID == sourceID }),
+              let dest = documents.firstIndex(where: { $0.documentID == targetID }) else { return }
+        let moving = documents.remove(at: from)
+        documents.insert(moving, at: from < dest ? dest - 1 : dest)
+        changed()
+    }
     private func removeTool(_ tab: StudioToolTab) {
         if activeTool === tab { select(tab.owner.documentID) }
         tab.editor.stopSimulation()
@@ -327,6 +371,7 @@ final class StudioTabs: ObservableObject {
 extension EditorStore {
     func syncDeviceSettings(from other: EditorStore) {
         silent = other.silent
+        preferredAudioUID = other.preferredAudioUID
         stretch = other.stretch
         localCalibration = other.localCalibration
         displayNumber = other.displayNumber

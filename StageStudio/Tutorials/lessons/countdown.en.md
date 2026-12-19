@@ -1,22 +1,24 @@
 # Set curtain and show countdowns
 
-Set an operator timer for waiting or remaining show time, compare its behavior during a pause and handle overtime with deliberate playback and blackout controls.
+Give the operator a clear pre-show curtain countdown or remaining runtime clock, see how each mode behaves when playback is paused, and stay in calm manual control even if a scene runs overtime.
 
-## Try a one-minute curtain timer
+## Run a one-minute curtain countdown
 
-1. Open `Sparks in Concert.stageshow`, select slide 01 and press `⌥⌘R`.
-2. Press `B` for blackout, then `P` to pause. Confirm playback stops.
-3. Click the timer at the console top, select **Until curtain** and click **1 min** to start immediately.
-4. Watch the countdown continue during the pause. On the stage cue, press `P` to resume and `B` to reveal output.
+1. Open `Sparks in Concert.stageshow`, select slide 01, and press `⌥⌘R` to enter rehearsal.
+2. Press `B` for blackout, then press `P` to pause and confirm that slide playback is holding still.
+3. Click the timer at the top of the console, select **Until curtain**, and click **1 min** to start counting down immediately.
+4. Watch the countdown keep ticking in real wall-clock time even while playback is paused; when your stage cue arrives, press `P` to start playback and `B` to lift blackout.
 
-You can also enter minutes and seconds and click **Start**. Shortcuts offer 1, 5, 15 and 30 minutes. A new countdown replaces the old one. It appears only on the console and does not make sound, start playback or advance slides.
+You can also type custom minutes and seconds and click **Start**, or pick from the 1, 5, 15, and 30-minute presets—starting a new countdown simply replaces the previous one. The timer is visible only on the operator console and never makes a sound, starts playback, or advances slides on its own.
 
-## Compare remaining show time
+## Compare how remaining show time pauses
 
-Open the timer again, select **Show time** and start it. Press `P` to pause. Its remaining value stops decreasing, then continues when you press `P` again. Use this exercise to confirm the selected mode.
+Open the timer popover again, switch to **Show time**, and start it. Press `P` to pause playback: unlike **Until curtain**, **Show time** freezes right alongside your media and resumes counting down only when you press `P` again, tracking remaining show content rather than wall-clock waiting time.
 
-The display turns yellow within 30 seconds. After zero, red overtime includes a plus sign. The operator still follows the stage cue.
+Within the final 30 seconds, the readout turns yellow to give you a heads-up; past zero, it switches to red with a plus sign to track overtime while leaving every cue decision in your hands.
 
-## Clear or reset
+## Clear or reset the console timer
 
-Click **Clear Timer** to return to elapsed time. **Reset Show Timer** clears elapsed time while preserving countdown remaining time or overtime. Reopen the panel to start another minute. An accidental countdown does not change the playback position.
+Click **Clear Timer** whenever you want to switch back to ordinary elapsed show time. Note that **Reset Show Timer** resets only elapsed playback time while preserving any active countdown or overtime reading; to restart a fresh one-minute countdown, simply reopen the timer popover and pick the duration again.
+
+> Starting or clearing a countdown by mistake never alters your current playback position or audience screen—you can adjust or clear it safely at any moment during a show.

@@ -1,21 +1,25 @@
 # Move and trim timeline clips
 
-Arrange layers within a slide and trim the beginning or ending of media clips. Check inspector values to distinguish moving a clip from changing its source position.
+Use the bottom timeline to arrange when layers enter on a slide and trim unwanted intros or endings from media clips while seeing clearly how slide timing differs from media source position.
 
-## Move a clip
+## Move a clip later on the slide
 
-1. Select a regular slide containing a movie or sound effect and expand the bottom timeline.
-2. Click or drag the ruler to position the playhead and inspect its time.
-3. Drag the clip’s move handle to start at slide time 2 seconds.
-4. Check **Timing** in the inspector. **Start** changes while **Media In** stays the same.
+1. Select a regular slide that contains a movie or sound effect and expand the bottom timeline.
+2. Click or drag across the top ruler to scrub the playhead and read the current slide time.
+3. Drag the clip’s move handle so its left edge begins at slide time 2 seconds.
+4. Look at **Timing** in the inspector: **Start** updates to 2 seconds while **Media In** stays unchanged—the clip still plays from the exact same spot inside the file, simply entering two seconds later on the slide.
 
-## Trim both ends
+## Trim the opening and ending
 
-1. Drag the left trim arrow right to remove the opening.
-2. Check that **Start** and **Media In** move forward together while the previous ending stays in place.
-3. Drag the right trim arrow left to shorten the ending, then inspect **Duration**.
-4. Rehearse from the current slide to check the actual content and stopping point.
+1. Drag the clip’s left trim arrow to the right to cut off an unwanted opening.
+2. Check the inspector again: **Start** and **Media In** advance together so the remaining content stays anchored to the same slide beats and the clip’s original ending point stays put.
+3. Drag the right trim arrow to the left to shorten the ending, then review the updated **Duration**.
+4. Rehearse from the current slide to confirm both the trimmed entrance and the stopping point.
 
-## Recover an edit
+## Understand keyframes, locks, and duration zero
 
-Trimming the opening removes keyframes within the discarded section. Remaining keyframes retain their times within the slide. Press `⌘Z` immediately after a mistaken trim. Locked clips can be selected but need unlocking before editing. Game backing track timing is protected and should be changed through music and score tools. Duration 0 uses the media’s remaining length, or loops until the slide changes when looping is enabled. It does not mean an empty clip.
+- Trimming the left edge discards any keyframes that sat inside the removed opening, while remaining keyframes keep their original timestamps on the slide.
+- Locked clips can be clicked to inspect values but must be unlocked before moving or trimming; a game’s main backing track has protected timing and should be adjusted in the dedicated music and score tools.
+- A media clip showing **Duration** 0 is not empty: it plays through the remaining length of the source file, or repeats until the slide advances when looping is enabled.
+
+> Press `⌘Z` immediately after an over-eager trim to bring back both the full clip range and any removed keyframes.

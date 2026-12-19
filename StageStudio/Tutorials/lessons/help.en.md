@@ -1,19 +1,19 @@
 # Find help for the current tool
 
-Open an article for the tool in front of you. The tutorials travel with the application and remain available offline.
+Whenever you run into an unfamiliar panel or control in Stage Studio, jump straight from the tool in front of you to its matching step-by-step article—every tutorial is bundled right inside the app so you can read it offline backstage without theater Wi-Fi.
 
-## Start inside the editor
+## Open the tutorial for your active view
 
-1. Open **Rhythm & Score**, choose **Clap Parts** and switch to **Rhythm Grid**.
-2. Choose **Help → Tutorial for Current Tool**. Your browser opens the grid article. Click the illustration to inspect Input and the two beat rows. Press `Esc` to return to the article.
-3. Return to Stage Studio, switch to **Melody** and use the same menu item. The melody article opens. The active selection, inspector and tool panel help determine which article you see.
+1. Open **Rhythm & Score** on a game slide, select **Clap Parts**, and switch the view to **Rhythm Grid**.
+2. Choose **Help → Tutorial for Current Tool**; your browser opens the rhythm grid tutorial immediately, where you can click any screenshot to zoom in on Input controls and the two beat rows and press `Esc` to close the enlarged view.
+3. Switch back to Stage Studio, select **Melody**, and choose **Help → Tutorial for Current Tool** again to see the melody article open instead—Stage Studio looks at your active tool tab, inspector section, and selection to pick the most relevant guide.
 
-## Search for a task or shortcut
+## Search across tasks and keyboard shortcuts
 
-Choose **Help → Tutorials** for the full directory. In the browser press `⌘K` or `/`. Try a phrase such as “clap score”, a Chinese tool name or `⌘O`. Select a result with the arrow keys and press Return. The language link at the top opens the same topic in the other language. To take a paper copy to rehearsal, choose **Print article**.
+To browse every topic, choose **Help → Tutorials** to open the full directory, then press `⌘K` or `/` in your browser and type a task like “clap score”, a Chinese feature name, or a shortcut such as `⌘O`. Use the arrow keys and Return to open a match, click the language toggle at the top right to switch the exact same lesson between English and Chinese, or click **Print article** to bring a paper reference sheet to rehearsal.
 
-## Return to Stage Studio
+## Return to Stage Studio and take action
 
-Use `⌘Tab` to return to the application. In a document tab, press `⇧⌘P` to find and run a command or jump to a slide. Press `⇧⌘/` to read the built-in User Guide.
+Press `⌘Tab` to jump back into Stage Studio, switch to a document tab and press `⇧⌘P` to search and run the command you just read about, or press `⇧⌘/` anytime you want to read the built-in User Guide inside the app.
 
-> During a show, wait until you can safely return to the editor before reading tutorials. If the menu cannot open the site, open the distribution’s 教程网站/en/index.html in your browser.
+> During live rehearsals or shows, always wait until playback is paused or finished and you are safely back in the editor before opening browser tutorials; if the Help menu cannot launch your browser, you can open `教程网站/en/index.html` directly from the app distribution folder.

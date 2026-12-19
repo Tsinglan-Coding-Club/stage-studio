@@ -1,19 +1,26 @@
 # Animate a layer to music
 
-Add a beat pulse to a title, check the main track’s tempo and first beat, then rehearse with sound to adjust its timing and strength.
+Add a beat-driven pulse to a title or graphic, verify the main track’s tempo and downbeat, and fine-tune the strength in rehearsal so the stage visuals breathe right in time with the music.
 
-## Add a title pulse
+## Make a title pulse on every beat
 
-1. Add music and an unlocked title to an ordinary slide. Make sure the main track is visible.
-2. Open **Production → Triggers & Beat Motion…**, select the title and enable **Animate to the Main Track**.
-3. Choose **Pulse** under **Effect**, **Every Beat** under **Timing**, and start with **Strength** at 25%.
-4. Enable **Use Track Tempo and First Beat** if the track has saved values. Otherwise enter BPM, First Beat and beats per bar for this layer. First Beat uses source file time.
-5. Optionally enable **Emphasize Downbeats**, click **Done** and rehearse the slide with sound.
+1. Place a music track and an unlocked title layer onto an ordinary slide, making sure the main music track is not hidden.
+2. Open **Production → Triggers & Beat Motion…**, select the title layer, and turn on **Animate to the Main Track**.
+3. Choose **Pulse** under **Effect**, choose **Every Beat** under **Timing**, and start with **Strength** at 25% for a lively bounce that stays easy to read.
+4. Turn on **Use Track Tempo and First Beat** if the music track already has saved timing; otherwise enter BPM, **First Beat** (measured in source audio file seconds), and beats per bar directly for this layer.
+5. Optionally enable **Emphasize Downbeats** to give the start of each bar extra weight, click **Done**, and rehearse the slide with sound.
 
-## Check the beat
+## Check visual size first, then verify beat lock by ear
 
-The title should pulse at each beat, with extra emphasis at the start of a bar when enabled. Use the muted preview to assess movement, then listen in rehearsal to check alignment. Game slides follow the game tempo map. Ordinary slides can use track values or independent layer values.
+Use the panel’s muted preview first to judge whether the visual scale feels balanced on stage, then listen during live rehearsal to confirm every pulse lands squarely on the beat—with a stronger accent at the top of each bar when downbeat emphasis is active. Game slides automatically follow the game’s tempo map, while ordinary slides can either share the main track’s saved grid or run on independent layer values.
 
-## Correct drift or strength
+## Tell a constant offset apart from tempo drift
 
-Check First Beat for a constant offset and BPM if the mismatch grows over time. Changes or analysis results applied to this layer do not automatically update others. Lower Strength for a smaller movement. Disable **Animate to the Main Track** to remove beat motion. **Reset to Timeline & Remove Beat Motion** also clears the layer’s trigger.
+If the pulse feels out of sync during rehearsal, listen to how the mismatch behaves over time:
+
+- If the bounce is early or late by the exact same gap from start to finish, adjust **First Beat**.
+- If it starts right on beat and gradually drifts further off as the song plays, adjust **BPM**.
+
+Keep in mind that beat values or analysis results applied to one layer do not automatically update sibling layers on the slide, and lowering **Strength** tames overly dramatic motion right away.
+
+> Turn off **Animate to the Main Track** whenever you want to remove beat motion without disturbing a layer’s trigger—clicking **Reset to Timeline & Remove Beat Motion** clears both beat motion and the layer’s trigger together.

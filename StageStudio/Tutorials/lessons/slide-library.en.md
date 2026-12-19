@@ -1,23 +1,23 @@
 # Insert from the Slide Library
 
-Choose an insertion point, add an editable title layout, then save a game as a local template and insert another independent copy into your show.
+Pick the exact spot in your show where a new slide belongs, insert ready-made title layouts or built-in games from the Slide Library, and save your own customized rhythm game as a personal template so you can reuse independent copies in future scenes.
 
-## Add a title slide
+## Insert a title layout slide
 
-1. Open a show and select the slide that should come immediately before the new slide.
-2. Press `⇧⌘M` to open **Choose a Slide**. Check the insertion position at the top.
-3. Select **Layouts**, then choose **Title and Subtitle**. Use the search field if needed.
-4. Click **Insert Slide**. In the navigator, confirm that the new slide follows the slide you selected. Its text boxes are independently editable.
+1. Open a show and click the slide in the left navigator that your new slide should follow immediately.
+2. Press `⇧⌘M` to open **Choose a Slide** and glance at the insertion position shown along the top of the sheet.
+3. Click anywhere across the **Layouts** row in the left sidebar—confirming the category highlights and the cards on the right update—then select **Title and Subtitle** (or filter by typing in the search field).
+4. Click **Insert Slide** at the bottom right; the new slide lands right after your chosen slide in the navigator, with separate text boxes ready to edit on stage.
 
-Click the icon, text or empty space on either side of a sidebar row. Check the highlighted category and the cards on the right, then choose a card. Click **Insert Slide** at the bottom right to add it to the show.
+## Save and reuse a customized game template
 
-## Reuse a game you made
+1. Select a game slide you have already tailored, right-click its thumbnail in the navigator, and choose **Save as My Template…**.
+2. Enter a fresh template name, review the listed assets and settings to export, and click **Save Template**.
+3. Press `⇧⌘M` to reopen the Slide Library, switch to **My Templates**, click your newly saved card, and click **Insert Slide**.
+4. Make a test edit on the newly inserted slide and compare it against your original slide: each inserted slide is a completely independent copy, while your saved template stays clean in the library for next time.
 
-1. Select an edited game slide. Right-click its thumbnail and choose **Save as My Template…**.
-2. Enter a new name, review the export contents and click **Save Template**.
-3. Open the library again and select **My Templates**. Choose your saved entry and click **Insert Slide**.
-4. Edit the inserted slide and check the source slide. Each copy can change independently, and the saved template remains available.
+## Troubleshoot missing or blocked templates
 
-## Resolve missing entries
+Browse **Games** whenever you want a built-in interactive template, or choose **Import File…** to bring in a standalone game file from disk. Any library card showing an asset diagnostic badge must have its reported source issue resolved before it can be inserted, and if a newly saved template does not show up right away, clear the search box and click **Refresh**.
 
-Choose **Games** for built-in templates or **Import File…** for a standalone game file. An entry with a diagnostic cannot be inserted directly. Resolve the reported source problem first. If a newly saved template is missing, clear the search and click **Refresh**. Use a different name when one already exists. Press `⌘Z` to undo an incorrect insertion.
+> Pick a distinct title if Stage Studio warns that a template name already exists, and press `⌘Z` right away if you ever insert a slide in the wrong spot.

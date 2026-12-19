@@ -64,6 +64,7 @@ struct MagicMovePlan {
             case .image where ["图片", "图像", "image"].contains(name): return nil
             case .video where ["视频", "影片", "video"].contains(name): return nil
             case .game where ["游戏", "game"].contains(name): return nil
+            case .visualizer where ["可视化", "visualizer"].contains(name): return nil
             default: return layer.kind.rawValue + "/" + name
             }
         }

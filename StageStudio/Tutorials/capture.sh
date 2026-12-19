@@ -5,11 +5,16 @@ cd "$(dirname "$0")/../.."
 command -v cwebp >/dev/null
 out="StageStudio/Tutorials/images"
 mkdir -p "$out"
-python3 -B - <<'PY' | while read -r key; do
+python3 -B - <<'PY' | while read -r mode key; do
 import sys
 sys.path.insert(0,"StageStudio/Tutorials")
-from catalog import FIGURES
-print("\n".join(sorted({item[1] for item in FIGURES})))
+from catalog import FIGURES, SCREENSHOT_REQUESTS
+required = {item[1] for item in FIGURES}
+optional = {item["id"] for item in SCREENSHOT_REQUESTS} - required
+for k in sorted(required):
+    print("required", k)
+for k in sorted(optional):
+    print("optional", k)
 PY
   for lang in zh en; do
     name="${key#*/}"
@@ -20,7 +25,10 @@ PY
         *) echo "未知图片组 $key" >&2; exit 1 ;;
     esac
     src="$folder/$name.png"
-    test -s "$src" || { echo "缺少 $src" >&2; exit 1; }
+    if [[ ! -s "$src" ]]; then
+      if [[ "$mode" = "optional" ]]; then continue; fi
+      echo "缺少 $src" >&2; exit 1
+    fi
     cwebp -quiet -mt -m 4 -q 89 -sharp_yuv "$src" -o "$out/$lang-${key/\//-}.webp"
   done
 done

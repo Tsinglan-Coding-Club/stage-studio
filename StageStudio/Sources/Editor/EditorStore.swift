@@ -19,6 +19,7 @@ enum EditorSheet: String, Identifiable {
     case commands, transitionGallery, transitionBatch
     case versionHistory, findReplace, masters, captions, mixer, difficulties
     case motionPath, motionPresets, animationTrigger, workspaceLayouts, beatAnalysis
+    case postShowSummary
     var id: String { rawValue }
 }
 
@@ -76,12 +77,68 @@ final class EditorStore: ObservableObject {
     @Published var scoreTool = 0
     @Published var gameZoom = 1.0
     @Published var safeArea = false
+    @Published var stageGuides = StageGuideSettings.load()
+    @Published var signalSimulation: StageSignalSimulation = .standard
+    @Published var consoleLocked = false
+    @Published var silentInputCheck = false
+    @Published var navigatorSelection: Set<UUID> = []
+    @Published var lockAspectRatio = false
+    var timelineAudition = TimelineAudition()
+    private var visualizerPreviewReceiver: ExternalFrameReceiver?
     private var returnLayer: UUID?
     private var returnInspector: InspectorTab = .page
     private var returnZoom = 1.0
     private var returnTime = 0.0
     func openResources() { finishDirectEditing(); activeSheet = .resources }
     func insertShape() { finishDirectEditing(); activeSheet = .shapes }
+    func insertVisualizer(style: VisualizerStyle = .spectrumBars) {
+        guard player == nil else { return }
+        finishDirectEditing(); finishGesture()
+        let transform = StageTransform(x: 1280, y: 560, width: 1680, height: 320)
+        var config = VisualizerConfig(style: style)
+        if let music = page.musicLayer { config.sourceTrackID = music.id }
+        var layer = StageLayer(kind: .visualizer, name: L("可视化", "Visualizer"), transform: transform)
+        layer.visualizer = config
+        addLayer(layer)
+    }
+    func visualizerSourceName(for layer: StageLayer) -> String? {
+        if let id = layer.visualizer?.sourceTrackID,
+           let track = page.layers.first(where: { $0.id == id && $0.kind.isAudio }) {
+            return track.name
+        }
+        return page.musicLayer?.name
+    }
+    func visualizerStatus(for layer: StageLayer) -> ExternalFrameStatus {
+        guard let config = layer.visualizer, config.style == .externalFeed else { return .stopped }
+        if let receiver = visualizerPreviewReceiver,
+           receiver.socketPath == config.externalSource.socketPath.trimmingCharacters(in: .whitespacesAndNewlines) {
+            return receiver.status(idleTimeout: config.externalSource.idleTimeout)
+        }
+        return .stopped
+    }
+    func applyVisualizerSocketPath(_ rawPath: String, for layerID: UUID) {
+        guard let index = page.layers.firstIndex(where: { $0.id == layerID }) else { return }
+        let path = rawPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        var copy = page.layers[index]
+        var config = copy.visualizer ?? VisualizerConfig()
+        config.externalSource.socketPath = path
+        copy.visualizer = config
+        updateLayer(copy, key: "visualizer")
+        visualizerPreviewReceiver?.stop()
+        visualizerPreviewReceiver = nil
+        guard config.externalSource.isValidSocketPath else {
+            issue = L("无效的本地套接字路径：须以 / 开头且不超过 103 字节。", "Invalid local socket path: must start with / and be at most 103 bytes.")
+            return
+        }
+        let receiver = ExternalFrameReceiver()
+        do {
+            try receiver.start(socketPath: path)
+            visualizerPreviewReceiver = receiver
+            showInfo(L("正在监听本地套接字", "Listening on local socket"))
+        } catch {
+            issue = error.localizedDescription
+        }
+    }
     func openGameTool(_ index: Int = 0) {
         guard player == nil else { return }
         stopSimulation()
@@ -184,9 +241,14 @@ final class EditorStore: ObservableObject {
     @Published var controllerNames = ["", "", ""]
     @Published var controllerStatus = L("键盘已就绪", "Keyboard ready")
     @Published var silent = false
+    @Published var preferredAudioUID: String? {
+        didSet { savePreferredAudioUID?(preferredAudioUID) }
+    }
+    var savePreferredAudioUID: ((String?) -> Void)?
+    var activeAudioProfile: AudioDeviceProfile? { AudioDeviceProfile.resolve(preferredUID: preferredAudioUID) }
     @Published var localCalibration = LocalInputCalibration()
     var saveCalibration: ((LocalInputCalibration) -> Void)?
-    var localInputOffsetMS: Double { localCalibration.value(for:AudioDeviceProfile.read()) }
+    var localInputOffsetMS: Double { localCalibration.value(for: activeAudioProfile) }
     @Published var stretch = true
     @Published var displayNumber: UInt32?
     @Published var button = 1
@@ -222,6 +284,7 @@ final class EditorStore: ObservableObject {
     private var lastSaved: StageProject
     private(set) var assets: StudioAssets
     var simulationTimer: Timer?
+    var simulationBurstItems: [DispatchWorkItem] = []
     var effectMonitor: MediaDeck?
     var copiedObject: GameClipboard?
     var copiedPage: (StagePage, [StudioAsset], PackageStore)?
@@ -278,6 +341,48 @@ final class EditorStore: ObservableObject {
     func refreshPreflight() {
         preflight = PreflightReport.inspect(self)
         objectWillChange.send()
+    }
+    func applyPreflightFix(_ fix: PreflightIssue.QuickFix) {
+        switch fix {
+        case .disableSilentRehearsal:
+            silent = false
+            showInfo(L("已关闭无声排练", "Silent Rehearsal turned off"))
+        case .assignKeyboard(let playerIndex):
+            hub?.takeKeyboard(player: playerIndex)
+            refreshInputs()
+            let name = ["A", "B", "C"].indices.contains(playerIndex) ? ["A", "B", "C"][playerIndex] : "\(playerIndex + 1)"
+            showInfo(L("玩家 \(name) 已切换为键盘输入", "Switched player \(name) to keyboard input"))
+        case .shortenTransition(let targetPage, let duration):
+            guard let loc = project.locate(targetPage) else { return }
+            let clamped = max(0, duration)
+            edit(L("缩短入场转场", "Shorten Transition")) { s in
+                if clamped <= 0 {
+                    s.project[loc].transition = .cut
+                    s.project[loc].transitionDuration = 0
+                } else {
+                    s.project[loc].transitionDuration = clamped
+                }
+            }
+            showInfo(String(format: L("已将转场缩短至 %.2f 秒", "Shortened transition to %.2f s"), clamped))
+        case .cutTransition(let targetPage):
+            guard let loc = project.locate(targetPage) else { return }
+            edit(L("改为直接切换", "Change Transition to Cut")) { s in
+                s.project[loc].transition = .cut
+                s.project[loc].transitionDuration = 0
+            }
+            showInfo(L("已将入场转场改为直接切换", "Changed transition to Cut"))
+        case .expandDenseStaff(let targetPage):
+            guard project.locate(targetPage) != nil else { return }
+            showPageBrowser = false
+            selectPage(targetPage)
+            openGameTool(0)
+        case .restoreMixVolume(let targetPage):
+            guard let loc = project.locate(targetPage) else { return }
+            edit(L("恢复页面混音音量", "Restore Slide Mix Volume")) { s in
+                s.project[loc].mixVolume = 1
+            }
+            showInfo(L("已将本页混音总音量恢复为 100%", "Restored slide mix volume to 100%"))
+        }
     }
     private func refreshDirty() {
         dirty = recoveredUntitled || state.project != lastSaved
@@ -475,9 +580,102 @@ final class EditorStore: ObservableObject {
     }
     func selectPage(_ id: UUID) {
         guard player == nil, project.locate(id) != nil else { return }
-        finishDirectEditing(); finishGesture(); stopSimulation()
+        finishDirectEditing(); finishGesture(); stopSimulation(); timelineAudition.stop()
         leaveGame(); state.pageID = id; state.layerID = nil; playhead = 0
+        navigatorSelection = [id]
         inspector = page.game == nil ? .page : .game
+    }
+    func selectNavigatorPage(_ id: UUID, modifiers: NSEvent.ModifierFlags) {
+        guard player == nil, project.locate(id) != nil else { return }
+        let ordered = project.pages.map(\.id)
+        if modifiers.contains(.shift), let anchor = ordered.firstIndex(of: pageID), let dest = ordered.firstIndex(of: id) {
+            let range = min(anchor, dest)...max(anchor, dest)
+            navigatorSelection = Set(ordered[range])
+            return
+        }
+        if modifiers.contains(.command) {
+            if navigatorSelection.isEmpty { navigatorSelection = [pageID] }
+            if !navigatorSelection.insert(id).inserted && navigatorSelection.count > 1 {
+                navigatorSelection.remove(id)
+                if pageID == id, let next = navigatorSelection.first { selectPageKeepNavSelection(next) }
+            } else {
+                selectPageKeepNavSelection(id)
+            }
+            return
+        }
+        selectPage(id)
+    }
+    private func selectPageKeepNavSelection(_ id: UUID) {
+        let kept = navigatorSelection
+        selectPage(id)
+        navigatorSelection = kept
+    }
+    func duplicateSelectedNavigatorPages() {
+        let ids = navigatorSelection.isEmpty ? [pageID] : project.pages.map(\.id).filter { navigatorSelection.contains($0) }
+        guard canStructure, !ids.isEmpty else { return }
+        stopSimulation()
+        var insertedIDs: Set<UUID> = []
+        edit(L("复制所选页面", "Duplicate Selected Slides")) { s in
+            guard let lastID = ids.last, let loc = s.project.locate(lastID) else { return }
+            var copies: [StagePage] = []
+            for id in ids {
+                if let pLoc = s.project.locate(id) {
+                    var copy = s.project[pLoc].copied()
+                    copy.name += L(" 副本", " Copy")
+                    copies.append(copy)
+                    insertedIDs.insert(copy.id)
+                }
+            }
+            for (offset, copy) in copies.enumerated() {
+                s.project.acts[loc.act].scenes[loc.scene].pages.insert(copy, at: loc.page + 1 + offset)
+            }
+            if let first = copies.first { s.pageID = first.id; s.layerID = nil }
+        }
+        navigatorSelection = insertedIDs
+    }
+    func deleteSelectedNavigatorPages() {
+        let ids = navigatorSelection.isEmpty ? Set([pageID]) : navigatorSelection
+        guard canStructure, ids.count < project.pages.count else {
+            issue = L("演出中至少要保留一个页面。", "A show must have at least one slide.")
+            return
+        }
+        stopSimulation()
+        edit(L("删除所选页面", "Delete Selected Slides")) { s in
+            for i in s.project.acts.indices {
+                for j in s.project.acts[i].scenes.indices {
+                    s.project.acts[i].scenes[j].pages.removeAll { ids.contains($0.id) }
+                }
+                s.project.acts[i].scenes.removeAll { $0.pages.isEmpty }
+            }
+            s.project.acts.removeAll { $0.scenes.isEmpty }
+            if s.project.locate(s.pageID) == nil, let first = s.project.pages.first {
+                s.pageID = first.id; s.layerID = nil
+            }
+        }
+        navigatorSelection = [pageID]
+        normalizeInspector(); playhead = 0
+    }
+    func movePages(_ ids: Set<UUID>, to sceneID: UUID, before target: UUID? = nil) {
+        guard canStructure, !ids.isEmpty,
+              let destAct = project.acts.firstIndex(where: { $0.scenes.contains { $0.id == sceneID } }),
+              let destScene = project.acts[destAct].scenes.firstIndex(where: { $0.id == sceneID }) else { return }
+        let ordered = project.pages.filter { ids.contains($0.id) }.map(\.id)
+        guard !ordered.isEmpty else { return }
+        edit(L("移动所选页面", "Move Selected Slides")) { s in
+            var moving: [StagePage] = []
+            for id in ordered {
+                if let from = s.project.locate(id) {
+                    moving.append(s.project.acts[from.act].scenes[from.scene].pages.remove(at: from.page))
+                }
+            }
+            let others = s.project.acts[destAct].scenes[destScene].pages
+            let index = target.flatMap { t in others.firstIndex(where: { $0.id == t }) } ?? others.count
+            for (offset, page) in moving.enumerated() {
+                s.project.acts[destAct].scenes[destScene].pages.insert(page, at: index + offset)
+            }
+        }
+        navigatorSelection = Set(ordered)
+        normalizeInspector()
     }
     func selectLayer(_ id: UUID?, reveal: Bool = true) {
         guard player == nil, id == nil || page.layers.contains(where: { $0.id == id }) else { return }
@@ -694,8 +892,91 @@ final class EditorStore: ObservableObject {
     func removeLayer(_ id: UUID) {
         guard let layer = page.layers.first(where: { $0.id == id }), layer.kind != .game, !layer.locked,
               let loc = project.locate(pageID) else { return }
-        edit(L("删除图层", "Delete Layer")) { s in s.project[loc].layers.removeAll { $0.id == id }; s.layerID = nil }
+        edit(L("删除图层", "Delete Layer")) { s in
+            s.project[loc].layers.removeAll { $0.id == id }
+            let remainingGroups = Set(s.project[loc].layers.compactMap(\.groupID))
+            s.project[loc].layerGroups?.removeAll { !remainingGroups.contains($0.id) }
+            if s.project[loc].layerGroups?.isEmpty == true { s.project[loc].layerGroups = nil }
+            s.layerID = nil
+        }
         normalizeInspector()
+    }
+    func groupSelectedLayers() {
+        let targets = selectedLayerIDs.filter { id in
+            guard let item = page.layers.first(where: { $0.id == id }) else { return false }
+            return !item.locked && item.kind != .game
+        }
+        guard !targets.isEmpty, let loc = project.locate(pageID) else { return }
+        let count = (page.layerGroups?.count ?? 0) + 1
+        let group = LayerGroup(name: L("编组 \(count)", "Group \(count)"))
+        edit(L("图层编组", "Group Layers")) { s in
+            var groups = s.project[loc].layerGroups ?? []
+            groups.append(group)
+            s.project[loc].layerGroups = groups
+            for i in s.project[loc].layers.indices where targets.contains(s.project[loc].layers[i].id) {
+                s.project[loc].layers[i].groupID = group.id
+            }
+            let active = Set(s.project[loc].layers.compactMap(\.groupID))
+            s.project[loc].layerGroups?.removeAll { !active.contains($0.id) }
+        }
+    }
+    func ungroupSelectedLayers() {
+        let targets = selectedLayerIDs
+        let targetGroups = Set(page.layers.filter { targets.contains($0.id) }.compactMap(\.groupID))
+        guard !targetGroups.isEmpty, let loc = project.locate(pageID) else { return }
+        edit(L("取消图层编组", "Ungroup Layers")) { s in
+            for i in s.project[loc].layers.indices {
+                if let gid = s.project[loc].layers[i].groupID, targetGroups.contains(gid) {
+                    s.project[loc].layers[i].groupID = nil
+                }
+            }
+            s.project[loc].layerGroups?.removeAll { targetGroups.contains($0.id) }
+            if s.project[loc].layerGroups?.isEmpty == true { s.project[loc].layerGroups = nil }
+        }
+    }
+    func toggleLayerGroupCollapsed(_ groupID: UUID) {
+        updatePage(L("折叠图层编组", "Toggle Layer Group")) { page in
+            guard let i = page.layerGroups?.firstIndex(where: { $0.id == groupID }) else { return }
+            page.layerGroups?[i].collapsed.toggle()
+        }
+    }
+    func renameLayerGroup(_ groupID: UUID, name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        updatePage(L("重命名图层编组", "Rename Layer Group"), key: groupID.uuidString) { page in
+            guard let i = page.layerGroups?.firstIndex(where: { $0.id == groupID }) else { return }
+            page.layerGroups?[i].name = trimmed
+        }
+    }
+    func setLayerGroupHidden(_ groupID: UUID, hidden: Bool) {
+        updatePage(L("切换编组显示", "Toggle Group Visibility")) { page in
+            for i in page.layers.indices where page.layers[i].groupID == groupID {
+                page.layers[i].hidden = hidden
+            }
+        }
+    }
+    func setLayerGroupLocked(_ groupID: UUID, locked: Bool) {
+        updatePage(L("切换编组锁定", "Toggle Group Lock")) { page in
+            for i in page.layers.indices where page.layers[i].groupID == groupID {
+                page.layers[i].locked = locked
+            }
+        }
+    }
+    func ungroupLayerGroup(_ groupID: UUID) {
+        updatePage(L("解散图层编组", "Ungroup")) { page in
+            for i in page.layers.indices where page.layers[i].groupID == groupID {
+                page.layers[i].groupID = nil
+            }
+            page.layerGroups?.removeAll { $0.id == groupID }
+            if page.layerGroups?.isEmpty == true { page.layerGroups = nil }
+        }
+    }
+    func originalAspectSize(for layer: StageLayer) -> CGSize? {
+        guard layer.kind == .image, let id = layer.assetID, let img = assets.image(id), img.size.height > 0 else { return nil }
+        let w = img.size.width * (1 - layer.crop.left - layer.crop.right)
+        let h = img.size.height * (1 - layer.crop.top - layer.crop.bottom)
+        guard w > 0, h > 0 else { return nil }
+        return CGSize(width: w, height: h)
     }
     func orderLayer(_ id: UUID, to index: Int) {
         guard let origin = page.layers.firstIndex(where: { $0.id == id }), page.layers.indices.contains(index), !page.layers[origin].locked else { return }

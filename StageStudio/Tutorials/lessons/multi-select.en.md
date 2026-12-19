@@ -1,21 +1,23 @@
 # Select and Align Objects
 
-Place three shapes on an ordinary slide, select them together, align their bottom edges and distribute the gaps before centering the complete selection on the stage.
+Select three shapes together on a slide, line up their bottom edges, space them evenly across a row, and center the entire arrangement on the stage in seconds without calculating coordinates by hand.
 
-## Select three shapes
+## Build a multi-object selection
 
-1. Insert three rectangles and move them to the left, middle and right, leaving visible gaps.
-2. Click the first. Hold `⇧` or `⌘` while clicking the other two. Click again with a modifier to remove an object from the selection.
-3. You can also drag a selection rectangle from empty canvas space. Finish text editing first so dragging selects objects.
-4. Check that the inspector reports three selected objects. Use the **Primary** menu to change the primary object while retaining the selection.
+1. Insert three rectangles on an ordinary slide—try giving one a slightly different width—and place them across the left, middle, and right with visible gaps between them.
+2. Click the first rectangle, then hold `⇧` or `⌘` while clicking the other two to add them (clicking an already-selected object again with the modifier removes just that item).
+3. Alternatively, make sure you are out of text-editing mode and drag a selection marquee starting from empty canvas space to gather all three objects at once.
+4. Confirm that the right inspector reports three selected objects, and use the **Primary** menu anytime you want to designate a different anchor object without losing your selection.
 
-## Align and distribute
+## Align, distribute, and center on the stage
 
-1. Under **Align & Distribute**, choose **Selection** and click **Align Bottom**. Check that all bottom edges line up.
-2. Choose **Equal Gaps** under **Distribute By**, then click **Horizontal**. Check that adjacent edges have equal spacing.
-3. Choose **Centers** to space the centers equally. The results differ when the shapes have different widths.
-4. Change the alignment reference to **Stage**, then click **Center Horizontally**. The complete selection moves together to the stage center.
+1. Under **Align & Distribute** in the inspector, set the reference to **Selection** and click **Align Bottom** so all three bottom edges snap onto one clean baseline.
+2. Set **Distribute By** to **Equal Gaps** and click **Horizontal** to make the breathing room between adjacent edges identical.
+3. Compare **Centers** right next to it: when shapes have different widths, **Equal Gaps** evens out the empty spaces between neighbors, whereas **Centers** spaces each shape’s midpoint evenly.
+4. Switch the alignment reference from Selection to **Stage** and click **Center Horizontally**—all three shapes glide together as a unit to the horizontal middle of the stage.
 
-## Adjust and recover
+## Resize groups and check layer rules
 
-Enter group position and dimensions under **Selection Position & Size**. Enable **Constrain proportions** if needed. Transforms update keyframes and motion paths too. Distribution needs at least three objects. Hidden, locked and audio layers cannot join these multi-object transforms. A game layer moves and resizes with the selection, while Duplicate and Delete leave the original game in place. Use `⌘Z` if the result is unexpected.
+You can type exact group coordinates and overall dimensions under **Selection Position & Size** (turning on **Constrain proportions** when needed), and any keyframes or motion paths on animated layers update automatically to match. Keep in mind that distribution requires at least three selected objects, hidden, locked, and audio layers are excluded from multi-object transforms, and while a game layer moves and scales right along with a multi-selection, **Duplicate** and **Delete** leave the original game safely untouched.
+
+> If an alignment or distribution step shifts objects the wrong way, press `⌘Z` right away to undo the move cleanly.

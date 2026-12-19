@@ -1,19 +1,24 @@
 # Adjust animation easing
 
-Change how an existing movement accelerates and slows, compare positions along the same path, and keep timing that fits the stage cue.
+While a motion path defines where an object travels across the stage, easing controls how it accelerates and decelerates along that route—turning stiff, mechanical motion into natural theatrical phrasing.
 
-## Slow down at the end
+## Give a movement a gentle landing
 
-1. Select an unlocked layer with an existing keyframe movement. Open **Production → Motion Path & Easing…**.
-2. Under **Destination Keyframe**, select the end of the segment you want to adjust. Click **Play Segment** to observe it first.
-3. Under **Easing**, choose **Ease Out** and play again. The layer should leave quickly and gradually slow as it reaches the endpoint.
-4. Compare **Linear** and **Ease In & Out**, then keep the option that suits the dialogue.
-5. For a custom curve, drag its two controls or enter X and Y values. Click **Done** to apply.
+1. Select an unlocked layer that already has keyframe movement and open **Production → Motion Path & Easing…**.
+2. Under **Destination Keyframe**, pick the endpoint of the movement segment you want to shape, and click **Play Segment** once to see its current feel.
+3. Under **Easing**, choose **Ease Out** and play the segment again: the layer leaves its starting mark briskly and gradually slows into a soft stop at its destination.
+4. Compare **Linear** (steady mechanical speed) against **Ease In & Out** (smooth acceleration and smooth braking), keeping whichever option best matches the spoken dialogue or musical cue.
+5. Whenever you want custom phrasing, drag the two handles directly on the curve graph—or type exact X and Y values—and click **Done** to apply.
 
-## Read the graph
+## Understand how the graph maps to speed on stage
 
-The horizontal axis is elapsed time and the vertical axis is animation progress. Easing changes speed along the route. Edit **Motion Path** to change the route’s shape. Scrub to compare the position at a particular time, then play the whole segment to check its start and finish.
+In the curve graph, the horizontal axis tracks elapsed time across the segment while the vertical axis tracks how far along the route the layer has traveled: steeper slopes mean faster motion, and flatter slopes mean slower motion.
 
-## Restore the timing
+- **Easing** changes only speed along the route without altering where the layer goes; switch to **Motion Path** whenever you want to reshape the spatial trajectory itself.
+- Scrub the playhead to the midpoint of the segment while switching curves to see how **Ease Out** puts the layer much closer to its destination halfway through the duration than **Linear** does.
 
-If the curve becomes too steep, select **Linear** and start again from a preset. Check the destination keyframe and segment times if you edited the wrong movement. **Revert** discards all panel edits, while **Cancel** closes without saving. After Done, use `⌘Z` to undo. Layer easing here and slide transition easing are separate settings.
+## Reset steep curves and keep layer easing distinct
+
+If custom handles make the motion too abrupt, reselect **Linear** or another preset to start fresh; if you tuned the wrong leg of a multi-part move, check **Destination Keyframe** and its segment timestamps. Remember too that layer easing here is completely separate from whole-slide transition easing in the transition panel.
+
+> Click **Revert** to discard every change made while the window was open or **Cancel** to close without saving; after clicking **Done**, press `⌘Z` to undo.

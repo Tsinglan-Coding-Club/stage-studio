@@ -44,6 +44,9 @@ struct MainToolbar: View {
                             model.insertMedia(kind)
                         }
                     }
+                    tool(LayerKind.visualizer.title, LayerKind.visualizer.icon, hint: L("插入可视化图层", "Insert Visualizer"), iconOnly: compact) {
+                        model.insertVisualizer()
+                    }
                     if model.canStructure {
                         tool(L("游戏模板", "Game"), "gamecontroller", hint: L("从模板插入游戏页  ⇧⌘G", "Insert a game slide from a template  ⇧⌘G")) { openLibrary(games: true) }
                     }

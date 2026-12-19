@@ -126,6 +126,15 @@ article figure{margin-top:1.7rem;text-align:center}
 .shot img{width:auto;max-height:530px;border-radius:inherit;box-shadow:0 0 0 1px var(--line),0 5px 18px var(--shade)}
 .shot span{position:absolute;right:10px;bottom:10px;background:#13192ddd;display:grid;place-items:center;width:32px;height:32px;border-radius:7px;color:#fff}
 .shot:hover span{background:#334caa}
+.shot-placeholder{text-align:left}
+.placeholder-frame{border:1.5px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--tint) 58%,var(--white));padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.placeholder-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.placeholder-badge{display:inline-flex;align-items:center;gap:7px;font-size:.83rem;font-weight:650;color:var(--accent);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:3px 11px 3px 9px}
+.placeholder-badge .symbol{width:16px;height:16px}
+.placeholder-head code{font-size:.79rem;color:var(--quiet);overflow-wrap:anywhere}
+.placeholder-scene,.placeholder-steps{font-size:.91rem;line-height:1.68;color:var(--ink);overflow-wrap:anywhere}
+.placeholder-steps{color:var(--quiet);font-size:.87rem;border-top:1px dashed var(--line);padding-top:9px}
+.shot-placeholder figcaption{text-align:center}
 figcaption{font-size:.84rem;color:var(--quiet);margin-top:13px;line-height:1.6}
 .page-headings{font-size:.85rem;color:var(--quiet);line-height:1.55}
 .page-headings h2{font-size:.9rem;margin:5px 0 12px;color:var(--ink)}
@@ -249,6 +258,7 @@ dialog::backdrop{background:rgba(13,18,38,.57);backdrop-filter:blur(5px)}
   article figure{margin:1.4rem 0}
   .shot span{width:26px;height:26px;right:6px;bottom:6px}
   .shot .symbol{width:15px;height:15px}
+  .placeholder-frame{padding:14px 15px;gap:8px}
   .tip{padding:13px 14px;gap:9px}
   footer{margin-top:46px}
   .footer-line{height:74px}

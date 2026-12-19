@@ -1,20 +1,22 @@
 # Resolve preflight issues
 
-Locate document and device problems before presenting, fix blocking errors and check again, then review warnings that still need an operator’s judgment.
+In this lesson, you will run Preflight to scan your show file and local hardware setup, understand the difference between show-stopping errors and operator warnings, and click straight to any problem to repair and re-verify it before curtain time.
 
-## Locate and repair
+## Locate, fix, and recheck issues
 
-1. Open the intended show and choose **Show** → **Preflight**.
-2. Read the error and warning counts. Use **Errors Only** when available to focus on blocking items.
-3. Click an issue to open its slide, outcome settings, Asset Library or device settings. Follow its message to repair missing media, invalid destinations or output selection.
-4. Return to Preflight and click **Check Again**. Use the refreshed results to confirm the repair.
+1. Open the show you plan to present and choose **Show → Preflight**.
+2. Check the error and warning counts at the top of the window; when errors appear, turn on **Errors Only** so you can clear blocking red items first.
+3. Click any issue row to jump straight to the affected slide, outcome jump settings, Asset Library entry, or device panel, then follow the guidance to relink missing media, fix broken jump targets, or update an output device.
+4. Return to the Preflight window and click **Check Again** so you always judge against freshly scanned results rather than a stale list.
 
-## Practice with a show copy
+## Blocking errors vs. operator warnings
 
-Review input and available track length for slide 04 of a sample copy. When a row takes you to a slide, confirm its identity and inspect player count, input sources and round length. Keep the intended performance content in mind when addressing a warning.
+Open a copy of a sample show and inspect the input-source and remaining-track warnings on slide 04: clicking a row takes you directly to that slide so you can verify its player count, controller assignments, and round duration—always preserve your intended artistic content rather than arbitrarily shortening a round just to silence a reminder.
 
-**Present from Start** becomes available after checking completes with no errors. Warnings allow startup but still require review.
+Notice how **Present from Start** stays disabled whenever blocking errors exist, and unlocks as soon as a fresh check finishes with zero errors; warnings do not block you from starting the show, but they highlight timing or device details that still deserve a deliberate human check.
 
-## Complete venue checks
+## Finish with physical venue checks
 
-A clear report means the software found no outstanding issues. Test real buttons, performer monitoring, score legibility from the back row and physical display proportions separately. Run Preflight again after moving computers or changing devices. Use **Devices & Output…** to correct an input or display selection.
+A clean Preflight report confirms that Stage Studio found no broken links, invalid rules, or missing device selections inside the software—however, software alone cannot see physical button feel, stage monitor mix levels for performers, score legibility from the back row, or how a venue LED wall scales the image, so always verify those four items live in the room.
+
+> Run **Show → Preflight** again anytime you move to a backup Mac or swap cables and adapters, and open **Devices & Output…** right away if an input or display assignment needs updating.

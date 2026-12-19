@@ -1,21 +1,21 @@
 # Recover interrupted edits
 
-Inspect recovery copies left on this Mac, choose a draft by title and time, then verify its content before saving a new working document.
+Reopen automatic recovery snapshots left on your Mac after a power loss or unexpected quit, pick the right draft by title and timestamp, and verify your slides and media before saving a clean working file.
 
-## Find a recovery copy
+## Open an unsaved recovery copy
 
-1. Relaunch the app and inspect the recovery prompt, or choose **File → Recover Unsaved Copies…**.
-2. Select a candidate by its title and timestamp. Check the original document information.
-3. Click **Recover Copy**. Recovery opens a separate copy containing the assets used at the time.
+1. Relaunch Stage Studio and review the automatic recovery prompt, or choose **File → Recover Unsaved Copies…** from the menu bar.
+2. Browse the candidate list by project title and backup timestamp, checking the original document path shown for each entry.
+3. Click **Recover Copy** to open that snapshot as a separate, independent document complete with the media assets it used at the time—leaving your original file on disk untouched.
 
-## Inspect and save
+## Verify your slides and save to a new name
 
-Review slides, important wording, images, music, and videos. Confirm the recovered state contains the edits you need. Press `⌘S`, choose a new location and clear name, and retain the original for comparison.
+Step through your slides, key text edits, images, music, and videos to confirm the recovered draft captures the work you need. Once verified, press `⌘S`, save the project to a new location with a clear new filename, and keep your original project file alongside it until you finish comparing both.
 
-A recovery copy may omit the very last operations before interruption. Save important edits deliberately and keep a separate backup as well.
+Because an automatic backup can miss the final moments right before a sudden interruption, still press `⌘S` deliberately after important milestones and maintain regular project backups.
 
-## Keep uncertain copies
+## Hold on to copies until you are certain
 
-Choose **Later** when you need more time to decide. **Delete Copy…** requires confirmation and permanently removes that recovery copy and its media. Verify its contents before deleting it.
+Click **Later** whenever you want more time before deciding what to do with a snapshot. Be cautious with **Delete Copy…**—after confirmation, it permanently deletes that recovery copy and its bundled media with no way to undo.
 
-Copies in use by open editing windows are excluded from the list. If none appear, check your regular backups. If another window is using a copy, keep it for later and reopen the recovery command when it becomes available.
+> Recovery copies currently open in another editing window are hidden from the list; if no entries appear, check your regular project backups, and if Stage Studio reports a copy is in use elsewhere, leave it be and reopen **File → Recover Unsaved Copies…** once that window closes.

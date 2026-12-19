@@ -1,20 +1,22 @@
 # Black out and restore output
 
-Hide the audience picture while tracking the running slide, then check backup and pause states before revealing the current output on the stage cue.
+Turn the audience screen cleanly to black during an unexpected hold while tracking the live slide in your console, and check pause and backup states before revealing the picture on cue.
 
-## Practice blackout
+## Practice entering and lifting blackout
 
-1. Open `Sparks in Concert.stageshow`, select slide 01 and press `⌥⌘R`.
-2. Press `B`, or click **Blackout** at the lower right of the console.
-3. Confirm Output Preview turns black while the center keeps the current slide. Press `N` and check that its build still runs.
-4. Press `B` again, or click **End Blackout**, and watch the output return.
+1. Open `Sparks in Concert.stageshow`, select slide 01, and press `⌥⌘R` to rehearse.
+2. Press `B`, or click **Blackout** in the lower-right corner of the console.
+3. Confirm that Output Preview turns solid black while the center monitor still shows the active slide, then press `N` to see that slide builds keep running behind the scenes.
+4. Press `B` again, or click **End Blackout**, and watch the live slide return to the output monitor.
 
-## Check playback and backup
+## Separate blackout from pause and backup
 
-Blackout changes the audience picture while sound, scoring and slide advancement continue. Press `P` separately if the show needs to freeze. Ending blackout preserves the existing playback or pause state.
+Blackout hides only the audience picture—audio playback, game scoring, and automatic slide advance keep running normally in the background. If you also need to freeze the show, press `P` separately; lifting blackout leaves your current play or pause state untouched.
 
-Blackout can coexist with **Backup** and takes priority. If the backup image appears after ending blackout, it is still active. Check output status, then use **Hide Backup** or **Restore** as appropriate. Restore clears both blackout and backup.
+Blackout and **Backup** can be active at the same time, with blackout taking priority on screen. If ending blackout reveals your standby image instead of the slide, **Backup** is still turned on—check your monitors, then click **Hide Backup**, or use **Restore** to clear both blackout and backup together.
 
-## Reveal the intended picture
+## Check the slide state before revealing
 
-Before restoring, check whether the slide advanced automatically or the game reached an outcome. Use **Take Control** when waiting for a performer. Reconnect locked or disconnected output first. Confirm the physical audience screen separately from the local preview.
+Before lifting blackout, glance at the center monitor to see whether the slide has already auto-advanced or a game round has settled while the screen was dark. Click **Take Control** anytime you need to hold automatic advance for performers.
+
+> If an external display is locked or disconnected, complete reconnection before lifting blackout, and always have someone confirm the physical stage screen rather than relying solely on local preview.

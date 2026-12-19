@@ -1,22 +1,24 @@
 # Arrange and audition parts
 
-Give players separate rhythms and use the preview mixer to hear the recording, melody and clap cues individually before checking how the parts fit together.
+In this lesson, you will write interlocking rhythms for two different players and use the preview mixer to solo, mute, balance, and slow down the backing track, melody, and player clap cues until the arrangement locks together.
 
-## Set up two players
+## Give two players alternating rhythms
 
-Select a game slide, open **Rhythm & Score** and show **Rules** in the inspector. Set Players to 2. In **Clap Parts**, choose Player A and Player B to edit their bars separately.
+1. Select a game slide, open the **Rhythm & Score** tab, and choose **Rules** in the inspector to set Players to 2.
+2. Open **Clap Parts**; if Player A and Player B currently share a main phrase, click **Unlink and Keep Copy** first so you can edit each player’s bars independently.
+3. For a quick four-beat call-and-response test, give Player A `4 r4 4 r4` and Player B `r4 4 r4 4` so each bar totals four beats while the two players alternate claps on every beat.
 
-For a four-beat exercise, give A `4 r4 4 r4` and B `r4 4 r4 4`. Each bar lasts four beats and the parts alternate on every beat. If the main phrase is shared, click **Unlink and Keep Copy** before editing independently.
+## Audition channels in the mixer
 
-## Listen to each channel
+1. Open **Mixer** and click **Track Only** to hear just the backing recording and confirm where you are in the song.
+2. Click **Melody Only** to check the reference melody by itself, then choose **Full Mix** to bring all channels back together.
+3. Use **S** (solo) and **M** (mute) on individual rows to audition Player A and Player B one at a time before listening to both parts together.
+4. Adjust the channel volume sliders for a comfortable balance, and lower **Speed** to slow the audio track and all score cues together without shifting pitch.
 
-1. Open **Mixer** and choose **Track Only** to check your position in the recording.
-2. Choose **Melody Only** to check the melody, then **Full Mix** to hear the channels together.
-3. Use **S** to solo or **M** to mute channels. Check A and B separately, then listen together.
-4. Balance channels with their volume sliders. Use **Speed** to slow the recording and all score parts together while preserving pitch.
+## Troubleshoot silent parts and apply
 
-## Check the arrangement
+During the alternating exercise, you should hear A and B trade beats cleanly with complete silence on each player’s rests. If one player’s channel stays unexpectedly quiet, check its **M**, **S**, and volume controls first, then inspect **Entry Bars** to make sure playback has actually reached the bar where that player enters the round.
 
-You should hear A and B alternate, with no cue during each player’s rests. If a channel is silent, check its mute, solo and volume settings. Also check whether that player has reached their entry. Review the simulated round start in **Entry Bars**.
+Keep in mind that mixer clap cues exist solely to help you write and proofread in the editor—they stay off by default during live performances.
 
-The mix supports editing and checking. These preview cues are off by default during a show. Undo part edits with `⌘Z` and click **Apply to Game Slide** when ready.
+> Press `⌘Z` to undo any unwanted part edits, and click **Apply to Game Slide** (`⌘↩`) once your multi-player arrangement sounds solid.

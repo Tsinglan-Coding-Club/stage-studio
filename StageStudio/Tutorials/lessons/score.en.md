@@ -1,21 +1,33 @@
 # Start a clap score
 
-Practice writing at the blue cursor, choosing durations and using shortcuts, then check beat positions and bar lengths before applying the draft to a game slide.
+In this lesson, you will open a player’s clap part, overwrite rhythms in place at the blue input cursor, verify that every bar matches the time signature, and apply your score draft back to the game slide.
 
-## Open a part
+## Open a player part
 
-Select a clap game slide and open **Clap Parts** in the **Rhythm & Score** tab. Choose Player A and bar 1. Switching editor tabs stops playback. Restart it when you return.
+1. Select a clap game slide in the slide navigator, open the **Rhythm & Score** tab, and choose **Clap Parts**.
+2. Select Player A and bar 1 so the editor displays that player’s opening measure.
+3. Keep in mind that switching to another editor tab automatically stops audio preview; simply press play again whenever you return.
 
-## Write at the blue cursor
+## Overwrite notes at the blue cursor
 
-1. Select a quarter note and press `N` or enable **Input**. The blue cursor starts at that note’s onset. With no selection, it starts at the current bar’s beginning.
-2. Choose `1/8` in the top palette. Press `C` to write an eighth note, then `G` for the next. Each entry advances by its duration while later targets keep their beat positions.
-3. Click a beat in the rhythm staff or piano roll to overwrite there, or click **Write at Cursor**. After reaching the bar end, the next entry continues into the next bar.
+By default, the score editor uses overwrite entry: new notes replace the beats directly under the blue cursor without pushing later notes out of alignment with the music.
 
-## Use shortcuts and selection
+1. Click a quarter note in the score and press `N` (or turn on **Input**); the blue cursor appears right at that note’s onset, or at the beginning of the current bar if nothing is selected.
+2. Select `1/8` in the top duration palette, click the score once to give it keyboard focus, and press `C` followed by `G` to write two eighth notes; each note advances the blue cursor by its duration while later targets stay locked to their original beats.
+3. You can also click any beat on the rhythm staff or piano roll to overwrite that spot directly, or click **Write at Cursor**; once the cursor reaches the end of a bar, your next entry automatically continues into the following bar.
 
-Click the score to give it keyboard focus. Keys `1–7` choose 64th through whole notes. `A–G` write pitches at the cursor, `0` writes a rest and the period key toggles one dot. Press `N` to leave Input. Left and right arrows select notes, and up and down arrows change pitch by a semitone. Changing an existing note’s duration or dots overwrites the affected range without shifting later beats. `Delete` replaces the selected note with an equal-length rest.
+## Edit with shortcuts and selection
 
-## Check and apply
+When the score has keyboard focus in **Input** mode, number keys `1–7` select durations from 64th notes up to whole notes, `A–G` write pitches at the blue cursor, `0` writes a rest, and `.` toggles a single augmentation dot.
 
-**Append** adds at the bar end and can overfill it. Undo the addition with `⌘Z` or select the extra note and shorten it or press `Delete`. In a balanced bar, Delete replaces the note with an equal rest. Use **Fill with Rests** for a short bar. When all bars match the meter, click **Apply to Game Slide** or press `⌘↩` to write the draft back.
+Press `N` again to leave **Input** mode and return to selection mode. Use the Left and Right Arrow keys to step between notes, and the Up and Down Arrow keys to shift pitch by a semitone. Changing a selected note’s duration or dot also overwrites the affected beats in place without shifting subsequent notes, and pressing `Delete` turns the selected note into an equal-length rest so the rest of the bar stays aligned.
+
+## Check bar lengths and apply
+
+Unlike blue-cursor overwrite entry, **Append** adds notes onto the very end of a measure, which can easily overfill the bar beyond its meter.
+
+- If a bar becomes overfull, press `⌘Z` to undo the append, or select the extra note and either shorten its duration or press `Delete` (in a balanced bar, `Delete` replaces a note with an equal-length rest, whereas in an overfull bar it trims the excess).
+- If a bar comes up short, click **Fill with Rests** to pad the remaining beats automatically.
+- Everything you edit in the score editor starts as a draft—once every bar shows a valid length, click **Apply to Game Slide** or press `⌘↩` to commit your changes to the slide.
+
+> Press `⌘Z` anytime if you overwrite the wrong beat, and always remember to click **Apply to Game Slide** (`⌘↩`) before moving on so your draft is saved to the show.

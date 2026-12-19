@@ -1,19 +1,23 @@
 # Make a Magic Move
 
-Duplicate a slide and change a title’s position and size, then pair the two objects to animate their movement between adjacent slides.
+Duplicate a slide, reposition and resize an object on the copy, and let Magic Move pair the two versions across the cut so the element glides smoothly into its new stage pose.
 
-## Move a title across the stage
+## Move and scale a title between two slides
 
-1. Place a text title on an ordinary slide and duplicate the slide. Keep the original as the starting pose.
-2. Move the title right and enlarge it on the copy. Select the copy, press `⌥⌘T` and choose **Magic Move**.
-3. Set a one second duration. Expand the matching details and check the source and destination layers.
-4. For explicit pairing, select the corresponding title on each slide and enter `title-main` in **Match Key** in the object inspector. Use that key once per slide.
-5. Select the previous slide, press `⌥⌘R` and advance to the copy.
+1. Place a text title on an ordinary slide, then duplicate the slide so the original holds the starting pose and the copy holds the ending pose.
+2. On the duplicate slide, drag the title toward the right side of the stage and enlarge it, then keep the copy selected, press `⌥⌘T`, and choose **Magic Move**.
+3. Set the duration to 1 second and expand the matching details list to see how Stage Studio paired the source and destination layers automatically.
+4. Whenever you want rock-solid manual pairing—such as on busy slides where several elements look alike—select the corresponding title on each of the two slides and enter the exact same identifier `title-main` into **Match Key** in the object inspector, making sure each slide uses that key on only one object.
+5. Select the first slide, press `⌥⌘R` to rehearse, and advance into the duplicate slide.
 
-## Inspect the result
+## Check how matched and unmatched content behaves
 
-The title should move and grow into its new pose. Unmatched content dissolves. If matched text has changed, the old wording fades before the new wording appears. Check readability in rehearsal. Video and games also require rehearsal because the transition preview uses still frames.
+During the transition, the paired title travels and grows smoothly into its new pose while any unmatched layers cross-dissolve gently in the background. If you changed the wording on a matched text layer between the two slides, the old text fades out as the new wording fades in, so check readability at full stage size during rehearsal. Because the panel preview uses still frames, slides containing video or games always require live rehearsal as well.
 
-## Repair a match
+## Fix pairing warnings quickly
 
-For **Duplicate match names**, give different objects different keys. For **Match names on one slide only**, add the same key on the other slide or clear it to restore automatic matching. With no matches, the effect dissolves. Starting directly on the copy skips its transition.
+- **Duplicate match names** means two objects on the same slide share one key—give separate objects distinct keys.
+- **Match names on one slide only** means the neighboring slide has no partner with that key—add the matching key on the other slide, or clear the field to return to automatic matching.
+- When two adjacent slides share no paired objects at all, Magic Move gracefully falls back to a cross-dissolve.
+
+> Starting rehearsal directly on the duplicate slide skips its entrance transition, so always step back to the preceding slide and press `⌥⌘R` to verify your Magic Move.

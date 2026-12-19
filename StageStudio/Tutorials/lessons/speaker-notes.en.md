@@ -1,21 +1,23 @@
 # Write and Use Presenter Notes
 
-Record an opening reminder for the operator, check it in the rehearsal console, and distinguish a slide’s free-form notes from stage cues scheduled at specific times.
+Jot down private booth reminders for each slide, adjust their reading size comfortably on the Show Console during rehearsal, and know exactly when to use whole-slide presenter notes versus timed stage cues or audience-facing subtitles.
 
-## Record the slide’s instructions
+## Add private operator notes to a slide
 
-1. Open a show and select the opening slide. In the toolbar’s **View** menu, enable **Presenter Notes**.
-2. Enter “Confirm the cast is ready. Advance after the opening call.” Press Return to organize longer notes into separate lines.
-3. Select another slide and write a different reminder. Return to the opening slide and check its text. Each slide stores its own notes.
-4. Press `⌘S` to save. Notes are for the operator and do not become text objects on the stage.
+1. Open a show, select your opening slide, and enable **Presenter Notes** from the toolbar’s **View** menu.
+2. Type “Confirm the cast is ready. Advance after the opening call.” into the notes field, pressing Return whenever you want to break longer checklists into clean lines.
+3. Click a second slide in the navigator to enter a different cue, then click back to slide 01 to verify that each slide stores its own independent notes.
+4. Press `⌘S` to save your project—presenter notes appear only to the operator and never render as visible text objects on the audience stage.
 
-## Read notes during rehearsal
+## Read and resize notes on the Show Console
 
-1. Select the opening slide and press `⌥⌘R` to rehearse from it.
-2. Find **Presenter Notes** in the console and check the reminder you entered.
-3. Use the decrease or increase note-size buttons to make the text comfortable to read.
-4. Advance to the next slide and confirm that its notes appear. Press `Esc` to end the local rehearsal and return to editing if the wording needs changes.
+1. Select the opening slide and press `⌥⌘R` to launch a local rehearsal from that point.
+2. Locate the **Presenter Notes** pane on the Show Console and confirm your opening reminder is right in front of you.
+3. Click the decrease or increase note-size buttons on that pane until the lettering is effortless to read at booth distance.
+4. Advance to the next slide to watch the notes update automatically, then press `Esc` whenever you want to jump back into the editor and refine your wording.
 
-## Choose the right reminder
+## Pick the right tool for backstage cues versus audience text
 
-Presenter notes hold free-form instructions for the whole slide. For a reminder at a particular second, open **Subtitles & Stage Cues…** from **Production** and add a timed stage cue. Stage cues also appear only in the operator console. Their categories do not control external equipment. Add subtitles or a text layer when the audience should read the content. If the notes panel disappears, enable **Presenter Notes** again. Undo unwanted text changes before saving.
+**Presenter Notes** give you a steady, whole-slide checklist from the moment a slide arrives. When you need a backstage cue to pop up at a specific second mid-slide, open **Subtitles & Stage Cues…** from **Production** and add a timed stage cue instead (stage cues stay private on the Show Console too, and their cue categories serve purely as visual labels for your crew rather than triggering external lighting or sound consoles). Whenever the audience themselves should read the words on the big screen, use subtitles or a canvas text layer.
+
+> If the notes field is hidden in the editor, turn **Presenter Notes** back on from the toolbar’s **View** menu, and press `⌘Z` before saving if you ever overwrite a note by mistake.

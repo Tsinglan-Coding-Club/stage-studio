@@ -1,20 +1,22 @@
 # Set outcomes and destinations
 
-Configure success, failure, no start, and manual abort separately, then preview the result display and rehearse the actual slide flow in the show.
+Tailor what the audience sees, hears, and moves on to after a win, loss, no start, or manual abort—and understand why simulating an outcome inside the game editor differs from rehearsing real slide-to-slide jumps in your show.
 
-## Check the success rule
+## Confirm your passing rule first
 
-Open **Game** → **Parts…** and review **Players & Rules**. Check the mistake limit, minimum accuracy, and whether all players or any player must pass. Apply the draft before setting the resulting flow.
+Inside the game workspace, open **Game → Parts…** and review **Players & Rules**. Verify your mistake limit, minimum accuracy, and whether every active player must pass or any single passing player earns a team win, then apply your draft before wiring up post-game destinations.
 
-## Advance after success
+## Configure the victory screen and automatic advance
 
-1. Open **Outcomes** and select success.
-2. Choose **Score and Outcome** for the display and **Keep Playing** for audio.
-3. Choose **After a Delay** and enter 3 seconds.
-4. Choose **Next Slide**, then use **Simulate Outcome** to inspect the result.
+1. Open the **Outcomes** inspector and select the success outcome.
+2. Set the audience display to **Score and Outcome** and set audio behavior to **Keep Playing** so the celebration rides smoothly over the music.
+3. Choose **After a Delay** for timing and enter `3` seconds so the audience has time to read the final result.
+4. Set the destination action to **Next Slide**, then click **Simulate Outcome** to preview the victory overlay right on the canvas.
 
-Simulation stays on the current show slide. Rehearse from the preceding slide to verify the actual destination and music transition. On the last slide, choose End Show or another destination.
+Keep in mind that **Simulate Outcome**—like a standalone single-slide playtest—always stays on the current slide so you can inspect visuals and sound without leaving the workspace. To verify the actual jump into the following scene and its audio transition, start a show rehearsal from the preceding slide; if your game sits on the final slide of the show, change its destination to End Show or another target slide.
 
-## Review the other outcomes
+## Complete failure, no start, and manual abort flows
 
-Configure failure, no start, and manual abort individually. Automatic retries require a finite limit and a destination or action when attempts run out. Stopping music immediately prevents waiting for its natural end. Resolve flow warnings before rehearsal. Changes apply automatically to this slide. Use Undo or **Reset to Preset** to recover. Standalone playtests do not execute real show navigation.
+Configure failure, no start, and manual abort individually so every live scenario has a clean exit: enabling automatic retries requires a finite retry count plus a fallback destination once attempts run out, and stopping audio immediately cannot be paired with waiting for the track’s natural end—resolve any flow conflict warnings in the panel before rehearsal.
+
+> Edits in **Outcomes** apply automatically to the current slide; press `⌘Z` (Undo) or click **Reset to Preset** whenever you want to restore an outcome’s default behavior.

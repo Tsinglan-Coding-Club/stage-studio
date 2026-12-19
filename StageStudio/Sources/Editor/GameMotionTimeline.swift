@@ -5,11 +5,27 @@ struct GameMotionTimeline: View {
     @ObservedObject var model: EditorStore
     @State private var playhead = 0.0
     @State private var drag: MotionBarDrag?
+    @State private var scopeAll = false
     private var visuals: GameVisuals { model.design }
     private var event: String { model.selectedAction?.event ?? model.gameEventID ?? model.gameModule?.events.first?.id ?? "" }
     private var actions: [GameAction] {
-        guard model.gameObjectID != nil else { return [] }
-        return GameMotionTiming.tracks(in:visuals, event:event, player:model.gamePlayer, selection:model.gameObjectID)
+        guard !event.isEmpty else { return [] }
+        if scopeAll {
+            return visuals.actions.filter { $0.event == event }
+        }
+        guard let selection = model.gameObjectID else { return [] }
+        return visuals.actions.filter { $0.event == event && $0.target == selection }
+    }
+    private var eventSoundInfo: (name: String, isCustom: Bool)? {
+        guard let game = model.page.game, !event.isEmpty else { return nil }
+        if let id = game.sounds[event] {
+            let assetName = model.project.assets.first(where: { $0.id == id })?.name ?? L("自定义音效", "Custom Sound")
+            return (assetName, true)
+        }
+        if event == model.gameModule?.pressSound {
+            return (L("内置拍掌声", "Built-in Clap"), false)
+        }
+        return nil
     }
     private var displayedTime: Double { model.simulatedEvent == event ? model.simulationTime : playhead }
     private func lead(_ a: GameAction) -> Double { model.gameModule?.triggerLead(a,in:visuals,player:a.player ?? model.gamePlayer) ?? 0 }
@@ -44,10 +60,27 @@ struct GameMotionTimeline: View {
     }
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 let trigger = model.gameModule?.events.first { $0.id == event }?.name ?? L("事件", "Event")
                 Text(L("\(trigger)动作", "\(trigger) Actions")).fontWeight(.semibold).lineLimit(1)
+                Picker("", selection: $scopeAll) {
+                    Text(L("当前对象", "Current Object")).tag(false)
+                    Text(L("事件全部动作", "All Event Actions")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .controlSize(.small)
+                .fixedSize()
                 GlyphButton(icon:"play.fill",hint:L("模拟事件", "Preview Event"),size:22) { model.simulate(event) }.disabled(event.isEmpty)
+                Button {
+                    model.simulateBurst(event)
+                } label: {
+                    Text(L("⚡ 连拍 ×3", "⚡ Burst ×3"))
+                        .font(.system(size: 11, weight: .medium))
+                }
+                .buttonStyle(StudioButtonStyle(compact: true))
+                .disabled(event.isEmpty)
+                .help(L("连续模拟触发 3 次（间隔 0.35 秒）", "Simulate 3 sequential hits (0.35s apart)"))
                 Text(String(format: "%.2f s", displayedTime)).foregroundStyle(StudioStyle.accent).monospacedDigit().fixedSize()
                 GlyphButton(icon:"stop.fill",hint:L("复位预览", "Reset Preview"),size:22) { model.stopSimulation(); playhead = 0 }
                 Spacer(minLength:0)
@@ -58,8 +91,8 @@ struct GameMotionTimeline: View {
                 }.font(.caption).foregroundStyle(.secondary).layoutPriority(-1)
             }.font(.system(size: 12)).padding(.horizontal, 16).frame(height: 34)
             Divider()
-            if actions.isEmpty {
-                Text(model.gameObjectID == nil ? L("选择对象以查看事件时间轴", "Select an object to see its event timeline") : L("在事件面板中添加动作", "Add an action in Events")).font(.system(size: 12)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+            if actions.isEmpty && eventSoundInfo == nil {
+                Text(!scopeAll && model.gameObjectID == nil ? L("选择对象以查看事件时间轴", "Select an object to see its event timeline") : L("在事件面板中添加动作", "Add an action in Events")).font(.system(size: 12)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 GeometryReader { geo in
                     let labelWidth: CGFloat = min(168,max(104,geo.size.width*0.27))
@@ -71,6 +104,12 @@ struct GameMotionTimeline: View {
                         }.frame(height: 24)
                         ScrollView(.vertical) {
                             LazyVStack(spacing: 2) {
+                                if let sound = eventSoundInfo {
+                                    HStack(spacing: 0) {
+                                        soundLabel(sound).frame(width: labelWidth - 8).padding(.trailing, 8)
+                                        soundTrack(sound, width: width)
+                                    }.frame(height: 24)
+                                }
                                 ForEach(actions) { action in
                                     HStack(spacing: 0) {
                                         label(action).frame(width:labelWidth-8).padding(.trailing,8)
@@ -105,6 +144,40 @@ struct GameMotionTimeline: View {
             .accessibilityValue(String(format:"%.2f s", displayedTime))
             .accessibilityAdjustableAction { stepPreview($0 == .increment ? 1 : -1) }
             .help(L("单击或拖动，静音定位预览时间。左右方向键微调。", "Click or drag to scrub silently. Use the arrow keys for fine adjustments."))
+    }
+    private func soundLabel(_ sound: (name: String, isCustom: Bool)) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: model.silent ? "speaker.slash" : "speaker.wave.2.fill")
+                .font(.system(size: 9))
+                .foregroundStyle(model.silent ? Color.secondary : StudioStyle.amber)
+            Text(sound.name)
+                .lineLimit(1).truncationMode(.middle)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 10.5))
+        .padding(.horizontal, 4)
+        .frame(maxHeight: .infinity)
+        .help(L("事件音效（只读指示）", "Event sound (read-only indicator)") + " · " + sound.name)
+    }
+    private func soundTrack(_ sound: (name: String, isCustom: Bool), width: CGFloat) -> some View {
+        let markerWidth = max(18, min(width, width * 0.16 / span))
+        return ZStack(alignment: .leading) {
+            Path { p in
+                for i in 0...5 { let x = width*Double(i)/5; p.move(to: CGPoint(x:x,y:0)); p.addLine(to: CGPoint(x:x,y:24)) }
+            }.stroke(Color.secondary.opacity(0.12), lineWidth: 0.5)
+            HStack(spacing: 4) {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(StudioStyle.amber.opacity(model.silent ? 0.10 : 0.25))
+                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(StudioStyle.amber.opacity(model.silent ? 0.3 : 0.65), lineWidth: 1))
+                    .frame(width: markerWidth, height: 15)
+                Text(model.silent ? L("静音", "Muted") : L("只读音效", "Sound"))
+                    .font(.system(size: 9.5))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Rectangle().fill(Color.red.opacity(0.8)).frame(width: 1, height: 24).offset(x: width*min(1,displayedTime/span)).allowsHitTesting(false)
+        }.frame(width: width, height: 24).clipped()
     }
     private func stepPreview(_ direction: Double) {
         playhead = min(span, max(0, displayedTime + direction * 0.01))

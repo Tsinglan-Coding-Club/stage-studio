@@ -1,18 +1,20 @@
 # Set clap judgement rules
 
-Adjust the hit window, mistake limit, and minimum accuracy, then use a short keyboard exercise to compare hits, misses, and extra input.
+Configure the timing hit window, per-player mistake limit, and passing accuracy threshold, then run a short four-bar keyboard drill to see exactly how Stage Studio scores hits, misses, extra presses, and timing offsets.
 
-## Prepare four bars
+## Set up a four-bar judgement drill
 
-1. Enter the game workspace, open **Game** → **Parts…**, and find **Players & Rules** in the rules inspector.
-2. Set **Round Length (bars)** to 4 and **Hit Window (±ms)** to 100 for this exercise.
-3. Check **Mistake Limit**. Zero removes the limit. Reaching a nonzero limit ends that player’s round.
-4. Review **Min. Accuracy (0–1)** and **Win Rule**, apply the draft, and playtest the slide.
+1. Enter the game workspace, open **Game → Parts…**, and locate **Players & Rules** in the rules inspector.
+2. Set **Round Length (bars)** to `4` and **Hit Window (±ms)** to `100` so claps landing within 100 milliseconds before or after a beat count as hits during this quick test.
+3. Review **Mistake Limit**: `0` allows unlimited mistakes, whereas a nonzero limit enables single-player elimination—if one player reaches that mistake count, only their own judgement ends for the round while the music and all other players keep going.
+4. Check **Min. Accuracy (0–1)** and **Win Rule**, apply your draft changes to the game slide, and launch a slide playtest.
 
-## Read one judgement
+## Understand how each press is matched and scored
 
-A press matches one nearest attack, choosing the earlier target on a tie. Repeating an already hit target does not redirect the press to another note. Two eighth-note attacks need two presses. Tied continuations and rests need no extra clap. Each quarter-note beat can add at most one mistake, while individual note results remain recorded.
+Every clap press matches at most one nearest target attack inside the hit window, breaking exact ties in favor of the earlier note—and pressing a second time near an already-hit note never steals credit for a later note. Two consecutive eighth-note attacks require two distinct presses, while tied continuations and rests require no extra clap. Overall accuracy equals hits divided by `(hits + quarter-note beats containing errors)`: even several stray claps within the same quarter-note beat add at most one error beat to the accuracy denominator, while per-note results remain recorded individually.
 
-## Correct a consistent offset
+## Fix consistent early or late timing offsets
 
-Accuracy is hits divided by hits plus beats with errors. The window controls tolerance. Input Offset corrects input time, and Beat Offset moves chart beats. Check the first beat and tempo before changing offsets. Inspect the additional device offset shown in the editor. Undo unwanted changes with `⌘Z`. Keyboard practice does not calibrate physical equipment.
+Widening the hit window only increases forgiveness—it does not fix a consistent directional lag. Whenever claps register systematically late or early, verify the backing track’s first beat and tempo first, then inspect Input Offset (which shifts incoming input timestamps) alongside the additional local device offset shown in the editor; reserve Beat Offset for deliberately shifting the chart’s target beats themselves.
+
+> Press `⌘Z` anytime to undo a rule or offset adjustment. Remember that desktop keyboard practice only verifies rule logic—always calibrate with your actual physical stage sensors and sound system on site.

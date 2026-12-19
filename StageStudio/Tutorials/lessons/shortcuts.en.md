@@ -1,30 +1,30 @@
 # Find a shortcut by task
 
-Keys change meaning between the canvas, the score and the console. Check which view has focus first. The symbols ⌘, ⇧ and ⌥ mean Command, Shift and Option.
+Several keys perform different jobs depending on whether you are editing the slide canvas, writing notation, or running the Show Console, so always check which tab and control have focus first (`⌘` is Command, `⇧` is Shift, and `⌥` is Option).
 
 ## Documents and tabs
 
-- `⌘N` starts a new show. `⌘O` opens one or more files.
-- `⇧⌘[` and `⇧⌘]` switch tabs without discarding drafts.
-- `⌘S` saves and `⇧⌘S` saves a copy. In a tool tab both commands apply that draft first.
-- `⌘W` closes the active tab. `⇧⌘W` closes the window. Read the document name at each prompt.
+- Press `⌘N` to create a new show, or `⌘O` to select and open one or more project files.
+- Press `⇧⌘[` and `⇧⌘]` to cycle left and right through open tabs without losing unapplied tool drafts.
+- Press `⌘S` to save or `⇧⌘S` to save a copy; when pressed inside a tool tab, both commands validate and apply that draft first before saving the file.
+- Press `⌘W` to close the current tab or `⇧⌘W` to close the entire window, checking the project title carefully at any save prompt.
 
-## Authoring
+## Slide authoring and layout
 
-- `⇧⌘P` finds a command or slide. Choose a result with `↑` or `↓` and press `↩`.
-- `⇧⌘M` adds a slide, `⇧⌘G` inserts a game, `⇧⌘T` inserts text and `⇧⌘L` opens the asset library.
-- `⌥⌘T` opens transitions. Hold `⇧` while dragging an image corner to keep its current proportions.
-- `⌘Z` undoes an edit and `⇧⌘Z` redoes it. Check which text, object or slide is selected.
+- Press `⇧⌘P` to search commands or jump to a slide, highlight a match with `↑` or `↓`, and press `↩` to run it.
+- Press `⇧⌘M` to add a slide, `⇧⌘G` to insert a game slide, `⇧⌘T` to add a text box, and `⇧⌘L` to open the asset library.
+- Press `⌥⌘T` to browse transitions, and hold `⇧` while dragging an image corner handle to lock its current aspect ratio.
+- Press `⌘Z` to undo and `⇧⌘Z` to redo, glancing first at whether text, a canvas object, or a slide thumbnail is active.
 
-## Clap notation
+## Clap and melody notation
 
-Click the score. Press `N` to toggle input. Keys `1–7` choose durations from a sixty-fourth to a whole note. Use `5` for a quarter, `A–G` to write notes, `0` for a rest and `.` to toggle a dot. In the score tab, `⌘↩` applies the draft.
+Click inside the score canvas first to focus it: press `N` to toggle note-input mode, press `1–7` to pick note durations from a sixty-fourth note up to a whole note (`5` selects a quarter note), press `A–G` to enter pitches, press `0` for a rest, press `.` to toggle a dot, and press `⌘↩` inside the score tab to apply your draft back to the game slide.
 
-## Preview and playback
+## Preview, rehearsal, and live show
 
-- On a document tab, press `⌘↩` to preview or `⌥⌘R` to rehearse from the slide.
-- After checking preflight and output, use `⌥⌘↩` to present from here or `⇧⌘↩` to start at the beginning.
-- On the console, `→` and `←` navigate slides, `N` advances animation, `P` pauses or resumes and `B` toggles blackout.
-- With keyboard input enabled, `J`, `K` and `L` control players A, B and C. `R` replays the slide. `Esc` requests an exit.
+- From a document tab, press `⌘↩` to preview the active slide or `⌥⌘R` to rehearse locally from that slide.
+- Once preflight checks and external displays are verified, press `⌥⌘↩` to present live from the current slide or `⇧⌘↩` to present from slide 01.
+- Inside the Show Console, press `→` and `←` to step forward or back through slides, `N` to trigger the next build animation, `P` to pause or resume playback, and `B` to black out or restore the audience screen.
+- Whenever keyboard game input is active, `J`, `K`, and `L` trigger claps for Players A, B, and C, `R` restarts the whole game slide, and `Esc` requests an exit back to the editor.
 
-> Finish editing text or close the active dialog if keys do not respond. The app also lists shortcuts under **Help → Keyboard Shortcuts**.
+> If a single-key shortcut seems unresponsive, finish active text editing or close any open dialog box first; you can also review the complete reference inside the app anytime via **Help → Keyboard Shortcuts**.

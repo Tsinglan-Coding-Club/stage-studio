@@ -48,6 +48,7 @@ enum StudioTutorials {
             case .animationTrigger: return .triggers
             case .workspaceLayouts: return .layouts
             case .beatAnalysis: return .beats
+            case .postShowSummary: return .judgement
             }
         }
         if let gameLibrary = model.libraryMode { return gameLibrary ? .templates : .slideLibrary }
@@ -68,6 +69,7 @@ enum StudioTutorials {
         case .image: return .resize
         case .video: return .video
         case .music, .sound: return .audio
+        case .visualizer: return .audio
         case .game: return .game
         case nil:
             if model.page.game != nil { return .game }

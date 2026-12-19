@@ -25,17 +25,34 @@ struct OperatorConsole: View {
         GeometryReader { proxy in
             let l = PresenterLayout(width: proxy.size.width, height: proxy.size.height)
             VStack(spacing: 0) {
+                if player.blackout {
+                    HStack(spacing: 8) {
+                        Image(systemName: "rectangle.slash.fill")
+                        Text(L("观众屏已遮幕 — 音画与计时仍在运行", "AUDIENCE BLACKOUT ACTIVE — Playback and timing continue"))
+                            .font(.system(size: l.textSize, weight: .bold))
+                        Spacer()
+                        Button(L("解除遮幕 (B)", "End Blackout (B)")) { player.toggleBlackout(soft: false) }
+                            .buttonStyle(.plain)
+                            .font(.system(size: l.smallSize, weight: .semibold))
+                            .padding(.horizontal, 10).padding(.vertical, 3)
+                            .background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 4))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, l.margin)
+                    .frame(height: 30)
+                    .background(Color(hex: "#B52825"))
+                }
                 toolbar(l)
                 PresenterStyle.rule
                 HStack(alignment: .top, spacing: 0) {
                     PresenterRail(model: model, player: player, selection: $jumpTarget, layout: l)
-                        .frame(width: l.railWidth, height: l.bodyHeight)
+                        .frame(width: l.railWidth, height: max(0, l.bodyHeight - (player.blackout ? 30 : 0)))
                     PresenterStyle.divider
-                    current(l)
+                    current(l, heightAdjust: player.blackout ? 30 : 0)
                     PresenterStyle.divider
                     PresenterUpcoming(model: model, player: player, layout: l, showOutput: $showOutput)
-                        .frame(width: l.rightWidth, height: l.bodyHeight)
-                }.frame(height: l.bodyHeight)
+                        .frame(width: l.rightWidth, height: max(0, l.bodyHeight - (player.blackout ? 30 : 0)))
+                }.frame(height: max(0, l.bodyHeight - (player.blackout ? 30 : 0)))
                 PresenterStyle.rule
                 PresenterLiveControls(model: model, player: player, layout: l)
                     .frame(height: l.devices).background(PresenterStyle.surface)
@@ -49,6 +66,9 @@ struct OperatorConsole: View {
             .onAppear { timer.attach(elapsed: player.time, paused: player.paused, now: now) }
             .onChange(of: player.paused) { _, value in timer.update(paused: value, now: now) }
             .onChange(of: player.generation) { _, _ in jumpTarget = nil; confirmStop = false }
+            .onChange(of: model.consoleLocked) { _, locked in
+                if locked { showOutput = false; jumpTarget = nil }
+            }
             .confirmationDialog(L("中止本轮游戏？", "Abort this round?"), isPresented: $confirmStop, titleVisibility: .visible) {
                 Button(L("中止本轮", "Abort Round"), role: .destructive) { player.abort() }
                 Button(L("取消", "Cancel"), role: .cancel) {}
@@ -68,16 +88,38 @@ struct OperatorConsole: View {
             Spacer(minLength: 6)
             Group {
                 if model.rehearsal || player.silent {
-                    Label(player.silent ? L("无声排练", "Silent Rehearsal") : L("排练", "Rehearsal"), systemImage: player.silent ? "speaker.slash.fill" : "play.rectangle")
-                        .foregroundStyle(PresenterStyle.caution)
+                    Label(player.silent ? L("无声排练", "Silent Rehearsal") : L("排练模式", "Rehearsal"),
+                          systemImage: player.silent ? "speaker.slash.fill" : "play.rectangle.fill")
+                        .font(.system(size: l.smallSize, weight: .bold))
+                        .foregroundStyle(player.silent ? Color(hex: "#18140C") : PresenterStyle.caution)
+                        .padding(.horizontal, 9).padding(.vertical, 4)
+                        .background(player.silent ? PresenterStyle.caution : PresenterStyle.caution.opacity(0.18),
+                                    in: Capsule())
                 }
+                Button {
+                    model.consoleLocked.toggle()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: model.consoleLocked ? "lock.fill" : "lock.open")
+                        if !l.compact {
+                            Text(model.consoleLocked ? L("已锁定", "Locked") : L("锁定控制台", "Lock Console"))
+                        }
+                    }
+                    .foregroundStyle(model.consoleLocked ? Color(hex: "#18140C") : PresenterStyle.secondary)
+                    .padding(.horizontal, 8).frame(height: 26)
+                    .background(model.consoleLocked ? PresenterStyle.caution : Color.white.opacity(0.08),
+                                in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut("l", modifiers: [.control, .command])
+                .help(L("锁定误触操作（结束放映、跳页、显示器设置、重播）  ⌃⌘L", "Lock risky controls (End Show, jumps, Displays, Replay)  ⌃⌘L"))
                 Button { showOutput.toggle() } label: {
                     HStack(spacing: 7) {
                         Image(systemName: model.outputLocked ? "exclamationmark.triangle.fill" : "display")
                         Text(output.title)
                         Image(systemName: "chevron.down").font(.system(size: 10, weight: .medium))
-                    }.foregroundStyle(output.color).frame(height: 30).contentShape(Rectangle())
-                }.buttonStyle(.plain).help(L("配置观众显示器与输出画幅", "Choose the audience display and aspect ratio"))
+                    }.foregroundStyle(model.consoleLocked ? PresenterStyle.secondary.opacity(0.5) : output.color).frame(height: 30).contentShape(Rectangle())
+                }.buttonStyle(.plain).disabled(model.consoleLocked).help(L("配置观众显示器与输出画幅", "Choose the audience display and aspect ratio"))
                     .popover(isPresented: $showOutput, arrowEdge: .bottom) {
                         PresenterDisplays(model: model, player: player).environment(\.colorScheme, .dark)
                     }
@@ -102,7 +144,8 @@ struct OperatorConsole: View {
                     model.requestPlaybackExit()
                 } label: {
                     Label(L("结束放映", "End Show"), systemImage: "xmark.circle").frame(height: 30).contentShape(Rectangle())
-                }.buttonStyle(.plain).help(L("返回编辑器  Esc", "Return to the editor  Esc"))
+                        .foregroundStyle(model.consoleLocked ? PresenterStyle.secondary.opacity(0.45) : .white)
+                }.buttonStyle(.plain).disabled(model.consoleLocked).help(model.consoleLocked ? L("请先解锁控制台 (⌃⌘L)", "Unlock the console first (⌃⌘L)") : L("返回编辑器  Esc", "Return to the editor  Esc"))
             }.font(.system(size: l.smallSize, weight: .medium)).fixedSize(horizontal: true, vertical: false)
         }.padding(.horizontal, l.margin).frame(height: l.top).background(PresenterStyle.toolbar)
     }
@@ -130,7 +173,7 @@ struct OperatorConsole: View {
             }
     }
 
-    private func current(_ l: PresenterLayout) -> some View {
+    private func current(_ l: PresenterLayout, heightAdjust: CGFloat = 0) -> some View {
         let stateColor = player.error != nil ? PresenterStyle.alert : player.paused || player.awaitingMedia ? PresenterStyle.caution : PresenterStyle.live
         let stateName = player.error != nil ? L("播放中断", "Interrupted") : player.paused ? L("已暂停", "Paused") : player.awaitingMedia ? L("载入中", "Loading") : L("正在播放", "Playing")
         return VStack(alignment: .leading, spacing: 0) {
@@ -177,15 +220,18 @@ struct OperatorConsole: View {
                     PresenterStageCue(player: player, layout: l)
                 }
                 ScrollView {
-                Text(player.page.notes.isEmpty ? L("无演讲者备注", "No presenter notes") : player.page.notes)
-                    .foregroundStyle(player.page.notes.isEmpty ? PresenterStyle.secondary : .white)
-                    .font(.system(size: min(42, max(15, noteSize)))).lineSpacing(6)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    if player.page.notes.isEmpty {
+                        Text(L("无演讲者备注", "No presenter notes"))
+                            .foregroundStyle(PresenterStyle.secondary)
+                            .font(.system(size: min(42, max(15, noteSize)))).lineSpacing(6)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                    } else {
+                        PresenterNoteRichText(text: player.page.notes, fontSize: noteSize)
+                    }
                 }.id(player.page.id)
-            }.frame(height: max(0, l.notesHeight), alignment: .topLeading)
+            }.frame(height: max(0, l.notesHeight - heightAdjust), alignment: .topLeading)
         }.padding(.horizontal, l.margin).padding(.bottom, l.margin)
-            .frame(width: l.centerWidth, height: l.bodyHeight, alignment: .topLeading)
+            .frame(width: l.centerWidth, height: max(0, l.bodyHeight - heightAdjust), alignment: .topLeading)
     }
     private func transport(_ l: PresenterLayout) -> some View {
         let locked = model.outputLocked
@@ -218,7 +264,8 @@ struct OperatorConsole: View {
             Button { player.replayPage() } label: {
                 if l.condensedCommands { Text(L("整页重播", "Replay Slide")) }
                 else { Label(L("整页重播", "Replay Slide"), systemImage: "arrow.counterclockwise") }
-            }.help(L("从零重播本页，重置音乐与成绩  R", "Replay this slide from the start and reset music and scores  R"))
+            }.disabled(model.consoleLocked)
+                .help(model.consoleLocked ? L("请先解锁控制台 (⌃⌘L)", "Unlock the console first (⌃⌘L)") : L("从零重播本页，重置音乐与成绩  R", "Replay this slide from the start and reset music and scores  R"))
             if player.page.game != nil {
                 Button(L("中止本轮…", "Abort Round…")) { confirmStop = true }
                     .disabled(!player.canAbortRound)
@@ -231,11 +278,32 @@ struct OperatorConsole: View {
             }.buttonStyle(PresenterCommandStyle(layout: l, kind: player.backupVisible ? .active : .standard))
                 .disabled(locked || player.blackout)
                 .help(L("仅切换观众画面。没有指定备用图时输出黑场。", "Switch the audience display only. The screen goes black if no backup image is set."))
-            Button { player.toggleBlackout() } label: {
-                PresenterToggleLabel(title: L("紧急遮幕", "Blackout"), alternate: L("解除遮幕", "End Blackout"),
-                                     active: !locked && player.blackout, icon: !locked && player.blackout ? "rectangle" : "rectangle.slash")
-            }.buttonStyle(PresenterCommandStyle(layout: l, kind: player.blackout ? .active : .emergency))
-                .disabled(locked).help(L("切换观众屏遮幕，播放与音频保持不变  B", "Toggle blackout on the audience display without affecting playback or sound  B"))
+            HStack(spacing: 2) {
+                Button { player.toggleBlackout(soft: false) } label: {
+                    PresenterToggleLabel(title: L("紧急遮幕", "Blackout"), alternate: L("解除遮幕", "End Blackout"),
+                                         active: !locked && player.blackout, icon: !locked && player.blackout ? "rectangle" : "rectangle.slash")
+                }.buttonStyle(PresenterCommandStyle(layout: l, kind: player.blackout ? .active : .emergency))
+                    .disabled(locked).help(L("切换观众屏遮幕（硬切），播放与音频保持不变  B；柔和淡出 ⇧B", "Toggle blackout (instant cut) without affecting playback or sound  B; soft fade ⇧B"))
+                Menu {
+                    Button(player.blackout ? L("立即解除遮幕 (B)", "End Blackout Now (B)") : L("硬切遮幕 (B)", "Instant Blackout (B)")) {
+                        player.toggleBlackout(soft: false)
+                    }
+                    Button(player.blackout ? L("柔和淡入画面 0.35s (⇧B)", "Soft Fade In 0.35s (⇧B)") : L("柔和淡出遮幕 0.35s (⇧B)", "Soft Fade Out 0.35s (⇧B)")) {
+                        player.toggleBlackout(soft: true)
+                    }
+                } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 18, height: l.commandSize)
+                        .background((player.blackout ? Color(hex: "#66502D") : Color(hex: "#B53431")).opacity(locked ? 0.25 : 1),
+                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .disabled(locked)
+                .help(L("选择遮幕方式（硬切或柔和淡出）", "Choose blackout transition (instant or soft fade)"))
+            }
         }.buttonStyle(PresenterCommandStyle(layout: l)).padding(.horizontal, l.margin)
             .frame(height: l.controls).background(PresenterStyle.toolbar)
     }
@@ -323,31 +391,57 @@ private struct PresenterToggleLabel: View {
     }
 }
 
-/// 舞台提示仅出现在操作台；到点时保留本条，并显示下一条的剩余秒数。
+/// 舞台提示仅出现在操作台；预备期内显示倒计时与进度条，到点时绿色脉冲 1.2 秒。
 private struct PresenterStageCue: View {
     @ObservedObject var player: ShowPlayer
     let layout: PresenterLayout
     @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let cue = player.page.stageCueStatus(at: player.time)
-        let remaining = cue.remaining.map { String(format: "%.1f", max(0, $0)) + L(" 秒", " s") }
+        let maxLead = cue.nextGroup.map(\.leadTime).max() ?? 0
+        let sinceCurrent = cue.current.map { player.time - $0.time }
+        let justTriggered = sinceCurrent.map { $0 >= 0 && $0 < 1.2 } ?? false
+        let fraction: Double = {
+            guard cue.isWarning, let remaining = cue.remaining, maxLead > 0 else { return 0 }
+            return min(1, max(0, remaining / maxLead))
+        }()
+        let countdownText = cue.remaining.map { String(format: "-%.1fs", max(0, $0)) }
+        let backgroundColor: Color = justTriggered ? PresenterStyle.live.opacity(0.18)
+            : (cue.isWarning ? PresenterStyle.caution.opacity(0.14) : PresenterStyle.blue.opacity(0.11))
+        let pulsePhase = justTriggered && !reduceMotion ? 0.55 + 0.45 * abs(sin((sinceCurrent ?? 0) * .pi * 2.5)) : 1.0
         return Button { expanded.toggle() } label: {
             VStack(alignment: .leading, spacing: 4) {
                 if let label = cue.currentText {
-                    HStack {
-                        Text(L("提示", "Cue")).foregroundStyle(PresenterStyle.live).fontWeight(.semibold)
+                    HStack(spacing: 6) {
+                        if justTriggered {
+                            Circle().fill(PresenterStyle.live).frame(width: 7, height: 7).opacity(pulsePhase)
+                            Text(L("立即执行", "GO NOW")).foregroundStyle(PresenterStyle.live).fontWeight(.bold)
+                        } else {
+                            Text(L("提示", "Cue")).foregroundStyle(PresenterStyle.live).fontWeight(.semibold)
+                        }
                         Text(label).lineLimit(1)
                     }
                 }
                 if let next = cue.nextText {
-                    HStack {
-                        Text(remaining ?? "—").monospacedDigit().fontWeight(.medium)
+                    HStack(spacing: 6) {
+                        Text(countdownText ?? "—").monospacedDigit().fontWeight(.semibold)
                         Text(next).lineLimit(1)
                     }.foregroundStyle(cue.isWarning ? PresenterStyle.caution : PresenterStyle.secondary)
+                    if cue.isWarning && maxLead > 0 {
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(PresenterStyle.caution.opacity(0.22))
+                                Capsule().fill(PresenterStyle.caution)
+                                    .frame(width: max(2, geo.size.width * fraction))
+                            }
+                        }.frame(height: 4)
+                    }
                 }
             }.font(.system(size: layout.textSize)).frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 9).padding(.vertical, 5).contentShape(Rectangle())
-                .background((cue.isWarning ? PresenterStyle.caution : PresenterStyle.blue).opacity(0.11), in: RoundedRectangle(cornerRadius: 5))
+                .padding(.horizontal, 9).padding(.vertical, 6).contentShape(Rectangle())
+                .background(backgroundColor, in: RoundedRectangle(cornerRadius: 5))
+                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(justTriggered ? PresenterStyle.live.opacity(pulsePhase) : (cue.isWarning ? PresenterStyle.caution.opacity(0.5) : .clear), lineWidth: 1))
         }.buttonStyle(.plain).padding(.bottom, 5)
             .help([cue.currentText, cue.nextText].compactMap { $0 }.joined(separator: "\n"))
             .popover(isPresented: $expanded) {

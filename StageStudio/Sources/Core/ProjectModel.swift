@@ -52,7 +52,7 @@ struct StudioAsset: Codable, Equatable, Identifiable {
 }
 
 enum LayerKind: String, Codable, CaseIterable {
-    case text, image, video, music, sound, game
+    case text, image, video, music, sound, game, visualizer
     var title: String {
         switch self {
         case .text: return L("文字", "Text")
@@ -61,6 +61,7 @@ enum LayerKind: String, Codable, CaseIterable {
         case .music: return L("音乐", "Music")
         case .sound: return L("音效", "Sound")
         case .game: return L("游戏", "Game")
+        case .visualizer: return L("可视化", "Visualizer")
         }
     }
     var icon: String {
@@ -71,6 +72,7 @@ enum LayerKind: String, Codable, CaseIterable {
         case .music: return "music.note"
         case .sound: return "waveform"
         case .game: return "gamecontroller.fill"
+        case .visualizer: return "waveform.path.ecg"
         }
     }
     var isAudio: Bool { self == .music || self == .sound }
@@ -283,6 +285,12 @@ struct StageCrop: Codable, Equatable {
         left + right < 0.9999 && top + bottom < 0.9999
     }
 }
+struct LayerGroup: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var name: String
+    var collapsed = false
+}
+
 struct StageLayer: Codable, Equatable, Identifiable {
     var id = UUID()
     var kind: LayerKind
@@ -325,6 +333,8 @@ struct StageLayer: Codable, Equatable, Identifiable {
     var magicOriginID: UUID?
     var animationTrigger: AnimationTrigger?
     var beatMotion: BeatMotion?
+    var groupID: UUID?
+    var visualizer: VisualizerConfig?
     var continueAcrossPages: Bool {
         get { continueMusic ?? false }
         set { continueMusic = newValue }
@@ -410,6 +420,8 @@ struct StagePage: Codable, Equatable, Identifiable {
     var subtitleTrack: SubtitleTrack?
     var stageCues: [StageCue]?
     var difficultySet: DifficultySet?
+    var layerGroups: [LayerGroup]?
+    private var stageGroups: [LayerGroup]? { layerGroups }
     var assetIDs: Set<UUID> {
         Set(layers.compactMap(\.assetID)).union(game?.referencedAssets ?? [])
     }
@@ -423,14 +435,29 @@ struct StagePage: Codable, Equatable, Identifiable {
         copy.id = UUID()
         copy.copyCaptionTracks(standalone: false)
         let cueIDs = Dictionary(zip((stageCues ?? []).map(\.id), (copy.stageCues ?? []).map(\.id)), uniquingKeysWith: { a, _ in a })
+        var groupIDMap: [UUID: UUID] = [:]
+        if let groups = stageGroups {
+            copy.layerGroups = groups.map { group in
+                let newID = UUID()
+                groupIDMap[group.id] = newID
+                return LayerGroup(id: newID, name: group.name, collapsed: group.collapsed)
+            }
+        }
         copy.layers = layers.map { layer in
             var clone = layer.copied()
             clone.magicOriginID = layer.magicOriginID ?? layer.id
             clone.magicKey = layer.magicKey
+            if let gid = clone.groupID { clone.groupID = groupIDMap[gid] }
             if let cue = clone.animationTrigger?.cueID { clone.animationTrigger?.cueID = cueIDs[cue] ?? cue }
             if layer.id == advanceTrackID { copy.advanceTrackID = clone.id }
             if let id = clone.assetID { clone.assetID = assets[id] ?? id }
             return clone
+        }
+        let layerIDMap = Dictionary(zip(layers.map(\.id), copy.layers.map(\.id)), uniquingKeysWith: { a, _ in a })
+        for i in copy.layers.indices {
+            if let src = copy.layers[i].visualizer?.sourceTrackID, let mapped = layerIDMap[src] {
+                copy.layers[i].visualizer?.sourceTrackID = mapped
+            }
         }
         if var game = game {
             game.remapPrivateAssets(assets)
@@ -584,17 +611,26 @@ struct StageProject: Codable, Equatable, Identifiable {
                     try require(![ResultAction.retry, .retryRound].contains(policy.exhaustedAction), L("重试用尽后不能再次自动重试。", "The fallback action cannot trigger another automatic retry."))
                 }
             }
+            for group in page.layerGroups ?? [] {
+                try reserve(group.id)
+            }
+            let validGroupIDs = Set((page.layerGroups ?? []).map(\.id))
             for layer in page.layers {
                 try reserve(layer.id)
+                if let gid = layer.groupID {
+                    try require(validGroupIDs.contains(gid), L("图层引用了不存在的编组。", "Layer references a missing group."))
+                }
                 try require((-1...1).contains(layer.mix?.pan ?? 0) && (layer.musicBPM.map { (1...1000).contains($0) } ?? true),
                             L("声像或速度无效。", "Invalid pan or tempo."))
                 try require((layer.animationTrigger?.valid ?? true) && (layer.beatMotion?.valid ?? true),
                             L("动画触发或节拍设置无效。", "Invalid animation trigger or beat settings."))
+                try require(layer.visualizer?.valid ?? true,
+                            L("“\(layer.name)”可视化设置无效。", "Invalid visualizer settings for “\(layer.name)”."))
                 try require(layer.transform.valid && layer.crop.valid && (1...4096).contains(layer.fontSize), L("“\(layer.name)”尺寸或裁切无效。", "Invalid size or crop for “\(layer.name)”."))
                 try require((0...99999).contains(layer.loopCount) && [layer.loopStart, layer.loopEnd].compactMap { $0 }.allSatisfy { (0...86400).contains($0) }, L("“\(layer.name)”循环参数无效。", "Invalid loop settings for “\(layer.name)”."))
                 try require(layer.textDetails?.valid(for: layer.text) ?? true, L("“\(layer.name)”文字格式或选区无效。", "Invalid text formatting or range in “\(layer.name)”."))
                 try require([layer.start, layer.duration, layer.trimStart, layer.fadeIn, layer.fadeOut, layer.motionDuration].allSatisfy { (0...86400).contains($0) } && (0...1).contains(layer.volume), L("“\(layer.name)”时间或音量无效。", "Invalid timing or volume for “\(layer.name)”."))
-                try require(layer.assetID != nil || [.game, .text].contains(layer.kind), L("“\(layer.name)”没有文件。", "“\(layer.name)” has no file."))
+                try require(layer.assetID != nil || [.game, .text, .visualizer].contains(layer.kind), L("“\(layer.name)”没有文件。", "“\(layer.name)” has no file."))
                 for frame in layer.keyframes {
                     try reserve(frame.id)
                     try require((0...86400).contains(frame.time) && frame.transform.valid && frame.motionValid, L("关键帧无效。", "Invalid keyframe."))

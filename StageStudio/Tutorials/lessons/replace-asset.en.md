@@ -1,21 +1,23 @@
 # Find and replace asset references
 
-Inspect every use of an image or sound before replacing selected references. Practice changing one slide and checking another use of the original.
+When updated artwork or a revised sound effect arrives before rehearsal, you can inspect every place an asset is used and update only the slides you select while leaving other scenes untouched.
 
-## Locate an existing use
+## Locate every existing reference
 
 1. Press `⇧⌘L` to open **Asset Library**.
-2. Search by filename, slide or action, then select the asset.
-3. Inspect **References** and use a reference’s location control to return to its slide. Game sound references can also lead to associated actions.
-4. Reopen the library and inspect which references can be checked. Unlock protected content in the editor when an intended reference is unavailable.
+2. Search by filename, slide title, or action name, then click the asset you want to inspect.
+3. Look through **References** on the right and click a reference’s locate control to jump straight to its slide—game sound references can also jump directly to their associated actions.
+4. Reopen **Asset Library** and check which references have active checkboxes; if a reference cannot be checked, unlock its protected layer in the editor first.
 
-## Replace selected references
+## Replace only the selected uses
 
-1. Click **This Slide** to select editable uses on the current slide, or check individual references.
-2. Review the count in **Replace**, then choose **Replace from File…** or a compatible library asset.
-3. Locate the changed slide and inspect its composition or sound.
-4. Visit an unchecked reference and confirm that it still uses the original.
+1. Click **This Slide** to select all editable uses on your current slide, or tick individual references across the show.
+2. Verify the selected count in the **Replace** menu, then choose **Replace from File…** or pick a compatible asset already in the library.
+3. Jump to the updated slide to check how the new artwork sits on stage or how the new audio sounds.
+4. Visit one of the unchecked references to confirm that it still plays or displays the original asset.
 
-## Correct the scope
+## Fix the scope or handle game music
 
-The old asset remains in the library after replacement. Use **Undo** if you changed the wrong references, then select the intended scope again. Identical file contents do not need replacement. For music that needs score preservation, first beat alignment or replacement history, select its music layer and use the dedicated music replacement panel.
+Replacing references leaves the older asset safely in the library, and files with identical contents do not need replacing. When you need to swap a music track while preserving a clap score, aligning a new first beat, or tracking replacement history, select the music layer on the slide and use the dedicated music replacement panel instead.
+
+> If you accidentally replace the wrong references, click **Undo** immediately to restore them and tick only the intended scope.

@@ -92,19 +92,31 @@ private struct StudioTabBar: View {
             Line(vertical: true).frame(height: 19)
             ScrollViewReader { reader in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 3) {
+                    HStack(spacing: 4) {
                         ForEach(tabs.documents, id: \.documentID) { doc in
-                            tabButton(id: doc.documentID, title: tabs.title(for: doc),
-                                      detail: doc.fileURL?.path ?? doc.project.title,
-                                      icon: doc.project.kind == .game ? "gamecontroller" : "rectangle.on.rectangle",
-                                      dirty: doc.dirty, isTool: false)
-                            ForEach(tabs.tools.filter { $0.owner === doc }) { tool in
-                                tabButton(id: tool.id, title: tool.title, detail: tool.detail,
-                                          icon: tool.kind.icon, dirty: tool.dirty, isTool: true)
+                            let children = tabs.tools.filter { $0.owner === doc }
+                            let groupActive = tabs.document === doc
+                            HStack(spacing: 2) {
+                                tabButton(id: doc.documentID, title: tabs.title(for: doc),
+                                          detail: doc.fileURL?.path ?? doc.project.title,
+                                          icon: doc.project.kind == .game ? "gamecontroller" : "rectangle.on.rectangle",
+                                          dirty: doc.dirty, isTool: false, groupedChild: false)
+                                    .contextMenu { documentContextMenu(doc, children: children) }
+                                ForEach(children) { tool in
+                                    Rectangle().fill(StudioStyle.line.opacity(0.9)).frame(width: 1, height: 14)
+                                    tabButton(id: tool.id, title: tool.title, detail: tool.detail,
+                                              icon: tool.kind.icon, dirty: tool.dirty, isTool: true, groupedChild: true)
+                                        .contextMenu { toolContextMenu(tool) }
+                                }
                             }
-                            if doc !== tabs.documents.last { Line(vertical: true).frame(height: 16).padding(.horizontal, 3) }
+                            .padding(.horizontal, children.isEmpty ? 0 : 2)
+                            .padding(.vertical, 1)
+                            .background(children.isEmpty ? Color.clear : (groupActive ? StudioStyle.accent.opacity(0.06) : StudioStyle.panel.opacity(0.5)),
+                                        in: RoundedRectangle(cornerRadius: 7))
+                            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(children.isEmpty ? .clear : StudioStyle.line.opacity(0.75)))
+                            if doc !== tabs.documents.last { Line(vertical: true).frame(height: 16).padding(.horizontal, 2) }
                         }
-                    }.padding(.horizontal, 5)
+                    }.padding(.horizontal, 4)
                 }
                 .onAppear { reader.scrollTo(tabs.selectedID) }
                 .onChange(of: tabs.selectedID) { _, id in reader.scrollTo(id) }
@@ -116,32 +128,60 @@ private struct StudioTabBar: View {
         }.frame(height: 37).background(StudioStyle.base)
     }
     private func tabButton(id: UUID, title: String, detail: String, icon: String,
-                           dirty: Bool, isTool: Bool) -> some View {
+                           dirty: Bool, isTool: Bool, groupedChild: Bool = false) -> some View {
         let active = id == tabs.selectedID
         let progress = dirty ? (isTool ? L("未应用的草稿", "Unapplied draft") : L("未保存", "Unsaved")) : ""
         let full = title + (dirty ? " · " + progress : "")
+        let height: CGFloat = groupedChild ? 26 : 29
         return HStack(spacing: 0) {
             Button { tabs.activate(id) } label: {
-                HStack(spacing: 7) {
-                    Image(systemName: icon).font(.system(size: 12, weight: .medium))
+                HStack(spacing: 6) {
+                    Image(systemName: icon).font(.system(size: groupedChild ? 11 : 12, weight: .medium))
                         .foregroundStyle(active ? StudioStyle.accent : StudioStyle.muted)
                     Text(verbatim: title).lineLimit(1).truncationMode(.middle)
-                        .font(.system(size: 12.5, weight: active ? .semibold : .regular))
+                        .font(.system(size: groupedChild ? 12 : 12.5, weight: active ? .semibold : .regular))
                         .foregroundStyle(active ? StudioStyle.white : StudioStyle.muted)
-                    if dirty { Circle().fill(StudioStyle.accent).frame(width: 6, height: 6) }
-                }.padding(.leading, 11).padding(.trailing, 6)
-                    .frame(minWidth: 95, maxWidth: 214, minHeight: 29, maxHeight: 29, alignment: .leading)
+                    if dirty {
+                        if isTool {
+                            Circle().strokeBorder(StudioStyle.accent, lineWidth: 1.5).frame(width: 7, height: 7)
+                                .help(L("工具草稿尚未应用到来源页", "Tool draft not yet applied to source slide"))
+                        } else {
+                            Circle().fill(StudioStyle.amber).frame(width: 6, height: 6)
+                                .help(L("文稿有未保存的更改", "Document has unsaved changes"))
+                        }
+                    }
+                }.padding(.leading, groupedChild ? 8 : 11).padding(.trailing, 5)
+                    .frame(minWidth: groupedChild ? 88 : 95, maxWidth: 214, minHeight: height, maxHeight: height, alignment: .leading)
                     .contentShape(Rectangle())
             }.buttonStyle(.plain).help(full + "\n" + detail).accessibilityLabel(full)
                 .accessibilityAddTraits(active ? .isSelected : [])
             Button { tabs.close(id) } label: {
                 Image(systemName: "xmark").font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(StudioStyle.muted).frame(width: 26, height: 29).contentShape(Rectangle())
+                    .foregroundStyle(StudioStyle.muted).frame(width: 24, height: height).contentShape(Rectangle())
             }.buttonStyle(.plain).studioRowHover(radius: 5)
                 .help(L("关闭“\(title)”", "Close “\(title)”"))
                 .accessibilityLabel(L("关闭“\(title)”", "Close “\(title)”"))
         }.background(active ? StudioStyle.surface : Color.clear, in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(active ? StudioStyle.line : .clear))
             .studioRowHover().studioPointer(.pointingHand).id(id)
+    }
+    @ViewBuilder private func documentContextMenu(_ doc: EditorStore, children: [StudioToolTab]) -> some View {
+        Button(L("保存", "Save")) { tabs.activate(doc.documentID); _ = doc.requestSave() }
+        if let url = doc.fileURL {
+            Button(L("在访达中显示", "Reveal in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        }
+        Divider()
+        Button(L("关闭此工程所有已应用工具", "Close Applied Tools")) { tabs.closeAppliedTools(for: doc) }
+            .disabled(!children.contains(where: { !$0.dirty }))
+        Button(L("关闭其他文稿", "Close Other Documents")) { tabs.closeOtherDocuments(keeping: doc) }
+            .disabled(tabs.documents.count <= 1)
+        Divider()
+        Button(L("关闭标签页", "Close Tab")) { tabs.close(doc.documentID) }
+    }
+    @ViewBuilder private func toolContextMenu(_ tool: StudioToolTab) -> some View {
+        Button(L("应用草稿到来源页", "Apply Draft to Source Slide")) { tabs.applyFromMenu(tool) }
+        Button(L("定位到来源页面", "Reveal Source Slide")) { tabs.locateSource(for: tool) }
+        Divider()
+        Button(L("关闭此标签", "Close Tab")) { tabs.close(tool.id) }
     }
 }

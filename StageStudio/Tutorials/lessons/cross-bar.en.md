@@ -1,23 +1,23 @@
 # Write across a barline
 
-Start a half note on beat four of a 4/4 bar. Check how the score represents the note on both sides of the barline and why a player claps just once.
+In this lesson, you will start a half note on beat four of a 4/4 measure, see how Stage Studio splits and ties it across the barline, and understand why the player only claps once.
 
-## Start on the last beat
+## Start a long note on the last beat
 
-1. Working in a copy of a show, open **Rhythm & Score → Clap Parts** on a game slide. Choose a player with an independent phrase and a bar in 4/4.
-2. Select the note on beat four and press `N`. If there is no note to select, enable **Input**, choose the duration, then click beat four to write directly.
-3. Choose `1/2` at the top or press `6`. Clear rests and dots. For keyboard entry, press `C` at the blue cursor.
+1. Working in a copy of your show, select a game slide and open **Rhythm & Score → Clap Parts**, then pick a player with an independent phrase and select a 4/4 bar.
+2. Click the note on beat four and press `N` to place the blue cursor there; if beat four has no note yet, turn on **Input**, choose your duration first, and click beat four directly on the staff.
+3. Select `1/2` in the top palette (or press `6`), make sure both rest and dot options are turned off, and press `C` to write a half note at the blue cursor.
 
-## Inspect both bars
+## Understand tied segments and single claps
 
-The last beat of this bar and the first beat of the next each hold one beat of the new note. A tie joins them. The player claps at the first onset only. The cursor reaches beat two of the next bar. At the end of a part, the editor creates the next bar and fills its unused beats with rests.
+Look at both sides of the barline: beat four of the first bar and beat one of the next bar now hold one quarter note each, joined by a curved tie, while the blue cursor advances to beat two of the next bar. Because a tie sustains a single continuous sound across the barline rather than starting a fresh attack, the player claps only once on beat four and holds through the downbeat. If you write past the final bar of a part, Stage Studio automatically adds a new bar and pads its remaining beats with rests.
 
-Undo with `⌘Z` and try an eighth note. When a short note overwrites a longer one, unused time at the end becomes a rest. Later onsets keep their positions. The old continuation cannot become an extra clap on the next downbeat.
+Press `⌘Z` to undo, then try overwriting a cross-bar note with a shorter eighth note: any leftover time from the old long note turns cleanly into rests while later notes stay on their original beats, so the leftover tail never turns into an unwanted extra clap on the next downbeat.
 
-Exit Input and select one segment of the tie. Up and Down change the pitch of the connected segments together. Pressing `Delete` turns that segment and the rest of the tied tail into rests. The earlier part still sounds up to the deletion point.
+Press `N` to leave **Input** mode and click either segment of a tied note: pressing the Up or Down Arrow key moves the pitch of all connected segments together, while pressing `Delete` turns the selected segment (and any tied continuation after it) into rests while keeping the earlier attack intact up to that point.
 
-## Resolve a rejected edit
+## Fix overfull bars or rejected edits
 
-**Append** can overfill a bar. Undo the addition or select the extra note and press `Delete` before writing again. If the remaining time cannot be written exactly with the available durations, the original part stays intact. Try another starting beat or duration.
+Using **Append** can push a bar past four beats; if that happens, press `⌘Z` to undo or select the extra note and press `Delete` before writing with the blue cursor. If a duration cannot be represented exactingly by standard note values across the remaining beats, Stage Studio leaves the existing score untouched so you can try a cleaner starting beat or note value.
 
-> Test the clap prompts across the barline before choosing **Apply to Game Slide**.
+> Preview or playtest across the barline to confirm the single clap prompt feels natural, then click **Apply to Game Slide** (`⌘↩`) to save your changes.

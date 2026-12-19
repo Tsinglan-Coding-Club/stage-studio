@@ -1,20 +1,22 @@
 # Play a movie with its soundtrack
 
-Add a movie to a regular slide, choose its timing and source position, then rehearse to check the picture and original soundtrack together.
+Place a movie onto a regular slide, choose both when it enters on the slide and where playback starts inside the video file, and rehearse live to verify picture and soundtrack together.
 
-## Insert and time the movie
+## Insert, frame, and time the movie
 
-1. Select a regular slide and drop a movie onto the stage, or use **Add to Slide** in the asset library.
-2. Select the movie layer and open **Timing**.
-3. For practice, set **Start** to 2 seconds, **Media In** to 5 seconds and **Duration** to 8 seconds. Playback begins two seconds into the slide, using the movie from its fifth second.
-4. Double-click the movie to crop it, or use **Fit Stage** to adjust its stage coverage.
+1. Select a regular slide and drag a movie onto the stage, or select it in the asset library and click **Add to Slide**.
+2. Keep the movie layer selected and find **Timing** in the inspector to view **Start**, **Media In**, and **Duration**.
+3. Separate slide timing from video source position: for practice, set **Start** to 2 seconds, **Media In** to 5 seconds, and **Duration** to 8 seconds—two seconds after the slide opens, the movie appears and plays for eight seconds starting from the video file’s own five-second mark.
+4. Double-click the movie on the canvas to crop unwanted edges, or click **Fit Stage** to cover the stage cleanly.
 
-## Check the soundtrack
+## Balance the soundtrack and rehearse
 
-Set volume and fades under **Playback & Audio**. Open **Production → Audio Mixer…** to mute the movie channel temporarily and compare it with other music. Hidden movies and movies without audio do not contribute an audible soundtrack.
+1. Under **Playback & Audio**, adjust the movie’s volume and add gentle fades so its audio enters and exits smoothly.
+2. Choose **Production → Audio Mixer…** whenever you want to mute the movie channel temporarily and compare it against background music; keep in mind that hidden movie layers and silent video files contribute no audible soundtrack.
+3. Press `⌥⌘R` to rehearse from this slide and check the starting frame, ending cut, and live sound together, since a static canvas preview or poster frame cannot confirm real playback.
 
-Press `⌥⌘R` to rehearse from this slide. Check the source position, ending and sound together. A still or poster preview cannot confirm actual playback.
+## Troubleshoot missing sound or framing
 
-## Correct a problem
+If you hear no audio during rehearsal, first confirm that the video file itself contains an audio track, then check layer visibility along with **Mute**, **Solo**, and **Master** in the mixer. If a soundtrack cannot be decoded, re-export the movie with standard AAC or PCM audio and import it again.
 
-If sound is missing, inspect the source audio, layer visibility, Mute, Solo and Master settings. If the soundtrack cannot be decoded, export the movie again with AAC or PCM audio. Use **Reset Crop** for a mistaken crop or `⌘Z` for an unwanted timing change. Save with `⌘S`.
+> Click **Reset Crop** to undo a framing mistake or press `⌘Z` to revert a timing edit, then press `⌘S` to save once playback feels right.

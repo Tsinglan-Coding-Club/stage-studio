@@ -262,6 +262,7 @@ final class StageCanvasView: PointerTrackingView {
                     case .text: return L("拖动移动文字框，双击编辑文字", "Drag to move the text box or double-click to edit")
                     case .image, .video: return L("拖动移动「\(name)」，双击裁切", "Drag “\(name)” to move or double-click to crop")
                     case .game: return L("拖动移动「\(name)」，双击编辑游戏", "Drag “\(name)” to move or double-click to edit the game")
+                    case .visualizer: return L("拖动移动「\(name)」", "Drag “\(name)” to move")
                     default: return nil
                     }
                 }
@@ -298,6 +299,8 @@ final class StageCanvasView: PointerTrackingView {
     }
     private var marquee: Marquee?
     private var gesture: Gesture?
+    private var spacePanning = false
+    private var panStart: (window: CGPoint, scrollOrigin: CGPoint)?
     private var guidesX: [Double] = [], guidesY: [Double] = []
     private let handles: [CGPoint] = [CGPoint(x: -1, y: -1), CGPoint(x: 0, y: -1), CGPoint(x: 1, y: -1), CGPoint(x: 1, y: 0), CGPoint(x: 1, y: 1), CGPoint(x: 0, y: 1), CGPoint(x: -1, y: 1), CGPoint(x: -1, y: 0)]
     init(canvas: StageCanvas) { self.canvas = canvas; super.init(frame: .zero); setAccessibilityLabel(L("舞台画布", "Canvas")) }
@@ -350,7 +353,7 @@ final class StageCanvasView: PointerTrackingView {
             let full = StageRenderer.gameArea(size: t.rect.size, crop: layer.crop)
             return MediaCropGeometry.displayRect(source: source, full: full)
                 .contains(CGPoint(x: q.x+t.width/2, y: q.y+t.height/2))
-        case .text: return true
+        case .text, .visualizer: return true
         case .music, .sound: return false
         }
     }
@@ -429,8 +432,38 @@ final class StageCanvasView: PointerTrackingView {
         let local = convert(point, from: superview)
         return hit(local, modifiers: [])?.mode == .nativeText ? host.input : self
     }
+    private func drawMotionPath(for layer: StageLayer, in c: CGContext) {
+        let frames = layer.keyframes.sorted { $0.time < $1.time }
+        let points = [CGPoint(x: layer.transform.x, y: layer.transform.y)] + frames.map { CGPoint(x: $0.transform.x, y: $0.transform.y) }
+        guard points.count >= 2 else { return }
+        let path = NSBezierPath()
+        path.move(to: points[0])
+        for i in 1..<points.count {
+            path.line(to: points[i])
+        }
+        c.saveGState()
+        accent.withAlphaComponent(0.75).setStroke()
+        c.setLineWidth(1.5 / scale)
+        c.setLineDash(phase: 0, lengths: [6 / scale, 4 / scale])
+        path.stroke()
+        c.setLineDash(phase: 0, lengths: [])
+        let radius = 4.5 / scale
+        for frame in frames {
+            let p = CGPoint(x: frame.transform.x, y: frame.transform.y)
+            let diamond = NSBezierPath()
+            diamond.move(to: CGPoint(x: p.x, y: p.y - radius))
+            diamond.line(to: CGPoint(x: p.x + radius, y: p.y))
+            diamond.line(to: CGPoint(x: p.x, y: p.y + radius))
+            diamond.line(to: CGPoint(x: p.x - radius, y: p.y))
+            diamond.close()
+            NSColor.white.setFill(); diamond.fill()
+            accent.setStroke(); diamond.lineWidth = 1.2 / scale; diamond.stroke()
+        }
+        c.restoreGState()
+    }
     override func pointer(at point: CGPoint, modifiers: NSEvent.ModifierFlags) -> StudioPointer? {
-        hit(point, modifiers: modifiers)?.pointer
+        if spacePanning { return panStart == nil ? .openHand : .closedHand }
+        return hit(point, modifiers: modifiers)?.pointer
     }
     override func hoverChanged(at point: CGPoint?, modifiers: NSEvent.ModifierFlags) -> StudioPointer? {
         hovered = point.flatMap { hit($0, modifiers: modifiers) }
@@ -510,6 +543,9 @@ final class StageCanvasView: PointerTrackingView {
             }
         }
         if let layer = selected {
+            if group == nil, layer.keyframes.count >= 2, !layer.kind.isAudio {
+                drawMotionPath(for: layer, in: c)
+            }
             let t = group.map(groupBox) ?? selectionPose(layer)
             c.translateBy(x: t.x, y: t.y); c.rotate(by: t.rotation * .pi / 180)
             accent.withAlphaComponent(layer.locked ? 0.45 : 0.9).setStroke()
@@ -546,8 +582,30 @@ final class StageCanvasView: PointerTrackingView {
     }
     override func mouseDown(with event: NSEvent) {
         guard canvas.interactive, maskEditor == nil else { return }
+        if spacePanning, let scroll = enclosingScrollView {
+            panStart = (event.locationInWindow, scroll.contentView.bounds.origin)
+            beginPointerDrag(.closedHand)
+            return
+        }
         if gesture != nil || marquee != nil { finishGesture() }
         let local = convert(event.locationInWindow, from: nil)
+        if event.clickCount == 1, let editor = canvas.editor, let layer = selected, layer.keyframes.count >= 2, !layer.kind.isAudio {
+            let p = design(local)
+            let radius = 8 / scale
+            if let hitFrame = layer.keyframes.first(where: { hypot($0.transform.x - p.x, $0.transform.y - p.y) <= radius }),
+               abs((layer.start + hitFrame.time) - editor.playhead) > 0.015 {
+                editor.playhead = layer.start + hitFrame.time
+                return
+            }
+        }
+        if event.clickCount == 2, let editor = canvas.editor, let layer = selected, layer.keyframes.count >= 2, MotionPathSheet.canEdit(layer), !layer.locked {
+            let p = design(local)
+            let radius = 9 / scale
+            if layer.keyframes.contains(where: { hypot($0.transform.x - p.x, $0.transform.y - p.y) <= radius }) {
+                ProductionTool.motionPath.perform(in: editor)
+                return
+            }
+        }
         let target = hit(local, modifiers: event.modifierFlags)
         if target?.mode == .nativeText { return }
         // 只有实际离开文字编辑区域的点击才结束原生输入法会话。
@@ -621,6 +679,17 @@ final class StageCanvasView: PointerTrackingView {
         needsDisplay = true
     }
     override func mouseDragged(with event: NSEvent) {
+        if let pan = panStart, let scroll = enclosingScrollView {
+            let dx = event.locationInWindow.x - pan.window.x
+            let dy = event.locationInWindow.y - pan.window.y
+            let doc = scroll.documentView?.bounds.size ?? .zero
+            let vis = scroll.contentView.bounds.size
+            let nx = max(0, min(max(0, doc.width - vis.width), pan.scrollOrigin.x - dx))
+            let ny = max(0, min(max(0, doc.height - vis.height), pan.scrollOrigin.y + (scroll.documentView?.isFlipped == true ? dy : -dy)))
+            scroll.contentView.scroll(to: CGPoint(x: nx, y: ny))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            return
+        }
         if marquee != nil { updateMarquee(event); return }
         guard canvas.interactive, var g = gesture else { return }
         guard isCurrent(g) else { discardGesture(); endPointerDrag(with: event); return }
@@ -757,9 +826,38 @@ final class StageCanvasView: PointerTrackingView {
               editor.inlineText == nil, editor.activeCrop == nil else { return }
         editor.selectAllLayers()
     }
-    override func mouseUp(with event: NSEvent) { finishGesture(with: event) }
+    override func mouseUp(with event: NSEvent) {
+        if panStart != nil {
+            panStart = nil
+            endPointerDrag(with: event)
+            refreshPointer()
+            return
+        }
+        finishGesture(with: event)
+    }
+    override func scrollWheel(with event: NSEvent) {
+        if event.modifierFlags.contains(.option), let editor = canvas.editor, abs(event.scrollingDeltaY) > 0.01 {
+            let step = event.scrollingDeltaY > 0 ? 0.08 : -0.08
+            editor.zoom = StageViewport.zoomLevel(editor.zoom + step)
+            return
+        }
+        super.scrollWheel(with: event)
+    }
+    override func keyUp(with event: NSEvent) {
+        if event.keyCode == 49 && spacePanning {
+            spacePanning = false
+            panStart = nil
+            refreshPointer()
+            return
+        }
+        super.keyUp(with: event)
+    }
     override func keyDown(with event: NSEvent) {
         guard canvas.interactive else { super.keyDown(with: event); return }
+        if event.keyCode == 49, canvas.editor?.inlineText == nil, canvas.editor?.activeCrop == nil, gesture == nil, marquee == nil {
+            if !spacePanning { spacePanning = true; refreshPointer() }
+            return
+        }
         if event.keyCode == 53 { cancelOperation(self); return }
         guard gesture == nil, marquee == nil else { return }
         if event.keyCode == 48 {

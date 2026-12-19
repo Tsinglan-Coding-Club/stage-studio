@@ -37,12 +37,20 @@ final class KeyboardRouter {
         let time = event.timestamp > 0 ? event.timestamp : ProcessInfo.processInfo.systemUptime
         let input = [49: 0, 0: 0, 38: 0, 40: 1, 37: 2]
         if event.type == .keyUp {
-            if input[code] != nil { _ = gate.update(key: code, down: false, time: time) }
+            if let index = input[code] {
+                _ = gate.update(key: code, down: false, time: time)
+                if model.hub?.allowsKeyboard(player: index) ?? true {
+                    model.hub?.recordKeyboard(player: index, down: false, time: time)
+                }
+            }
             return false
         }
         guard event.modifierFlags.intersection([.command, .option, .control]).isEmpty else { return false }
         if let index = input[code] {
-            if !event.isARepeat, gate.update(key: code, down: true, time: time), model.hub?.allowsKeyboard(player: index) ?? true { model.handlePress(index, time: time) }
+            if !event.isARepeat, gate.update(key: code, down: true, time: time), model.hub?.allowsKeyboard(player: index) ?? true {
+                model.hub?.recordKeyboard(player: index, down: true, time: time)
+                model.handlePress(index, time: time)
+            }
             return true
         }
         guard !event.isARepeat else { return [53, 35, 15, 11, 45, 123, 124, 36].contains(code) }
@@ -52,10 +60,15 @@ final class KeyboardRouter {
             else { model.requestPlaybackExit() }
         case 35: player.togglePause()
         case 45: player.advanceAnimation()
-        case 15: player.retry()
+        case 15:
+            if model.consoleLocked {
+                model.info = L("控制台已锁定，解锁后才能整页重播", "Unlock the console to replay this slide.")
+            } else {
+                player.retry()
+            }
         case 11 where player.mode == .show:
             if model.outputLocked { model.info = L("请先在控制台确认观众屏并恢复画面", "Restore the audience display from the console first.") }
-            else { player.toggleBlackout() }
+            else { player.toggleBlackout(soft: event.modifierFlags.contains(.shift)) }
         case 123 where player.mode == .show: player.back()
         case 124, 36, 76:
             if player.mode == .show { player.next() } else { return false }

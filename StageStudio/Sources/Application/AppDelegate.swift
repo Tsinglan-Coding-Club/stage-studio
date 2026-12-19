@@ -68,14 +68,22 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
         }
         else if model.recovery != nil { showRecovery() }
     }
+    private static let preferredAudioUIDKey = "StageStudio.preferredAudioUID.v1"
+
     private func configure(_ model: EditorStore) {
+        let settings = UserDefaults.standard
         if let tab = model.toolTab {
             model.report { tab.recovery = try ToolRecovery(owner: tab.owner, source: tab.source, kind: tab.kind, debounceInterval: 0.55) }
+            model.preferredAudioUID = self.model.preferredAudioUID
         } else {
             model.presentWelcomeRecovery = { [weak self] in self?.showRecovery(showEmpty: true) }
-            model.workspace.connect(to: model, defaults: .standard)
+            model.workspace.connect(to: model, defaults: settings)
             model.report { model.recovery = try EditorRecovery(editor: model) }
-            model.saveCalibration = { $0.save(to: .standard) }
+            model.saveCalibration = { $0.save(to: settings) }
+        }
+        model.savePreferredAudioUID = { value in
+            if let value, !value.isEmpty { settings.set(value, forKey: Self.preferredAudioUIDKey) }
+            else { settings.removeObject(forKey: Self.preferredAudioUIDKey) }
         }
         model.titleChanged = { [weak self] in self?.tabs.changed() }
         model.studioUI.languageChanged = { [weak self] in
@@ -107,6 +115,9 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
     private func activateTab() {
         keyboard.focus(focused)
         focused.hub = hub
+        if focused !== model {
+            focused.preferredAudioUID = model.preferredAudioUID
+        }
         focused.refreshInputs()
         // 旧菜单可能正在处理这次切换。下一轮事件再替换菜单，避免调用已释放的条目。
         DispatchQueue.main.async { [weak self] in
@@ -124,6 +135,12 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
         let settings = UserDefaults.standard
         model.localCalibration = LocalInputCalibration(defaults:settings)
         model.saveCalibration = { $0.save(to:settings) }
+        let savedUID = settings.string(forKey: Self.preferredAudioUIDKey)
+        model.preferredAudioUID = (savedUID?.isEmpty == false) ? savedUID : nil
+        model.savePreferredAudioUID = { value in
+            if let value, !value.isEmpty { settings.set(value, forKey: Self.preferredAudioUIDKey) }
+            else { settings.removeObject(forKey: Self.preferredAudioUIDKey) }
+        }
         if settings.object(forKey: "projectorStretch") != nil { model.stretch = settings.bool(forKey: "projectorStretch") }
         if let number = settings.object(forKey: "joyConButton") as? Int { model.button = max(0, min(63, number)) }
         if let number = settings.object(forKey: "screenID") as? NSNumber {
@@ -153,6 +170,11 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
         settings.set(model.stretch, forKey: "projectorStretch")
         settings.set(model.button, forKey: "joyConButton")
         settings.set(model.displayNumber, forKey: "screenID")
+        if let uid = model.preferredAudioUID, !uid.isEmpty {
+            settings.set(uid, forKey: Self.preferredAudioUIDKey)
+        } else {
+            settings.removeObject(forKey: Self.preferredAudioUIDKey)
+        }
     }
     func application(_ sender: NSApplication, openFiles filenames: [String]) {
         guard !filenames.isEmpty else { sender.reply(toOpenOrPrint: .failure); return }
@@ -284,6 +306,13 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
                 m.arrangeSelectedLayers(operation)
             }
         }
+        arrange.addItem(.separator())
+        add(arrange, L("图层编组", "Group Layers"), "g", .command, enabled: { pageEditing() && !m.selectedLayerIDs.isEmpty }) {
+            m.groupSelectedLayers()
+        }
+        add(arrange, L("取消图层编组", "Ungroup Layers"), "g", [.command, .option], enabled: { pageEditing() && m.page.layers.contains { m.selectedLayerIDs.contains($0.id) && $0.groupID != nil } }) {
+            m.ungroupSelectedLayers()
+        }
         let insert = menu(L("插入", "Insert"))
         add(insert, L("新增幻灯片…", "New Slide…"), "m", [.command,.shift], enabled: structure) { m.finishDirectEditing(); m.libraryMode = false }
         add(insert, L("游戏页…", "Game Slide…"), "g", [.command,.shift], enabled: structure) { m.finishDirectEditing(); m.libraryMode = true }
@@ -297,6 +326,7 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
             }
         }
         add(insert, L("形状…", "Shape…"), enabled: { editing() && !m.showPageBrowser }) { m.insertShape() }
+        add(insert, L("可视化图层", "Visualizer"), enabled: pageEditing) { m.insertVisualizer() }
         add(insert, L("素材库…", "Asset Library…"), "l", [.command,.shift], enabled: editing) { m.openResources() }
         let production = menu(L("制作", "Production"))
         for key in ProductionTool.stage { tool(key, production) }
@@ -343,8 +373,10 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
         add(show, L("从头演出", "Present from Beginning"), "\r", [.command, .shift], enabled: editing) { m.startPlayback(.show, fromFirst: true) }
         show.addItem(.separator())
         add(show, L("切换单屏全屏投送", "Toggle Full Screen on This Display"), "f", [.command,.shift], enabled: { m.player?.mode == .show && !m.outputIsExternal && !m.outputLocked }) { m.toggleAudience?() }
+        add(show, L("锁定 / 解锁控制台", "Lock / Unlock Console"), "l", [.command, .control], enabled: { [weak self] in self?.focused.player != nil }) { [weak self] in self?.focused.consoleLocked.toggle() }
         add(show, L("返回编辑", "Back to Editor"), ".", enabled: { [weak self] in self?.focused.player != nil }) { [weak self] in self?.focused.requestPlaybackExit() }
         show.addItem(.separator())
+        add(show, L("排练复盘与历史记录…", "Rehearsal Review & History…"), enabled: { editing() }) { m.activeSheet = .postShowSummary }
         add(show, L("导出上次放映记录…", "Export Last Show Log…"), enabled: { editing() && m.lastPerformance != nil }) {m.exportLastPerformance()}
         let help = menu(L("帮助", "Help"))
         let canRead = { [weak self] in

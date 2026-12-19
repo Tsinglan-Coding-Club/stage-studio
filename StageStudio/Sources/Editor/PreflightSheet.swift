@@ -55,7 +55,16 @@ struct PreflightSheet: View {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(visible, id: \.self) { issue in
-                            PreflightRow(issue: issue, location: issue.pageID.flatMap { report.locations[$0] }) {
+                            PreflightRow(issue: issue, location: issue.pageID.flatMap { report.locations[$0] }, applyFix: { fix in
+                                if case .expandDenseStaff = fix {
+                                    dismiss()
+                                    DispatchQueue.main.async { model.applyPreflightFix(fix) }
+                                } else {
+                                    model.applyPreflightFix(fix)
+                                    model.refreshPreflight()
+                                    devices = model.preflight.devices
+                                }
+                            }) {
                                 navigate(issue)
                             }
                             Line()
@@ -124,6 +133,7 @@ struct PreflightSheet: View {
 private struct PreflightRow: View {
     let issue: PreflightIssue
     let location: String?
+    let applyFix: (PreflightIssue.QuickFix) -> Void
     let navigate: () -> Void
     @State private var hovered = false
     private var action: String {
@@ -134,22 +144,48 @@ private struct PreflightRow: View {
         case .resources: return L("素材库", "Asset Library")
         }
     }
+    private func fixTitle(_ fix: PreflightIssue.QuickFix) -> String {
+        switch fix {
+        case .disableSilentRehearsal: return L("开启声音", "Enable Audio")
+        case .assignKeyboard(let idx):
+            let name = DeviceSnapshot.playerName(idx)
+            return L("玩家 \(name) 改用键盘", "Keyboard for \(name)")
+        case .shortenTransition(_, let sec):
+            return String(format: L("缩短至 %.2fs", "Shorten to %.2fs"), sec)
+        case .cutTransition: return L("改为直接切换", "Use Cut")
+        case .expandDenseStaff: return L("打开谱面检查", "Inspect Score")
+        case .restoreMixVolume: return L("恢复音量", "Restore Volume")
+        }
+    }
     var body: some View {
-        Button(action: navigate) {
-            HStack(spacing: 12) {
-                Image(systemName: issue.blocking ? "xmark.octagon.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(issue.blocking ? StudioStyle.danger : StudioStyle.amber)
-                    .font(.system(size: 15)).frame(width: 19).accessibilityLabel(issue.blocking ? L("错误", "Error") : L("提醒", "Warning"))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(location ?? (issue.target == .devices ? L("本机设备", "Local Devices") : L("演出工程", "Show")))
-                        .font(.system(size: 12, weight: .medium)).foregroundStyle(StudioStyle.muted).lineLimit(1).truncationMode(.middle)
-                    Text(issue.message).font(.system(size: 13)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 10) {
+            Button(action: navigate) {
+                HStack(spacing: 12) {
+                    Image(systemName: issue.blocking ? "xmark.octagon.fill" : "exclamationmark.triangle.fill")
+                        .foregroundStyle(issue.blocking ? StudioStyle.danger : StudioStyle.amber)
+                        .font(.system(size: 15)).frame(width: 19).accessibilityLabel(issue.blocking ? L("错误", "Error") : L("提醒", "Warning"))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(location ?? (issue.target == .devices ? L("本机设备", "Local Devices") : L("演出工程", "Show")))
+                            .font(.system(size: 12, weight: .medium)).foregroundStyle(StudioStyle.muted).lineLimit(1).truncationMode(.middle)
+                        Text(issue.message).font(.system(size: 13)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 6)
                 }
-                Spacer(minLength: 8)
-                Text(action).font(.system(size: 12, weight: .medium)).foregroundStyle(StudioStyle.accent).fixedSize()
-                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(StudioStyle.faint)
-            }.padding(.vertical, 11).padding(.horizontal, 6)
-                .background(hovered ? StudioStyle.accent.opacity(0.055) : .clear).contentShape(Rectangle())
-        }.buttonStyle(.plain).onHover { hovered = $0 }
+                .contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            if let fix = issue.quickFix {
+                Button(fixTitle(fix)) { applyFix(fix) }
+                    .buttonStyle(StudioButtonStyle(compact: true))
+                    .fixedSize()
+            }
+            Button(action: navigate) {
+                HStack(spacing: 4) {
+                    Text(action).font(.system(size: 12, weight: .medium)).foregroundStyle(StudioStyle.accent).fixedSize()
+                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(StudioStyle.faint)
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain)
+        }.padding(.vertical, 11).padding(.horizontal, 6)
+            .background(hovered ? StudioStyle.accent.opacity(0.055) : .clear)
+            .onHover { hovered = $0 }
     }
 }

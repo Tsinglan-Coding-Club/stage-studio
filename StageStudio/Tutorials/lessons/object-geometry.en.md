@@ -1,21 +1,23 @@
 # Set Exact Object Geometry
 
-Use the inspector to center a rectangle, enter exact dimensions and rotation, then adjust its opacity while checking both numeric values and the canvas result.
+Skip guesswork when lining up stage graphics: type exact center coordinates, pixel width and height, rotation angle, and opacity directly into the right inspector to place objects with pixel precision on the `2560 × 800` stage canvas.
 
-## Enter position and size
+## Enter exact center position and dimensions
 
-1. Insert a rectangle on an ordinary slide. Select only that object and finish any text or crop editing.
-2. Find **Position & Size** in the object inspector on the right.
-3. Set X to 1280 and Y to 400. These coordinates locate the object center. The stage design size is 2560 × 800, so the rectangle should appear in the middle.
-4. Set **W** to 600 and **H** to 200. Check that the rectangle becomes wider. You can enter each dimension separately for a single object. Images and shapes stretch to the new dimensions.
+1. Insert a rectangle on an ordinary slide, keep just that single object selected, and make sure you are not inside text-editing or crop mode.
+2. Locate **Position & Size** in the object inspector on the right.
+3. Type `1280` into `X` and `400` into `Y`: Stage Studio measures `X` and `Y` from each object’s **center point**, and because the stage design canvas measures `2560 × 800`, `(1280, 400)` places your rectangle dead center on stage.
+4. Set **W** to `600` and **H** to `200` and watch the rectangle widen immediately—single objects let you enter width and height independently, stretching images and shapes to match the exact values you enter.
 
-## Set rotation and opacity
+## Adjust rotation, opacity, centering, and Fit Stage
 
-1. Set **Rotate** to 15° and check the tilt. Enter 0° to restore a horizontal orientation.
-2. Move the **Opacity** slider to about 50%. Check the percentage and confirm that the background shows through.
-3. Use **Center horizontally** and **Center vertically** to reposition the object, then inspect X and Y.
-4. **Fit Stage** resets the transform to the full stage, including zero rotation and full opacity. Record any values you want to keep before using it.
+1. Enter `15°` in **Rotate** to verify the tilt on stage, then enter `0°` to level it back out.
+2. Drag the **Opacity** slider to roughly `50%`, checking both the numeric percentage readout and how the slide background shows through.
+3. Drag the rectangle off-center on the canvas, then click **Center horizontally** and **Center vertically** in the inspector and watch `X` and `Y` snap right back.
+4. Use **Fit Stage** purposefully: clicking it expands the object to fill the entire `2560 × 800` stage while simultaneously resetting rotation to `0°` and opacity back to `100%`, so jot down any custom values you want to keep first.
 
-## Correct numeric edits
+## Watch out for multi-selection and animated keyframes
 
-Audio layers have no geometry controls here. Unlock locked layers before editing. Multiple selected objects show the selection inspector, so select one object for this exercise. On animated layers, changes affect the pose at the current playhead position. Check the time first. Press `⌘Z` after an incorrect entry or unwanted Fit Stage operation, then `⌘S` when satisfied.
+Audio layers have no visual geometry fields, locked layers must be unlocked first, and selecting two or more objects switches the sidebar to a group selection inspector—so select a single visual layer when setting individual numbers. If the selected layer already has animation keyframes on the timeline, numeric changes update its pose at the **current playhead time**, so always check where the playhead sits before typing new coordinates.
+
+> Press `⌘Z` immediately to undo a mistyped number or an unintended **Fit Stage** click, and press `⌘S` once your layout is dialed in.

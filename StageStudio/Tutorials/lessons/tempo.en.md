@@ -1,20 +1,22 @@
 # Align first beat and tempo
 
-Align the score with the recording’s first downbeat, then add abrupt or gradual tempo changes and audition both sides of each change against the track.
+In this lesson, you will lock your score’s first beat to the backing track’s opening downbeat, plot sudden or gradual tempo changes on the tempo map, and audition before and after each change to confirm tight alignment.
 
-## Locate the first beat
+## Set the recording’s first downbeat
 
-Open the game slide’s **Rhythm & Score** tab and expand **Track & Range**. Seek to the first bar’s downbeat on the waveform and click **Set First Beat Here**. This also resets the beat offset. Alternatively, enter **First Beat (s)** in the **Tempo** inspector. Seconds are measured from the start of the audio file.
+Open the game slide’s **Rhythm & Score** tab and expand **Track & Range**. Play or scrub the waveform to find the exact downbeat of bar 1, then click **Set First Beat Here**—this anchors bar 1 to the playhead and clears any fine beat offset at the same time. If you already know the exact timestamp, you can also type it straight into **First Beat (s)** in the **Tempo** inspector (measured in seconds from the very start of the audio file).
 
-## Add a tempo change
+## Add abrupt or gradual tempo points
 
-1. Set the base BPM and meter in **Tempo & Start**.
-2. Under **Tempo Map**, click **Add Tempo Point** and set Beat to 0 and BPM to 90.
-3. Add another point at beat 16 with BPM 120. In 4/4, beat 16 is the start of bar 5.
-4. Leave **Ramp to Next Point** off on the earlier point for an abrupt change. Enable it there to accelerate gradually toward the next point.
+1. Set the song’s base BPM and meter under **Tempo & Start**.
+2. Under **Tempo Map**, click **Add Tempo Point** and set Beat to `0` and BPM to `90`.
+3. Add a second point with Beat set to `16` and BPM set to `120` (in 4/4 time, beat `16` lands right on the downbeat of bar 5).
+4. Leave **Ramp to Next Point** unchecked on the first point if the track jumps abruptly to the new tempo at bar 5, or check **Ramp to Next Point** on that first point to accelerate smoothly from 90 BPM up to 120 BPM.
 
-## Check both sides
+## Audition both sides of the change
 
-Seek before and after the change and listen for alignment between the recording, metronome and player cues. The tempo map changes the conversion between beats and seconds. The recording retains its own speed. Use **Playback Speed** for slower auditioning.
+Seek a few bars before the tempo point and again after it, listening closely to verify that the metronome clicks and player cues stay locked to the recording. Keep in mind that the tempo map adjusts how score beats map onto audio seconds without speeding up or slowing down the audio file itself; when you want slower playback for careful checking, adjust **Playback Speed** instead.
 
-Double-click empty graph space to add a point, or drag a solid point to adjust beat and BPM. Enter exact values in the fields. Delete an incorrect point or press `⌘Z`. Waveform diamonds are reference markers. Moving them does not automatically rebuild the map. Click **Apply to Game Slide** after checking.
+You can also double-click empty space on the graph to drop a new point, drag any solid point to move its beat or BPM visually, or type exact numbers into the fields; note that diamond markers on the waveform are visual references only and dragging them does not recalculate the tempo map.
+
+> Delete an unwanted point or press `⌘Z` to undo tempo map edits, and click **Apply to Game Slide** (`⌘↩`) once the whole song stays locked to the beat.

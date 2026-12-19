@@ -10,6 +10,7 @@ final class ShowPlayer: ObservableObject {
     let assets: StudioAssets
     let mode: ShowMode
     let silent: Bool
+    let preferredAudioUID: String?
     let log: PerformanceLog?
     private var syncBaseline=0
     func logRoute(_ detail:String, output:Bool) {
@@ -41,6 +42,7 @@ final class ShowPlayer: ObservableObject {
     private(set) var awaitingMedia = false
     private var recoveringMedia = false
     private(set) var blackout = false
+    private(set) var blackoutFadeDuration = 0.0
     private(set) var backupVisible = false
     private(set) var error: String?
     private(set) var flow: PageFlow
@@ -66,6 +68,7 @@ final class ShowPlayer: ObservableObject {
     var onEndShow: (() -> Void)?
     private var plan: PlaybackPlan?
     private var transport: PlaybackTransport?
+    private var externalReceivers: [String: ExternalFrameReceiver] = [:]
     private var previous: NSImage?
     private var previousScene: MagicMoveSnapshot?
     private var animationState = AnimationTriggerState()
@@ -166,15 +169,17 @@ final class ShowPlayer: ObservableObject {
     }
 
     init(project: StageProject, assets: StudioAssets, start: UUID, mode: ShowMode, silent: Bool = false,
-         time: Double = 0, localInputOffsetMS: Double = 0, initialVolume: Double = 1, automated: Bool = true, factory: (() -> PlaybackTransport)? = nil,
+         time: Double = 0, localInputOffsetMS: Double = 0, preferredAudioUID: String? = nil, initialVolume: Double = 1, automated: Bool = true, factory: (() -> PlaybackTransport)? = nil,
          clock: @escaping () -> Double = { ProcessInfo.processInfo.systemUptime }) throws {
         try project.validateStructure()
         self.project = project; self.assets = assets; self.pages = project.pages.map { project.resolvedPage($0) }
         self.localInputOffsetMS = localInputOffsetMS
+        self.preferredAudioUID = preferredAudioUID
         self.mode = mode; self.silent = silent; self.automated = automated; self.clock = clock
         self.volume = initialVolume.isFinite ? max(0,min(1,initialVolume)):0
         log = mode == .show ? PerformanceLog(project:project,silent:silent,start:clock()):nil
-        self.makeTransport = factory ?? { silent ? SilentTransport() as PlaybackTransport : MediaDeck() as PlaybackTransport }
+        let audioUID = preferredAudioUID
+        self.makeTransport = factory ?? { silent ? SilentTransport() as PlaybackTransport : MediaDeck(outputEnabled: true, preferredOutputUID: audioUID) as PlaybackTransport }
         guard let position = project.pages.firstIndex(where: { $0.id == start }) else { throw StudioError.invalid(L("起始页已移除。", "The starting slide has been removed.")) }
         self.index = position
         self.flow = PageFlow(page: pages[position], sourceDuration: nil, independent: mode != .show)
@@ -324,6 +329,7 @@ final class ShowPlayer: ObservableObject {
         // 静音首帧与矢量图首次解码可能阻塞界面。独立音轨先完成这一步再起钟，
         // 免得第一次进入游戏时首拍已经过去。续播轨保持原来的音乐时间。
         if retained == nil {warmNext()}
+        syncExternalReceivers(for: dest)
         if generation == 1, mode == .show, automated {
             assets.warmNearbyImages(pages.dropFirst(index + 2))
         }
@@ -351,6 +357,8 @@ final class ShowPlayer: ObservableObject {
         stopped = true; warmGeneration += 1; scheduledPage = nil
         timer?.invalidate(); timer = nil
         transport?.stop(); transport = nil; runtime = nil
+        for receiver in externalReceivers.values { receiver.stop() }
+        externalReceivers.removeAll()
         onFrame = nil; previous = nil; previousScene = nil; objectWillChange.send()
     }
     func togglePause() {
@@ -372,7 +380,12 @@ final class ShowPlayer: ObservableObject {
             publish()
         } catch { fail(error) }
     }
-    func toggleBlackout() { blackout.toggle();record(blackout ? "紧急遮幕":"解除遮幕");publish() }
+    func toggleBlackout(soft: Bool = false) {
+        blackout.toggle()
+        blackoutFadeDuration = soft ? 0.35 : 0
+        record(blackout ? (soft ? "柔和遮幕" : "紧急遮幕") : (soft ? "柔和解除遮幕" : "解除遮幕"))
+        publish()
+    }
     func toggleBackup() { backupVisible.toggle();record(backupVisible ? "使用备用画面":"退出备用画面");publish() }
     func showBackup() { backupVisible = true;record("使用备用画面");publish() }
     func releaseMusicLoop(immediate: Bool = false) {
@@ -690,11 +703,41 @@ final class ShowPlayer: ObservableObject {
         }
     }
     private func publish() { onFrame?(frame()); objectWillChange.send() }
+    private func syncExternalReceivers(for page: StagePage) {
+        var needed = Set<String>()
+        for layer in page.layers where !layer.hidden && layer.kind == .visualizer {
+            let config = layer.visualizer ?? VisualizerConfig()
+            if config.style == .externalFeed && config.externalSource.isValidSocketPath {
+                needed.insert(config.externalSource.socketPath)
+            }
+        }
+        for (path, receiver) in externalReceivers where !needed.contains(path) {
+            receiver.stop()
+            externalReceivers.removeValue(forKey: path)
+        }
+        for path in needed where externalReceivers[path] == nil {
+            let receiver = ExternalFrameReceiver()
+            do {
+                try receiver.start(socketPath: path)
+                externalReceivers[path] = receiver
+            } catch {
+                record("可视化接收器失败", "\(path): \(error.localizedDescription)")
+            }
+        }
+    }
+    private func externalFrame(for layerID: UUID) -> CGImage? {
+        guard let layer = page.layers.first(where: { $0.id == layerID }), layer.kind == .visualizer else { return nil }
+        let config = layer.visualizer ?? VisualizerConfig()
+        guard config.style == .externalFeed else { return nil }
+        return externalReceivers[config.externalSource.socketPath]?.latestFrame(idleTimeout: config.externalSource.idleTimeout)
+    }
     /// 编辑中的本页内容。与现场共用播放头、视频取帧和游戏快照，不推进第二个实例。
     func currentSlideFrame() -> RenderFrame {
         var result = RenderFrame(page: animationState.rendered(page, at: time), time: time)
         result.image = { [assets] in assets.preparedImage($0) }
         result.video = { [weak transport] id in transport?.videoFrame(for: id) }
+        result.visualizerSpectrum = transport?.currentAudioSpectrum()
+        result.visualizerFrame = { [weak self] id in self?.externalFrame(for: id) }
         result.drawGame = presentation?.draw
         return result
     }
@@ -704,6 +747,7 @@ final class ShowPlayer: ObservableObject {
         result.magicMove = previousScene
         result.transitionProgress = transitionProgress
         result.blackout = curtain && blackout
+        result.blackoutFadeDuration = curtain ? blackoutFadeDuration : 0
         if let outcome = flow.outcome {
             let policy = outcome.policy
             let drawing = result.drawGame
@@ -739,10 +783,14 @@ final class ShowPlayer: ObservableObject {
                 result.transitionProgress = transitionProgress
             }
             result.blackout = curtain && blackout
+            result.blackoutFadeDuration = curtain ? blackoutFadeDuration : 0
         }
         if curtain && backupVisible {
             result = backupFrame()
-            if blackout { result.blackout = true }
+            if blackout {
+                result.blackout = true
+                result.blackoutFadeDuration = blackoutFadeDuration
+            }
         }
         result.program = ProgramStamp(page: page.id, generation: generation, time: time,
                                       kind: programKind(curtain: curtain), revision: programRevision)

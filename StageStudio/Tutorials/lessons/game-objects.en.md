@@ -1,20 +1,22 @@
 # Edit game components
 
-Select internal game layers, replace their images, and check visibility by changing a whole ingredient and its separate flying slice in Hot Pot Rhythm.
+Select internal layers inside the game workspace, swap in custom artwork, control where and when each object appears, and see how separate components work together by replacing both a whole ingredient and its flying slice in **Hot Pot Rhythm**.
 
-## Replace two related images
+## Replace a whole ingredient and its flying slice
 
-1. Insert **Hot Pot Rhythm** and double-click its game area.
-2. Select player B’s mushroom layer in Layers, then open **Appearance**.
-3. Use **Replace…**, or drop an image onto the inspector’s replacement area.
-4. Select the mushroom slice layer and replace its image separately.
+1. Insert a **Hot Pot Rhythm** slide into your show and double-click the game area to enter the game workspace.
+2. In the left Layers list, select player B’s mushroom layer, then open the **Appearance** inspector on the right.
+3. Click **Replace…** to choose an image file from your Mac—or drag an image straight onto the replacement well—to update the resting ingredient on the canvas.
+4. Next, select the mushroom slice layer in Layers and replace its artwork separately with a matching sliced image.
 
-The whole ingredient and flying slice are separate objects. Replacing one leaves the other image intact, so inspect both during a hit.
+In **Hot Pot Rhythm**, the resting whole ingredient and the slice that flies into the pot on a scored clap are two distinct objects. Changing only the whole ingredient leaves the original mushroom slice flying during gameplay, so always update and verify paired components together.
 
-## Adjust placement and visibility
+## Adjust placement, overlap, and visible states
 
-Use **Arrange** to change width, height, rotation, and opacity. Option-click overlapping objects to cycle through them. Switch the preview state to inspect waiting, playing, and outcome layouts. Use **States & Frames** to limit the states in which a layer appears.
+Open the **Arrange** inspector to fine-tune width, height, rotation, and opacity; when several layers overlap on the canvas, hold `Option` and click repeatedly to cycle through objects stacked underneath one another. Toggle the preview state at the top of the workspace to verify how the layout looks during waiting, playing, and outcome views, and use **States & Frames** under **Appearance** to restrict which game states display the selected layer.
 
-## Restore a component
+## Troubleshoot missing layers and restore defaults
 
-If controls are unavailable, unlock the layer. If an object disappears, check its hidden setting, visible states, and opacity. Use **Restore** for a built-in image or `⌘Z` for an unwanted layout or deletion. Run **Playtest Slide** to check the replacement slice during a scored hit.
+If handles or inspector controls are disabled, check the Layers list and unlock the layer first; if an object seems to vanish, verify its hidden toggle, its enabled visible states for the active preview phase, and whether its opacity was set to zero. Finish by clicking **Playtest Slide** so you can score a hit on player B’s track and confirm the new slice graphic flies into the pot.
+
+> Click **Restore** in **Appearance** at any time to revert a modified built-in layer back to its original template image, or press `⌘Z` to undo accidental moves and deletions.

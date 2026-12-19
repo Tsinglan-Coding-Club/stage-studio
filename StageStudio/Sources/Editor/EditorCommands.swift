@@ -222,17 +222,38 @@ extension EditorStore {
         }
         return try module.editor(for: game, context: context)
     }
-    func simulate(_ name: String) {
-        guard let game = page.game, let module = gameModule, player == nil else { return }
+    func simulateBurst(_ name: String) {
+        guard page.game != nil, player == nil, !name.isEmpty else { return }
         stopSimulation()
+        let offsets: [Double] = [0, 0.35, 0.70]
+        var items: [DispatchWorkItem] = []
+        for delay in offsets {
+            let item = DispatchWorkItem { [weak self] in
+                guard let self, self.player == nil else { return }
+                self.simulate(name, clearBurst: false)
+            }
+            items.append(item)
+            if delay == 0 { item.perform() }
+            else { DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item) }
+        }
+        simulationBurstItems = items
+    }
+    func simulate(_ name: String) { simulate(name, clearBurst: true) }
+    private func simulate(_ name: String, clearBurst: Bool) {
+        guard let game = page.game, let module = gameModule, player == nil else { return }
+        if clearBurst { stopSimulation() }
+        else {
+            simulationTimer?.invalidate(); simulationTimer = nil
+            effectMonitor?.stop(); effectMonitor = nil
+        }
         if !silent, let sound = game.sounds[name].flatMap(assets.url) {
             report {
-                let deck = MediaDeck()
+                let deck = MediaDeck(preferredOutputUID: preferredAudioUID)
                 try deck.prepare(cues: [], eventSounds: [name: sound])
                 deck.playEvent(name, volume: game.effectVolume); effectMonitor = deck
             }
         } else if !silent, name == module.pressSound {
-            let deck = MediaDeck()
+            let deck = MediaDeck(preferredOutputUID: preferredAudioUID)
             report {
                 try deck.prepare(cues: [])
                 deck.playClap(volume: game.effectVolume); effectMonitor = deck
@@ -248,11 +269,17 @@ extension EditorStore {
         let timer = Timer(timeInterval: 1 / 45.0, repeats: true) { [weak self] _ in
             guard let self else { return }
             self.simulationTime = ProcessInfo.processInfo.systemUptime - started
-            if self.simulationTime > max(1.45, game.flight.duration + 0.45, length) { self.stopSimulation() }
+            if self.simulationTime > max(1.45, game.flight.duration + 0.45, length) {
+                self.simulationTimer?.invalidate(); self.simulationTimer = nil
+                if self.simulatedEvent != nil { self.simulationTime = 0; self.simulatedEvent = nil }
+                self.effectMonitor?.stop(); self.effectMonitor = nil
+            }
         }
         RunLoop.main.add(timer, forMode: .common); simulationTimer = timer
     }
     func stopSimulation() {
+        for item in simulationBurstItems { item.cancel() }
+        simulationBurstItems.removeAll()
         simulationTimer?.invalidate(); simulationTimer = nil
         if simulatedEvent != nil { simulationTime = 0; simulatedEvent = nil }
         effectMonitor?.stop(); effectMonitor = nil
@@ -286,16 +313,18 @@ extension EditorStore {
         report {
             let id = fromFirst ? project.pages[0].id : pageID
             let show = try ShowPlayer(project: snapshot ?? project, assets: assets, start: id, mode: mode, silent: silent,
-                                      time: mode == .page && page.game == nil ? playhead : 0, localInputOffsetMS:localInputOffsetMS)
+                                      time: mode == .page && page.game == nil ? playhead : 0,
+                                      localInputOffsetMS: localInputOffsetMS,
+                                      preferredAudioUID: preferredAudioUID)
             show.onEndShow = { [weak self] in self?.endPlayback() }
             rehearsal = asRehearsal
             player = show
             if mode == .show {
-                show.record("放映模式",asRehearsal ? "排练":"演出")
-                if let profile=AudioDeviceProfile.read() {
-                    show.record("系统音频输出",profile.name+"  "+profile.formatDescription)
+                show.record("放映模式", asRehearsal ? "排练" : "演出")
+                if let profile = AudioDeviceProfile.resolve(preferredUID: preferredAudioUID) {
+                    show.record("系统音频输出", profile.name + "  " + profile.formatDescription)
                 }
-                show.record("本机另外补偿",String(format:"%.1f ms",show.localInputOffsetMS))
+                show.record("本机另外补偿", String(format: "%.1f ms", show.localInputOffsetMS))
                 logInputRoute()
             }
             sessionBegan?(show)
@@ -310,9 +339,12 @@ extension EditorStore {
     func endPlayback() {
         guard let player else { return }
         confirmingShowExit = false
+        consoleLocked = false
+        silentInputCheck = false
         player.stop()
-        if let report=player.log {
-            lastPerformance=report
+        if let report = player.log {
+            lastPerformance = report
+            ShowLogArchive.save(report)
             showInfo(L("放映结束，可在“演出”菜单导出本次记录", "Show ended. Export the log from the Show menu."))
         }
         self.player = nil; sessionEnded?(); rehearsal = false
@@ -339,6 +371,8 @@ extension EditorStore {
     func handlePress(_ playerID: Int, time: Double) {
         if activeSheet == .gameEditor && player == nil {
             NotificationCenter.default.post(name: .init("StageStudioCalibrationPress"), object: time)
+        } else if silentInputCheck && player != nil {
+            return
         } else { player?.press(player: playerID, hostTime: time) }
     }
 }

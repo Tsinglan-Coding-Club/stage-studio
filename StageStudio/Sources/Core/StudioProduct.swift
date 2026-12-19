@@ -9,6 +9,7 @@ enum StudioProduct {
         case templates = "模板"
         case versions = "版本"
         case recovery = "恢复"
+        case logs = "放映记录"
 
         /// 每类资料独立选择目录。旧版已有的库原地沿用，不自动搬动文稿或恢复锁。
         func url(in support: URL) -> URL {

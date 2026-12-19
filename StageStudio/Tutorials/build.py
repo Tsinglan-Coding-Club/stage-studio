@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from catalog import GROUPS, FIGURES, ALIASES
+from catalog import GROUPS, FIGURES, SCREENSHOT_REQUESTS, ALIASES
 
 # 与打包、交付核验和速查页共用 Info.plist 版本来源。
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Tools"))
@@ -44,6 +44,7 @@ GLYPHS = {
     "care": '<path d="M4 4h13l4 4v12H4ZM8 4v6h8V4M8 20v-6h9v6"/>',
     "up": '<path d="M12 20V4m-7 7 7-7 7 7"/>',
     "tip": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
+    "camera": '<path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13.5" r="3.5"/>',
 }
 def icon(name):
     return ('<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" '
@@ -115,15 +116,34 @@ class Site:
         self.groups = {k: (self.l(zh,en), slugs.split()) for k,zh,en,slugs in GROUPS}
         self.lessons = lessons[language]
         self.other_lessons = lessons['zh' if self.english else 'en']
-        self.images = {}
-        for slugs,key,zh,en in FIGURES:
-            file = language + '-' + key.replace('/','-') + '.webp'
-            src = ROOT/'images'/file
+        self.section_media = {}
+        bound = set()
+        for slugs, key, zh, en in FIGURES:
+            file = language + '-' + key.replace('/', '-') + '.webp'
+            src = ROOT / 'images' / file
             require(src.is_file() and src.stat().st_size > 512, "找不到网站配图 " + str(src))
-            shutil.copyfile(src, destination/'assets'/file)
+            shutil.copyfile(src, destination / 'assets' / file)
             for slug in slugs.split():
-                require(slug in self.lessons and slug not in self.images, f'请检查插图绑定 {slug}')
-                self.images[slug] = file, self.l(zh,en)
+                require(slug in self.lessons and (slug, 1, key) not in bound, f'请检查插图绑定 {slug}')
+                bound.add((slug, 1, key))
+                self.section_media.setdefault((slug, 1), []).append(("image", file, self.l(zh, en)))
+        for item in SCREENSHOT_REQUESTS:
+            key = item["id"]
+            section = item.get("section", 1)
+            file = language + '-' + key.replace('/', '-') + '.webp'
+            src = ROOT / 'images' / file
+            has_webp = src.is_file() and src.stat().st_size > 512
+            if has_webp:
+                shutil.copyfile(src, destination / 'assets' / file)
+            caption = self.l(item["zh"], item["en"])
+            scene = self.l(item["scene_zh"], item["scene_en"])
+            steps = self.l(item["steps_zh"], item["steps_en"])
+            for slug in item["slugs"].split():
+                require(slug in self.lessons and 1 <= section <= len(self.lessons[slug][2]), f'请检查占位插图章节 {slug} #{section}')
+                require((slug, section, key) not in bound, f'重复绑定插图 {slug} {key}')
+                bound.add((slug, section, key))
+                entry = ("image", file, caption) if has_webp else ("placeholder", file, caption, scene, steps)
+                self.section_media.setdefault((slug, section), []).append(entry)
 
     def l(self, chinese, english):
         return english if self.english else chinese
@@ -248,11 +268,18 @@ class Site:
         for i,(name,body) in enumerate(sections, start=1):
             headings += f'<a href="#s{i}">{ESC(name)}</a>'
             bits.append(f'<section id="s{i}"><h2>{ESC(name)}</h2>{"".join(body)}</section>')
-            if i == 1 and slug in self.images:
-                file,caption = self.images[slug]
-                src = self.prefix + 'assets/' + file
-                image_label=l('查看大图','View larger image')
-                bits.append(f"""<figure><a href="{src}" class="shot" aria-label="{image_label} · {ESC(caption)}"><img src="{src}" alt="{ESC(caption)}" decoding="async"><span>{icon("zoom")}</span></a><figcaption>{ESC(caption)}</figcaption></figure>""")
+            for media in self.section_media.get((slug, i), []):
+                if media[0] == "image":
+                    _, file, caption = media
+                    src = self.prefix + 'assets/' + file
+                    image_label = l('查看大图', 'View larger image')
+                    bits.append(f"""<figure><a href="{src}" class="shot" aria-label="{image_label} · {ESC(caption)}"><img src="{src}" alt="{ESC(caption)}" decoding="async"><span>{icon("zoom")}</span></a><figcaption>{ESC(caption)}</figcaption></figure>""")
+                else:
+                    _, file, caption, scene, steps = media
+                    badge = l("待补充界面截图", "Screenshot Needed")
+                    scene_label = l("画面重点：", "Expected view: ")
+                    steps_label = l("截图步骤：", "How to capture: ")
+                    bits.append(f"""<figure class="shot-placeholder" data-shot="{ESC(file)}"><div class="placeholder-frame"><div class="placeholder-head"><span class="placeholder-badge">{icon("camera")}{badge}</span><code>{ESC(file)}</code></div><p class="placeholder-scene"><strong>{scene_label}</strong>{ESC(scene)}</p><p class="placeholder-steps"><strong>{steps_label}</strong>{ESC(steps)}</p></div><figcaption>{ESC(caption)}</figcaption></figure>""")
         related = {
             "first-show":["documents", "clap-templates", "score", "rehearsal"],
             "sparks":["magic-move", "triggers", "blackout", "monitors"],

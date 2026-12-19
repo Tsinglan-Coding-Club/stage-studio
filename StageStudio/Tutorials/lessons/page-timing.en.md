@@ -1,18 +1,24 @@
 # Set slide timing and destinations
 
-Arrange a timed or music based advance for an ordinary slide, then choose destinations for game outcomes and check each waiting condition.
+Set an ordinary slide to advance automatically after a fixed delay or at an exact musical timestamp, and configure post-game branches so wins and losses flow to the right follow-up scenes.
 
-## Hold a slide for five seconds
+## Auto-advance an ordinary slide by delay or music
 
-1. Select an ordinary slide that has another slide after it and open the **Slide** inspector.
-2. Under **Advance**, set **Trigger** to **After Delay** and **Delay** to 5 seconds.
-3. Press `⌥⌘R` to rehearse from this slide. Confirm that it advances after the delay.
-4. To follow music, choose **At Track Time** and enter **Track Time**, or choose **End of Track**. Check the first available music track named below the controls.
+1. Select an ordinary slide that has at least one slide after it and open the **Slide** inspector.
+2. Under **Advance**, set **Trigger** to **After Delay** and enter `5` seconds for **Delay**.
+3. Press `⌥⌘R` to rehearse from this slide and confirm that it advances automatically to the next slide after five seconds.
+4. To advance on a musical cue instead, change **Trigger** to **At Track Time** and enter **Track Time**, or choose **End of Track**—check the readout below the controls to verify the first playable music track acting as the timing reference.
 
-## Branch after a game
+## Route different game outcomes to their own destinations
 
-In the game inspector, click **After the Game…** and select an outcome. As an exercise, set success to **After a Delay** of 3 seconds with **Next Slide**. Set failure to **On Operator Cue** with **Jump to Slide**, then choose a destination. Use **Simulate Outcome** to review the policy. Simulation keeps the show on its current slide, so also rehearse the real flow.
+1. On a game slide, open the game inspector, click **After the Game…**, and select an outcome to configure.
+2. For practice, set success to **After a Delay** of 3 seconds paired with **Next Slide**, and set failure to **On Operator Cue** paired with **Jump to Slide**, then pick the destination slide.
+3. Click **Simulate Outcome** to read through and verify the branching policy—keep in mind that simulation checks the rule summary without switching the active show slide, so always run a live rehearsal afterward to test the real handoff.
 
-## Fix a wait or destination
+## Separate slide delay from track time and avoid deadlocks
 
-Delay uses slide time, while track positions use source file seconds. Check the track, its in point and looping if a music advance never arrives. Choose **Manual** for operator control. A game outcome cannot stop music immediately and then wait for that same track’s end or marker. Reselect deleted destinations and undo mistaken edits. Outcome panel changes apply to the slide automatically.
+- **Delay** counts elapsed seconds since the slide opened, whereas **Track Time** uses timestamps inside the source audio file itself—so if a track begins playing from an eight-second in-point and you want to advance ten seconds later, enter `18` seconds for **Track Time**.
+- If a music-based advance never triggers, verify that the music track exists, that its in-point has not already skipped past your timestamp, and that a loop is not holding playback earlier in the song; choose **Manual** whenever you want full operator control.
+- Avoid contradictory game outcome rules: an outcome set to stop the music immediately cannot also wait for that very same track’s end or later marker.
+
+> Changes inside the game outcome panel save to the slide automatically; remember to reselect a valid target if you ever delete a jump destination, and press `⌘Z` anytime to undo an unwanted timing change.

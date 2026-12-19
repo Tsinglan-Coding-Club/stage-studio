@@ -63,7 +63,7 @@ final class StudioToolTab: Identifiable {
     var title: String {
         let page = owner.project.pages.firstIndex { $0.id == source.id }
         let index = page.map { String(format: "%02d", $0 + 1) } ?? "–"
-        return index + "  " + kind.title
+        return index + " · " + kind.title
     }
     var detail: String {
         var names = [owner.fileURL?.lastPathComponent ?? owner.project.title, source.name]

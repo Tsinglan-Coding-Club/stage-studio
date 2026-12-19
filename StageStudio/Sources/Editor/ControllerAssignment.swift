@@ -1,5 +1,37 @@
 import SwiftUI
 
+/// Live contact pulse indicator shared between Devices & Output and Presenter Console.
+struct InputPulseLED: View {
+    var held: Bool
+    var lastPressTime: Double?
+    var debounced: Int = 0
+    var size: CGFloat = 10
+    @State private var flash = false
+    @State private var flashTask: Task<Void, Never>?
+
+    var body: some View {
+        let lit = held || flash
+        Circle()
+            .fill(lit ? Color(hex: "#30D158") : Color.secondary.opacity(0.28))
+            .frame(width: size, height: size)
+            .overlay(Circle().strokeBorder(debounced > 0 ? StudioStyle.amber : (lit ? Color.white.opacity(0.7) : Color.secondary.opacity(0.45)), lineWidth: lit || debounced > 0 ? 1.2 : 0.8))
+            .shadow(color: lit ? Color(hex: "#30D158").opacity(0.65) : .clear, radius: 4)
+            .scaleEffect(lit ? 1.18 : 1.0)
+            .animation(.easeOut(duration: 0.14), value: lit)
+            .onChange(of: lastPressTime) { _, newValue in
+                guard newValue != nil else { return }
+                flashTask?.cancel()
+                flash = true
+                flashTask = Task { @MainActor in
+                    do { try await Task.sleep(nanoseconds: 160_000_000) } catch { return }
+                    flash = false
+                }
+            }
+            .onDisappear { flashTask?.cancel() }
+            .accessibilityLabel(lit ? L("信号触发", "Signal active") : L("等待输入", "Idle"))
+    }
+}
+
 /// Shared device controls for the editor sheet and presenter; fixed player order.
 struct ControllerAssignment: View {
     @ObservedObject var model: EditorStore
@@ -21,9 +53,22 @@ private struct ControllerAssignmentPanel: View {
             ForEach(0..<3, id: \.self) { player in
                 let name = DeviceSnapshot.playerName(player)
                 let keys = [L("J / A / 空格", "J / A / Space"), "K", "L"][player]
+                let held = hub.playerHeld.indices.contains(player) ? hub.playerHeld[player] : false
+                let pulse = hub.lastPressTime.indices.contains(player) ? hub.lastPressTime[player] : nil
+                let bounced = hub.debouncedCount.indices.contains(player) ? hub.debouncedCount[player] : 0
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack {
+                    HStack(spacing: 7) {
+                        InputPulseLED(held: held, lastPressTime: pulse, debounced: bounced, size: 10)
                         Text(L("玩家 \(name)", "Player \(name)")).font(.subheadline.weight(.semibold))
+                        if let hold = hub.lastHoldMS.indices.contains(player) ? hub.lastHoldMS[player] : nil {
+                            Text(String(format: L("按住 %.0f ms", "Hold %.0f ms"), hold))
+                                .font(.caption2).monospacedDigit().foregroundStyle(.secondary)
+                        }
+                        if bounced > 0 {
+                            Text(L("去抖 \(bounced)", "Debounced \(bounced)"))
+                                .font(.caption2).monospacedDigit()
+                                .foregroundStyle(StudioStyle.amber)
+                        }
                         Spacer()
                         Text(L("备用键 \(keys)", "Keyboard  \(keys)")).font(.caption).foregroundStyle(.secondary)
                     }
