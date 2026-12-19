@@ -1,0 +1,43 @@
+# 本机配置与缓存
+.DS_Store
+.idea/
+.vscode/
+.swiftpm/
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+
+# 应用、验证与发行输出
+/tmp/
+/dist/
+/build/
+/output/
+/logs/
+*.app/
+*.dSYM/
+*.log
+*.zip
+*.dmg
+*.pkg
+
+# 演出原稿、现场素材与本机凭据
+*.stageshow/
+*.stagegame/
+*.wav
+*.aiff
+*.mp3
+*.m4a
+*.mov
+*.mp4
+.env
+.env.*
+*.p12
+*.p8
+*.key
+*.pem
+*.mobileprovision

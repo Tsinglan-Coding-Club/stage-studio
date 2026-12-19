@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key><string>StageStudio</string>
+  <key>CFBundleName</key><string>Stage Studio</string>
+  <key>CFBundleDisplayName</key><string>Stage Studio</string>
+  <key>CFBundleIdentifier</key><string>org.muxu.studio</string>
+  <key>CFBundleShortVersionString</key><string>1.4</string>
+  <key>CFBundleVersion</key><string>140</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+  <key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>
+  <key>CFBundleIconFile</key><string>Studio.icns</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSHumanReadableCopyright</key><string>《主音归来》互动舞台编辑器 · 本地版</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>排练和演出时识别已配对的 Joy-Con 手柄按键。</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Stage Studio 演出工程</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>LSTypeIsPackage</key><true/>
+      <key>LSItemContentTypes</key><array><string>org.muxu.stageshow</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Stage Studio 独立游戏</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>LSTypeIsPackage</key><true/>
+      <key>LSItemContentTypes</key><array><string>org.muxu.stagegame</string></array>
+    </dict>
+  </array>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key><string>org.muxu.stageshow</string>
+      <key>UTTypeDescription</key><string>Stage Studio 演出工程</string>
+      <key>UTTypeConformsTo</key><array><string>com.apple.package</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>stageshow</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>org.muxu.stagegame</string>
+      <key>UTTypeDescription</key><string>Stage Studio 独立游戏</string>
+      <key>UTTypeConformsTo</key><array><string>com.apple.package</string></array>
+      <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>stagegame</string></array></dict>
+    </dict>
+  </array>
+</dict>
+</plist>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Stage Studio @VERSION@ · 排练速查</title>
+<style>
+:root { color-scheme: light dark; --paper:#f6f5f2; --ink:#1e2b37; --muted:#54616b; --line:#dcdedc;
+  --blue:#155897; --active:#e1ecf8; --accent:#825023; --well:#e8e8e6; --rule:#ab7143 }
+@media(prefers-color-scheme:dark){
+  :root { --paper:#16191e; --ink:#f7f4ee; --muted:#afb9c9; --line:#353b46; --blue:#91c9ff;
+    --active:#263d57; --accent:#ffcd8d; --well:#101215; --rule:#e6aa64 }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.58 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+header,.layout{max-width:1570px;margin:auto;padding-inline:clamp(15px,3vw,46px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px;border-bottom:1px solid var(--line)}
+.brand,.actions,.traverse,.byline,figcaption{display:flex;gap:12px;align-items:center}
+.brand svg{color:var(--accent);flex-shrink:0}
+.brand b{font-size:19px;font-weight:650;letter-spacing:.02em}
+.brand span{color:var(--muted);font-size:13px}
+.actions{gap:18px;font-size:14px;flex-wrap:wrap}
+a,button{color:var(--blue);text-underline-offset:3px}
+button,select{font:inherit;cursor:pointer}
+button{border:1px solid var(--line);border-radius:8px;padding:5px 13px;background:transparent}
+button:hover{background:var(--active)}
+button:disabled{cursor:default;opacity:.42;background:transparent}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(20px,3.5vw,54px)}
+nav{padding-block:22px 36px;padding-right:16px;border-right:1px solid var(--line);height:calc(100vh - 82px);overflow-y:auto;position:sticky;top:0;scrollbar-width:thin}
+nav h2,.byline{margin:0 0 6px;font-size:12px;font-weight:650;color:var(--accent);letter-spacing:.09em;text-transform:uppercase}
+nav h2{margin-left:9px}
+nav h2:not(:first-child){margin-top:22px}
+nav a{display:flex;gap:9px;align-items:baseline;text-decoration:none;color:var(--ink);padding:7px 9px;line-height:1.4;border-radius:7px;font-size:14px}
+nav a span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+nav a:hover{color:var(--blue)}
+nav a[aria-current]{color:var(--blue);background:var(--active);font-weight:600}
+article{min-width:0;padding:25px 0 30px}
+.byline{justify-content:space-between;gap:10px}
+.traverse{font-weight:400;letter-spacing:0;font-size:15px;text-transform:none;font-variant-numeric:tabular-nums;color:var(--muted);gap:7px}
+.traverse button{padding:5px 12px;line-height:1.35;font-size:17px}
+h1{font-size:clamp(26px,2.7vw,39px);font-weight:640;letter-spacing:-.018em;margin:5px 0 10px;line-height:1.24}
+#how{margin:0 0 19px;max-width:82ch;font-size:clamp(15px,1.23vw,18px);line-height:1.65}
+figure{margin:0}
+.frame{border-radius:11px;overflow:hidden;background:var(--well);display:grid;place-items:center;min-height:180px}
+.frame a{display:block;width:100%}
+img,video{display:block;object-fit:contain;max-height:68vh;max-width:100%;width:auto;margin:auto}
+video{background:black;width:100%}
+[hidden]{display:none!important}
+figcaption{justify-content:space-between;margin-top:12px;color:var(--muted);font-size:14px;gap:16px;align-items:baseline}
+figcaption a{white-space:nowrap}
+.narrow{display:none}
+#chapters{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+#chapters button{font-size:14px;font-variant-numeric:tabular-nums}
+#hint{font-size:14px;color:var(--muted);margin:20px 0 0;padding-left:14px;border-left:2px solid var(--rule);line-height:1.65}
+@media(max-width:870px){
+  .layout{display:block}nav{display:none}article{padding-top:15px}
+  .narrow{display:block;margin-top:17px;width:100%;font-size:16px;padding:9px;border-radius:7px;border:1px solid var(--line);color:var(--ink);background:var(--paper)}
+  header{padding-block:13px}.brand span{display:none}.actions{gap:10px}.byline{font-size:11px}
+  .traverse button{min-width:40px;min-height:38px}
+}
+@media(max-width:525px){
+  .actions{justify-content:flex-end;font-size:13px}.brand{gap:6px;white-space:nowrap}.brand b{font-size:16px}.brand svg{width:25px}.frame{min-height:90px}
+  #how{font-size:15px}figcaption{flex-wrap:wrap;gap:5px}.traverse{font-size:13px}
+  .traverse button{padding-inline:7px}.byline{letter-spacing:.04em}.actions button{font-size:14px}
+}
+@media(pointer:coarse){button,.traverse button,nav a{min-height:44px}}
+@media print{header,.narrow,nav,.traverse,#chapters{display:none}.layout{display:block}img{max-height:75vh}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 30V7Q18 0 33 7V30M3 7Q6 17 13 17Q6 21 6 30M33 7Q31 14 27 16"/>
+      <path d="M21 23V11L28 14" stroke-width="2.7"/><ellipse cx="17.5" cy="24" rx="4.5" ry="3.2" transform="rotate(-22 17 24)" fill="currentColor"/>
+    </svg>
+    <b id="brand">Stage Studio @VERSION@</b><span id="guide">排练速查</span>
+  </div>
+  <div class="actions"><a id="learn" href="教程网站/index.html">教程网站</a><a id="help" href="操作指南.md">操作指南</a><button type="button" id="locale">English</button></div>
+</header>
+<main class="layout">
+  <nav id="list" aria-label="排练目录"></nav>
+  <div>
+    <select id="select" class="narrow" aria-label="选择操作"></select>
+    <article>
+      <div class="byline">
+        <span id="group"></span>
+        <div class="traverse"><span id="position"></span>
+          <button id="prev" aria-label="上一项">←</button><button id="next" aria-label="下一项">→</button>
+        </div>
+      </div>
+      <div aria-live="polite">
+        <h1 id="title">遮幕时看清当前页</h1>
+        <p id="how">打开《星火合奏》，选第 04 页按 ⌥⌘R 本机排练。按 B 遮幕，中央仍显示三人谱面，右侧显示黑场。</p>
+      </div>
+      <figure>
+        <div class="frame">
+          <a id="zoom" target="_blank" rel="noopener" href="预览/02 遮幕时继续看游戏.png">
+            <img id="shot" alt="Stage Studio 控制台，中央是三人游戏，右边是黑场" src="预览/02 遮幕时继续看游戏.png">
+          </a>
+          <video id="movie" hidden controls muted playsinline preload="metadata"></video>
+        </div>
+        <figcaption><span id="caption"></span><a id="original" target="_blank" rel="noopener" href="预览/02 遮幕时继续看游戏.png">查看原图 ↗</a></figcaption>
+      </figure>
+      <div id="chapters" hidden></div>
+      <p id="hint"></p>
+      <noscript>请用同目录的“操作指南.md”和“预览”文件夹查看所有步骤。Open the User Guide and the 预览 folder for all examples.</noscript>
+    </article>
+  </div>
+</main>
+<script>
+'use strict';
+// 每项依次为固定链接、预览文件、双语操作名、双语步骤和双语提示。
+const groups = [
+  ['双监看','Two monitors',[
+    ['blackout','02 遮幕时继续看游戏.png','遮幕时看清当前页','Keep watching during a blackout',
+     '在《星火合奏》第 04 页按 ⌥⌘R 本机排练。按一次 J、K 或 L 开局。游戏中按 B，中央仍显示三人谱面，右侧输出预览变黑。再按 B 撤幕。',
+     'Rehearse slide 04 of Sparks in Concert with ⌥⌘R. Tap J, K or L to start. Press B during the game. The score keeps moving in the center while the output on the right goes black. Press B again to restore it.',
+     '遮幕不暂停音乐或判定。要停住节目，另按 P。右侧图钉可以在画面相同时也保留两幅监看。',
+     'Blackout leaves music and scoring running. Press P separately to pause. Pin the right monitor to keep both views visible when they match.'],
+    ['demo','00 星火合奏.mp4','46 秒看完整操作','A 46-second walkthrough',
+     '上下两幅画面共用一个播放时钟。跳到第 32 秒，看上方游戏如何在下方黑场时继续判定，随后两幅画面重新同步。',
+     'Both views share one playback clock. Jump to 32 seconds to see the upper game continue while the output below goes black, then watch the two views come back together.',
+     '这段录制采用脚本输入和离线混音。播放器默认静音。排练前请另行核对投影及现场声音。',
+     'This example uses scripted input and an offline mix. The video starts muted. Check the real projector and the venue sound separately.'],
+    ['live','03 遮幕时的当前页与字幕.png','核对字幕与现场信号','Check captions and output',
+     '从第 01 页排练，按 N 让问句出现。切到第 02 页按 B，观察中央的星芒和字幕。右侧的黑场只覆盖观众输出。',
+     'Rehearse from slide 01. Press N for the opening question. Advance to slide 02 and press B. Watch the moving spark and captions in the center while the audience output stays black.',
+     '本机排练标为“输出预览”。独立观众窗的监看显示软件提交的画面。信号中断时先核对目标屏，再恢复。',
+     'Local rehearsal shows Output Preview. With an audience window the monitor reports submitted images. After a signal loss, verify the display before restoring live output.'],
+    ['incoming','04 转场中的两幅画面.png','看清转场前后','Inspect the transition',
+     '在第 01 页按 →。中央马上显示第 02 页，右侧还能看到金色音符向左移动。转场完成后，两幅画面自动合并。',
+     'Press → on slide 01. The center immediately shows slide 02 while the gold note travels left on the right. The views merge after the transition unless pinned.',
+     '如果看到“等待新帧”，留意右侧最后提交的画面。检查底部 Hz 面板中的提交耗时与失败次数。',
+     'If Updating appears, check the last submitted image on the right. Open the Hz panel below for submission time and failures.'],
+    ['backup','05 备用画面.png','切换备用画面','Use a backup image',
+     '点控制台右下方的“备用画面”。确认右侧已经显示备用图，再处理后台节目。恢复前看清中央画面。',
+     'Click Backup in the lower right. Confirm the backup image on the right, then attend to the running show. Check the center before you restore output.',
+     '黑场优先于备用图。两者都开启时，先撤幕会露出备用画面，再退出备用才回到实况。',
+     'Blackout takes priority. With both active, lifting the blackout reveals the backup first. Hide the backup to return to the show.']
+  ]],
+  ['多文稿与写谱','Documents and scores',[
+    ['documents','29 多文稿.png','并排打开两份演出','Open two shows',
+     '先选《星火合奏》，再从“文件 → 打开两幕示例”打开《主音归来》。两个工程在同一排标签中，各自保留选区和撤销记录。',
+     'Open Sparks in Concert, then choose File → Open Sample Show to open The Return of the Tonic. Each document tab keeps its own selection and undo history.',
+     '按 ⇧⌘[ 和 ⇧⌘] 切换标签。工具标签里的蓝点表示有尚未应用的草稿。',
+     'Use ⇧⌘[ and ⇧⌘] to switch tabs. A blue dot on a tool tab marks an unapplied draft.'],
+    ['resize','30 自由拉伸.png','把圆形拉成椭圆','Stretch a circle into an oval',
+     '新建普通页，插入圆形，向右拖动右侧边框的手柄。宽度增加，高度保持。换成图片后重复同样的动作。',
+     'Add a circle to a regular slide and drag the right handle out. Width changes while height stays the same. Repeat with an image.',
+     '⌘Z 撤销，按住 Shift 拖动保持本次起始比例。原图自带的透明边距可以用裁切去掉。',
+     'Undo with ⌘Z and hold Shift to preserve the starting proportions. Use Crop to trim any transparent margins in the source.'],
+    ['templates','31 选择游戏模板.png','从通用节奏页开始','Start with a neutral score',
+     '按 ⇧⌘G 打开页面库，点左栏“游戏”的图标、文字或行内空白。选“纯节奏谱”插入无装饰的读谱页。',
+     'Press ⇧⌘G. Click anywhere on the Games row. Choose Rhythm Only to start with a plain score.',
+     '节奏火锅是可选的成套模板。重做页面样式前，先把想保留的设计存成独立副本。',
+     'Hot Pot Rhythm is an optional template. Save a copy before replacing a customized slide style.'],
+    ['score-input','32 写入两个八分音符.png','在上方选时值','Pick a duration above the score',
+     '在《星火合奏》第 04 页打开“节奏与乐谱”。选 A 的第 1 小节，开启输入模式，点 1/8，再按 C 和 G。',
+     'On slide 04 of Sparks in Concert, open Rhythm & Score. Choose Player A and bar one. Enable Input, select 1/8 and press C and G.',
+     '两音合计一拍，光标来到第 2 拍。切换到另一份文稿再回来，核对草稿和光标。',
+     'Two eighth notes fill one beat. The cursor moves to beat two. Switch documents and return to check the draft.'],
+    ['score-grid','33 节奏网格.png','在网格检查拍位','Check the rhythm grid',
+     '切到“节奏网格”。上行是拍掌，下行是休止。开启输入后，点中某拍的下行就能写入休止。',
+     'Switch to Grid. The upper lane holds claps and the lower lane holds rests. With Input enabled, click the lower lane to write a rest.',
+     '切回节奏谱或卷帘，三者显示同一份分谱。误写时在工具内按 ⌘Z。',
+     'The staff, piano roll and grid show the same part. Undo a misplaced note with ⌘Z in the tool.'],
+    ['score-track','34 原曲与选区.png','对着原曲检查','Check against the backing track',
+     '点“原曲与选区”展开波形，拖选需要反复练习的段落。确认原曲中的首拍后，再核对入场位置。',
+     'Open Track & Range to expand the waveform. Select a passage to practice. Check the first beat in the recording before reviewing entry positions.',
+     '切换工具会停止试听。局部试玩用于检查这一段，正式演出前仍需从前一页排练。',
+     'Switching tools stops audition. A range playtest checks the passage. Rehearse from the previous slide before presenting.'],
+    ['melody','35 旋律写谱.png','用旋律安排起音','Plan onsets with a melody',
+     '选“旋律写谱”，从上方选音符时值和附点。切到写入，在五线谱点出短句，再从卷帘核对时值。',
+     'Open Melody. Choose a duration and dots at the top, switch to Write and add a short phrase on the staff. Check durations in the piano roll.',
+     '旋律本身不改变判定。把旋律起音替换到分谱前，先核对目标玩家以及共享乐句。',
+     'Melody alone does not affect scoring. Check the destination player and shared phrases before replacing a part with onsets.'],
+    ['appearance','36 深色工作区.png','切换明暗并退出排练','Check appearance after rehearsal',
+     '在“显示 → 界面主题”选择浅色或深色，进入排练后按 Esc 返回。检查编辑器是否回到原来的主题。',
+     'Choose Light or Dark in View → Appearance. Enter rehearsal and press Esc to return. Check that the editor uses the chosen theme again.',
+     '控制台单独使用深色。界面主题只保存在本机，不会更改舞台底色。',
+     'The console uses its own dark appearance. The editor theme is local and leaves stage colors unchanged.']
+  ]],
+  ['启动和工作区','Start and arrange',[
+    ['welcome','07 启动欢迎页.png','打开或找回工程','Open a show',
+     '从 Stage Studio @VERSION@ 文件夹打开“Stage Studio.app”。在欢迎页打开最近工程，或选《星火合奏》试做。常用演出可以置顶。',
+     'Open Stage Studio.app from the Stage Studio @VERSION@ folder. Choose a recent project or try Sparks in Concert from Welcome. Pin shows you open frequently.',
+     '文件移动后可以重新定位。先保留旧文件，按 ⇧⌘S 另存排练副本。',
+     'Relocate moved files. Keep the original and use ⇧⌘S to save a rehearsal copy.'],
+    ['editor','08 English Editor.png','切换语言和外观','Language and appearance',
+     '在“显示”菜单切换语言、深色、浅色或跟随系统。左侧选页，中央编辑，右侧调整属性，下方安排出现时间。',
+     'Use View to switch language, light, dark or system appearance. Pick a slide on the left, edit in the center, adjust settings on the right and time the layers below.',
+     '语言和外观只改变本机工作区。演出文字照原稿播放，游戏观众提示可独立设置。',
+     'Language and appearance are local preferences. Authored text stays intact. The game has its own audience language.'],
+    ['float','09 浮动检查器.png','拖动和浮动面板','Move a panel',
+     '按住导航器、备注、时间轴或检查器的标题栏拖动。靠近边缘停靠，拖回画布区域浮动。拖动浮窗边角调整大小。',
+     'Drag the title of the navigator, notes, timeline or inspector. Dock at an edge or float it over the workspace. Drag the corner of a floating panel to resize it.',
+     '浮窗保持在编辑工作区内。可从“显示”恢复隐藏的面板。',
+     'Floating panels stay inside the editor. Restore hidden panels from View.'],
+    ['layout','10 停靠与布局.png','保存工作区布局','Save a layout',
+     '在“显示”里打开工作区布局。将常用位置命名为“写谱”或“审片”，保存后可切换、改名、替换或恢复默认布局。',
+     'Open workspace layouts from View. Name arrangements for scoring and review, then switch, rename, replace or restore the default layout.',
+     '布局保存在这台 Mac。更换布局不改动演出文稿。',
+     'Layouts stay on this Mac. Changing layouts leaves the show untouched.']
+  ]],
+  ['全剧编排','Edit the show',[
+    ['history','14 工程版本.png','改稿前保存版本','Save a version',
+     '打开“文件 → 工程版本…”，为当前草稿命名。改动后逐页对照。可以直接恢复，也可以另存独立副本。',
+     'Open project versions under File. Name the current draft, make edits, then compare slide by slide. Restore a version or save an independent copy.',
+     '恢复会先保护当前草稿。带到另一台 Mac 时，把选中的版本另存为完整工程。',
+     'A recovery copy protects the current draft. To move a version to another Mac, save it as a complete show.'],
+    ['text','06 文字框指针.png','直接编辑文字','Edit text in place',
+     '单击文字行开始输入。把指针移到文字框边缘移动整个对象，拖动手柄调整大小或旋转。',
+     'Click a line of text to type. Move to the edge of its box to drag the object. Use the handles to resize or rotate it.',
+     '拖动过程中按 Esc 可以取消。已完成的操作可用 ⌘Z 撤销。',
+     'Press Esc during the drag to cancel it, or ⌘Z after the edit to undo it.'],
+    ['multi','11 Multiple Selection.png','整组移动与对齐','Move and align a group',
+     '拖动空白处框选，或按住 ⇧ 或 ⌘ 逐个点选。拖整组移动，在右侧多选检查器里选择对齐目标和分布方式。',
+     'Drag on empty canvas to select a group, or add items with ⇧ or ⌘. Move the group together and choose alignment and distribution in the inspector.',
+     '对象有关键帧时，移完整组后再检查运动路径。一次撤销可恢复整组操作。',
+     'Check motion paths after moving animated objects. Undo restores the group in one step.'],
+    ['masters','12 母版与全局样式.png','共用背景与文字样式','Share a master and type styles',
+     '在“制作”中打开母版与全局样式。查看《星火合奏》的共用夜景，选取要继承的页面，再统一调整标题样式。',
+     'Open masters and global styles under Production. Inspect the shared skyline in Sparks in Concert, choose which slides inherit it, then adjust the title style.',
+     '改动母版或样式会影响所有已绑定对象。只想修改一处时，先解除关联。',
+     'Changes affect every linked item. Unlink an item first to edit only that instance.'],
+    ['replace','13 查找与替换.png','一次改多处文字','Find and replace',
+     '按 ⌘F，先选全剧、幕、场景或页面，再限定文字类型。逐项核对勾选结果后替换，或点“定位”回到该页。',
+     'Press ⌘F. Choose a show, act, scene or slide, then narrow the text types. Review the selected matches before replacing or jump to a slide.',
+     '锁定层和母版文字只供定位。整批替换可以一次撤销。',
+     'Locked and master text are available for navigation only. Undo reverses the batch.']
+  ]],
+  ['转场与动画','Motion',[
+    ['move','15 转场与神奇移动.png','编排神奇移动','Set up Magic Move',
+     '复制一页，移动副本里的对象。在副本上按 ⌥⌘T，选“神奇移动”。先核对对象配对，再调整时长和缓动。',
+     'Duplicate a slide and move an object on the copy. Press ⌥⌘T on that incoming slide and choose Magic Move. Check the pairs, then set duration and easing.',
+     '同一名称出现多次时，给前后两个对象填写相同且唯一的配对名。',
+     'If names repeat, give each pair a unique matching key on both slides.'],
+    ['film','01 转场预览.mp4','试看 13 种转场','Compare 13 transitions',
+     '每种转场占 2.5 秒。跳到第 30 秒，看尾声的幕次、标题和旁白如何分别移动。',
+     'Each transition has 2.5 seconds on screen. Jump to 30 seconds to watch the act label, title and closing line move separately.',
+     '本片无声。游戏页使用较长转场时，请在预检中确认预备拍和正式首拍是否仍可见。',
+     'This film is silent. Check whether a long transition hides the count-in or first scored beat of a game.'],
+    ['path','16 运动路径与曲线.png','调路径和缓动曲线','Edit a path and its easing',
+     '在第 02 页选“星芒 a”。从“制作”打开运动路径与曲线，拖动控制点改变路径形状，再调整相邻关键帧间的快慢。',
+     'Select Spark a on slide 02. Open the path editor from Production. Drag control points to shape the path, then set the easing between neighboring keyframes.',
+     '先静音预览，再确认改动。路径和快慢可以分开调整。',
+     'Use silent preview before applying. You can adjust shape and timing independently.'],
+    ['triggers','17 触发器与音乐驱动.png','跟随动作或节拍','Trigger motion on cue',
+     '在第 01 页查看问句的手动动作编号。按 N 推进一组，不会翻页。第 03 页的金色音符按主轨节拍缩放。',
+     'Check the manual action number on the opening question. Press N to run one group without advancing. On slide 03 the gold note pulses with the main track.',
+     '拍掌输入与判定命中是两个不同事件。要奖励正确节奏时请选择命中事件。',
+     'A clap and a scored hit are different events. Use the hit event to reward correct timing.'],
+    ['presets','18 动画预设与格式刷.png','复用动画','Reuse an animation',
+     '选一个已有动画的图层按 ⌥⌘C。切到目标页，多选要套用的对象并按 ⌥⌘V。常用的动作可以另存为预设。',
+     'Select an animated layer and press ⌥⌘C. Move to another slide, select the target objects and press ⌥⌘V. Save frequently used animations as presets.',
+     '应用后检查跳过提示。目标页缺少主音轨或触发条件时，部分属性可能不适用。',
+     'Read any skipped-item notice. A target may lack a main track or a compatible trigger.']
+  ]],
+  ['音乐与互动','Music and games',[
+    ['beats','19 节拍分析.png','校正速度和首拍','Check tempo and first beat',
+     '选音乐轨，打开“制作 → 自动节拍分析…”。试用第 03 页，叠加节拍器试听，核对约 140 BPM 和 0.400 秒的首拍。',
+     'Select a track and open beat analysis under Production. Try slide 03, listen with the metronome and check for about 140 BPM with the first beat near 0.400 seconds.',
+     '分析最多读取开头三分钟，估算固定速度。弱起、变速、半速或倍速结果需要试听校正。',
+     'Analysis estimates a fixed tempo from up to three minutes. Check pickups, tempo changes and half- or double-time estimates by ear.'],
+    ['mix','20 Multitrack Mixer.png','调整多轨混音','Mix several tracks',
+     '在第 02 页打开多音轨混音台。试听钢琴，再逐个独奏两声星铃，确认一左一右。确认混音后保存工程。',
+     'Open the multitrack mixer on slide 02. Listen to the piano, then solo each chime and check left and right. Apply the mix and save the show.',
+     '表头显示估计峰值。用演出场地的真实信号链另行校准输出。',
+     'Meters show estimated peaks. Check output levels through the venue’s actual signal chain.'],
+    ['level','21 游戏难度.png','切换游戏难度','Select a difficulty',
+     '在第 04 页打开“制作 → 游戏难度版本…”，选入门、合奏或挑战。确认后按 ⌘↩ 试玩当前版本。',
+     'On slide 04 choose a game difficulty under Production. Pick the introductory, ensemble or challenge chart, apply it and press ⌘↩ to playtest.',
+     '各版本单独保存分谱与判定规则。换伴奏或调整共享速度图后，三个版本都要重新试玩。',
+     'Each version has its own parts and scoring rules. Retest every version after changing the shared track or tempo map.'],
+    ['relay','三人接奏.mp4','三人接奏与漏拍','Watch a three-player relay',
+     '看第 22 小节，A、B、C 依次演奏，第 4 拍三人合拍。到第 23 小节，B 故意漏掉第 2 拍，下一拍重新加入。',
+     'In bar 22, A, B and C enter in order and play together on beat four. In bar 23, B deliberately misses beat two and rejoins on the next beat.',
+     '试玩时按 J、K、L 分别对应 A、B、C。按一次启动，待预备小节结束再跟拍。每次按下后要松开。',
+     'Use J, K and L for A, B and C. Tap once to start and wait for the count-in. Release each key between taps.']
+  ]],
+  ['现场操作','Run the show',[
+    ['captions','22 字幕与舞台提示.png','编排字幕和提示','Time captions and cues',
+     '在“制作”里打开字幕与舞台提示。在播放头添加字幕，拖两端调整起止时间。演员、视频或换场提醒请写在提示轨。',
+     'Open captions and stage cues from Production. Add a caption at the playhead and drag its ends to trim it. Put cast, video or changeover reminders on the cue track.',
+     'SRT 交换字幕文字和时间。样式与操作员提示保留在工程内。',
+     'SRT carries caption text and timing. Styles and operator cues remain in the project.'],
+    ['cue','23 操作提示.png','给操作员预告','Read operator cues',
+     '在第 02 页排练到 3.2 秒，确认右星铃响起，星芒出现。查看当前提示和下一条预告。',
+     'Rehearse to 3.2 seconds on slide 02. Check the right chime and spark, then read the active cue and the next reminder.',
+     '舞台提示只显示在控制台。它可以触发动画，不会自动控制外部灯光或音响。',
+     'Stage cues stay on the console. They can trigger animation and never send external lighting or sound commands.'],
+    ['public','28 观众画面.png','检查观众可见内容','Inspect the audience image',
+     '检查第 02 页的标题、动画和字幕。对照控制台确认没有演讲者备注、舞台提示、计时器或操作按钮。',
+     'Check the title, animation and captions on slide 02. Compare against the console and make sure notes, cues, clocks and controls stay private.',
+     '这里是软件合成的静帧。正式演出前请在实际屏幕和观众席复查比例、遮挡和可读性。',
+     'This is a software-rendered still. Verify aspect ratio, masking and readability from the audience before the show.'],
+    ['live-mix','24 现场混音.png','临时调整现场声音','Adjust the live mix',
+     '点控制台的“混音”，临时调整音量、声像、独奏或静音。结束试听时检查是否还开着独奏。',
+     'Open Mix in the console to adjust level, pan, solo or mute. Check that no unintended solo remains after listening.',
+     '临时调整在切页或整页重播后恢复。要让下次演出沿用，请回到编辑器保存混音。',
+     'Temporary settings reset on a slide change or full slide replay. Save a permanent mix in the editor.'],
+    ['stats','25 性能监视.png','查看放映性能','Check performance',
+     '点底部的 Hz 按钮。留意最近五秒的刷新间隔、提交耗时、失败次数和输入拒绝数。发生异常时记下页码并导出记录。',
+     'Click Hz at the bottom. Inspect recent clock intervals, submission times, failures and rejected inputs. Note the slide number and export a log if something goes wrong.',
+     '静止画面可能复用上一帧。这里的数值不能用来推算投影机掉帧或演员耳位延迟。',
+     'Static images can reuse a frame. These measurements cannot determine projector drops or latency at the performer’s ear.'],
+    ['before','26 开演倒数.png','候场时继续倒数','Count down before curtain',
+     '按 B 遮幕、按 P 暂停。点控制台上方的计时器，选择“开演倒数”并设定时长。节目暂停时，倒数仍继续。',
+     'Press B to black out and P to pause. Click the clock above the console, choose the pre-show countdown and set the duration. It runs while the show is paused.',
+     '倒数到零只提示操作员。接到指令后手动按 P 继续、按 B 撤幕。',
+     'Reaching zero only alerts the operator. On cue, press P to resume and B to lift the blackout.'],
+    ['timer','27 演出剩余时间.png','计量演出剩余时间','Track remaining show time',
+     '点计时器，选择“演出剩余”。使用预设时长或输入分秒。暂停放映时剩余时间一起停住。',
+     'Click the clock and choose remaining show time. Select a preset or enter minutes and seconds. Pausing the show also pauses this countdown.',
+     '超时显示红色加号。计时器不会启动节目、自动翻页或发出声音。',
+     'A red plus sign marks overtime. The timer never starts the show, advances a slide or plays sound.']
+  ]]
+];
+const cues={
+  demo:[[0,'开场','Opening'],[8,'转场','Transition'],[20.6,'备用','Backup'],[32,'遮幕','Blackout'],[35.3,'撤幕','Restore']],
+  film:[[0,'直接切换','Cut'],[7.5,'淡入黑场','Dip to Black'],[20,'开幕','Curtain'],[30,'神奇移动','Magic Move']],
+  relay:[[0,'接奏','Relay'],[3.9,'轮流入场','Entries'],[5.19,'三人合拍','Unison'],[6.15,'漏拍','Miss']]
+};
+const byId=id=>document.getElementById(id);
+const items=groups.flatMap(group=>group[2].map(row=>({group,row})));
+const pad=i=>String(i).padStart(2,'0');
+let lang=0,index=0,currentFile='';
+const text=(zh,en)=>lang?en:zh;
+function menu(){
+  const list=byId('list'),select=byId('select');
+  list.replaceChildren();select.replaceChildren();
+  document.documentElement.lang=text('zh-Hans','en');
+  list.setAttribute('aria-label',text('排练目录','Rehearsal index'));
+  select.setAttribute('aria-label',text('选择操作','Select a topic'));
+  byId('brand').textContent='Stage Studio @VERSION@';
+  byId('guide').textContent=text('排练速查','Rehearsal guide');
+  byId('learn').textContent=text('教程网站','Tutorials');
+  byId('learn').href=text('教程网站/index.html','教程网站/en/index.html');
+  byId('help').textContent=text('操作指南','User Guide');
+  byId('help').href=text('操作指南.md','User Guide.md');
+  byId('locale').textContent=text('English','简体中文');
+  byId('prev').setAttribute('aria-label',text('上一项','Previous topic'));
+  byId('next').setAttribute('aria-label',text('下一项','Next topic'));
+  let number=0;
+  for(const group of groups){
+    const h=document.createElement('h2'),opt=document.createElement('optgroup');
+    h.textContent=opt.label=group[lang];
+    list.append(h);select.append(opt);
+    for(const row of group[2]){
+      const link=document.createElement('a'),num=document.createElement('span');
+      num.textContent=pad(++number);
+      link.href='#'+row[0];link.append(num,row[2+lang]);list.append(link);
+      opt.append(new Option(num.textContent+' · '+row[2+lang],row[0]));
+    }
+  }
+}
+function render(){
+  index=Math.max(0,items.findIndex(it=>it.row[0]===location.hash.slice(1)));
+  const {group,row}=items[index],name=row[2+lang],film=row[1].endsWith('.mp4');
+  const file='预览/'+row[1],movie=byId('movie'),box=byId('chapters');
+  document.title=name+' · Stage Studio @VERSION@';
+  byId('group').textContent=group[lang];
+  byId('position').textContent=pad(index+1)+' / '+items.length;
+  byId('title').textContent=name;byId('how').textContent=row[4+lang];byId('hint').textContent=row[6+lang];
+  byId('select').value=row[0];byId('prev').disabled=index===0;byId('next').disabled=index===items.length-1;
+  const nav=byId('list');
+  const links=Array.from(nav.querySelectorAll('a'));
+  for(const a of links)a.removeAttribute('aria-current');
+  links[index].setAttribute('aria-current','page');
+  const offset=links[index].getBoundingClientRect().top-nav.getBoundingClientRect().top;
+  if(offset<0 || offset+40>nav.clientHeight)nav.scrollTop+=offset-50;
+  byId('zoom').hidden=film;movie.hidden=!film;box.hidden=!film;box.replaceChildren();
+  byId('original').href=file;
+  byId('original').textContent=film?text('打开影片 ↗','Open video ↗'):text('查看原图 ↗','Full image ↗');
+  byId('caption').textContent=film?text('点时间定位片段，再按播放。','Choose a time, then press play.'):text('Stage Studio @VERSION@　/　'+(row[0]==='public'?'舞台静帧':'操作画面'),'Stage Studio @VERSION@　/　'+(row[0]==='public'?'Stage still':'Interface'));
+  if(currentFile!==file){
+    movie.pause();movie.removeAttribute('src');movie.load();
+    if(film){movie.muted=true;movie.src=file;movie.load()}
+    else{byId('zoom').href=file;byId('shot').src=file}
+    currentFile=file;
+  }
+  byId('shot').alt=name;movie.setAttribute('aria-label',name);
+  if(film)for(const cue of cues[row[0]]){
+    const b=document.createElement('button');
+    const seconds=cue[0].toString().split('.');
+    b.textContent='0:'+pad(seconds[0])+(seconds.length>1?'.'+seconds[1]:'')+'  '+cue[1+lang];
+    b.onclick=()=>{movie.pause();movie.currentTime=cue[0]};box.append(b);
+  }
+}
+function move(i){if(items[i])location.hash=items[i].row[0]}
+byId('prev').onclick=()=>move(index-1);
+byId('next').onclick=()=>move(index+1);
+byId('select').onchange=e=>location.hash=e.target.value;
+byId('locale').onclick=()=>{lang=1-lang;menu();render()};
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.target.closest('select,video,input,textarea'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(index+(e.key==='ArrowLeft'?-1:1))}
+});
+menu();render();
+</script>
+</body>
+</html>
