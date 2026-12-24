@@ -1,4 +1,4 @@
-# Stage Studio 1.6 (160) User Guide
+# Stage Studio 1.7 (170) User Guide
 
 ## Play the sample
 
@@ -15,6 +15,14 @@
 **Practice solo first** If watching three lanes at once feels busy, double-click the interactive game area on the canvas to enter the game workspace. Under **Game**, set **Players** to `1` and click **Playtest Slide**. Want a larger, cleaner staff while learning a part? Check **Expand score and hide decorations**. Press `⌘Z` back in the editor whenever you want to undo a test change.
 
 **Keep the sample files intact** Inside the distribution's `示例` folder you will find `The Return of the Tonic.stageshow` and `Hot Pot Rhythm.stagegame` alongside `主音归来.stageshow`, `节奏火锅.stagegame`, `Sparks in Concert.stageshow`, and `星火合奏.stageshow`. All four two-act shows and two standalone games are completely independent packages. Before adapting one for a real production, press `⇧⌘S` (**File → Save As…**) to save a working copy in your own project folder.
+
+## AI agent collaboration (MCP)
+
+**Start Live Apply** Open **Production → AI Agent Collaboration (MCP)…** (or search `MCP` in `⇧⌘P`) and turn on the toggle. Collaboration defaults to **Live Apply**, allowing external agents running `StageStudio --mcp` to inspect, render, design slides, edit games, and update Clap Rhythm scores as single-step `⌘Z` undo entries. An automatic **Version History** safety copy is saved before the first AI edit in each session. When the app is closed, `StageStudio --mcp` runs headlessly against `.stageshow` and `.stagegame` files.
+
+**Review or Read-Only modes** Switch to **Review** to stage edits as proposals with before/after thumbnails above the canvas, where you can apply, open as a copy, or discard each change. Switch to **Read-Only** to permit inspection, linting, and rendering only. Playback locks all external mutations and renders, and slides with unapplied tool drafts cannot be overwritten.
+
+**Quick Connect & Skill export** Click **Copy MCP Config** to paste the stdio server definition into Antigravity, Claude Code, Cursor, or Codex, or **Export Agent Skill…** to give agents the bundled 32∶10 design and `ScoreToken` guide. Click **Copy Slide Context** to share a slide summary and annotated render path with any web chat.
 
 ## Rehearse Sparks in Concert
 

@@ -46,6 +46,8 @@ struct StudioSheet: View {
         case .workspaceLayouts: WorkspaceLayoutsSheet(model: model)
         case .beatAnalysis: SlideBeatAnalysis(model: model)
         case .postShowSummary: PostShowSummarySheet(model: model)
+        case .agentCollaboration: AgentCollaborationSheet(model: model)
+        case .agentProposal: AgentProposalReviewSheet(model: model)
         case .help: HelpManual()
         case .shortcuts: GuideSheet()
         }

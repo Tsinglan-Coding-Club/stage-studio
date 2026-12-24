@@ -46,6 +46,7 @@ fi
 plutil -lint "$APP/Contents/Info.plist"
 mkdir -p "$RES/Artwork" "$RES/Movies"
 cp -R StageStudio/Resources/Artwork/ensemble "$RES/Artwork/"
+if [[ -d StageStudio/Resources/AgentSkill ]]; then cp -R StageStudio/Resources/AgentSkill "$RES/"; fi
 for name in overture prologue interlude finale night-broth night-cauldron spark-sky spark-note spark-star icon; do
     cp "StageStudio/Resources/Artwork/$name.svg" "$RES/Artwork/"
 done

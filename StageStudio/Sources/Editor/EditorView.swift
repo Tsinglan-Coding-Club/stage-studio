@@ -76,6 +76,9 @@ private struct EditorView: View {
                 MainToolbar(model: model, compact: layout.compact || geo.size.width < 1400)
                     .id(StudioLanguage.current)
                 Line()
+                if let coordinator = model.tabs?.agentCoordinator {
+                    AgentProposalBanner(model: model, coordinator: coordinator)
+                }
                 DockWorkspace(model: model, layout: layout)
                     .frame(maxHeight: .infinity)
                 Line()
@@ -106,9 +109,44 @@ private struct StudioStatus: View {
                 Label(model.stretch ? L("拉伸补偿", "Stretch Compensation") : L("原生画幅", "Native Aspect"), systemImage: "display").contentShape(Rectangle())
             }.buttonStyle(.plain).fixedSize().contentShape(Rectangle()).studioPointer(.pointingHand).help(L("打开设备与输出，检查画幅", "Open Devices & Output to check the aspect ratio"))
             GlyphButton(icon: "gearshape", hint: L("设备与输出  ⌘,", "Devices & Output  ⌘,"), size: 21) { model.activeSheet = .preferences }
+            if let coordinator = model.tabs?.agentCoordinator {
+                AgentStatusPill(model: model, coordinator: coordinator)
+            }
             GlyphButton(icon: "questionmark.circle", hint: L("操作指南  ⇧⌘/", "User Guide  ⇧⌘/"), size: 21) { model.activeSheet = .help }
         }.padding(.horizontal, 16).frame(height: 28).lineLimit(1)
             .font(.system(size: 11.5)).foregroundStyle(StudioStyle.muted).background(StudioStyle.panel)
             .disabled(model.player != nil)
+    }
+}
+
+private struct AgentStatusPill: View {
+    @ObservedObject var model: EditorStore
+    @ObservedObject var coordinator: AgentCollaborationCoordinator
+    var body: some View {
+        let pending = coordinator.proposals(for: model.documentID).count
+        Button { model.activeSheet = .agentCollaboration } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "sparkles")
+                    .foregroundStyle(coordinator.isEnabled ? StudioStyle.accent : StudioStyle.muted)
+                if coordinator.isEnabled {
+                    Text("MCP · " + coordinator.mode.shortTitle)
+                        .foregroundStyle(StudioStyle.white)
+                } else {
+                    Text("MCP")
+                }
+                if pending > 0 {
+                    Text("\(pending)")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 5).padding(.vertical, 1)
+                        .background(StudioStyle.accent, in: Capsule())
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .studioPointer(.pointingHand)
+        .help(L("AI 代理协作 (MCP) · ", "AI Agent Collaboration (MCP) · ") + coordinator.mode.title)
     }
 }

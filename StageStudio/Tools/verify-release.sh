@@ -24,6 +24,7 @@ codesign --verify --deep --strict --verbose=2 "$app"
 plutil -lint "$app/Contents/Info.plist"
 test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
 test -x "$bin" && test -s "$lib" && test -s "$res/SDL3-LICENSE.txt" || { echo '缺少运行库、许可或入口' >&2; exit 1; }
+test -s "$res/AgentSkill/SKILL.md" || { echo '缺少内置 AgentSkill/SKILL.md' >&2; exit 1; }
 for file in Bravura.otf Bravura-LICENSE.txt; do
     cmp "$base/StageStudio/Resources/Fonts/$file" "$res/Fonts/$file"
 done
@@ -109,4 +110,14 @@ for collection in 示例 启动 重建; do
         esac
     done
 done
-echo '冷启动、签名、运行库、预置素材、六份文档的迁移、重建与重新打开均通过。'
+# 核验无头 MCP stdio 握手与工具清单。
+mcp_out="$(printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"verify","version":"1"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' | "$bin" --mcp)"
+printf '%s\n' "$mcp_out" | python3 -B -c '
+import json, sys
+lines = [json.loads(line) for line in sys.stdin if line.strip()]
+assert len(lines) == 2, f"Expected 2 JSON-RPC responses, got {len(lines)}"
+assert lines[0]["result"]["serverInfo"]["name"] == "stage-studio"
+tools = lines[1]["result"]["tools"]
+assert len(tools) == 18, f"Expected 18 MCP tools, got {len(tools)}"
+'
+echo '冷启动、签名、运行库、预置素材、MCP 握手、六份文档的迁移、重建与重新打开均通过。'

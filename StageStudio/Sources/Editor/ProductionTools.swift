@@ -5,7 +5,7 @@ import SwiftUI
 enum ProductionTool: String, CaseIterable, Identifiable {
     case masters, captions, mixer, beatAnalysis, difficulties
     case motionPath, animationTrigger, motionPresets, copyAnimation, pasteAnimation, endBrush
-    case findReplace, versionHistory, workspaceLayouts, defaultLayout, welcome
+    case findReplace, versionHistory, workspaceLayouts, defaultLayout, welcome, agentCollaboration
 
     var id: String { rawValue }
     var label: (zh: String, en: String, icon: String) {
@@ -26,6 +26,7 @@ enum ProductionTool: String, CaseIterable, Identifiable {
         case .workspaceLayouts: return ("管理工作区布局…", "Manage Workspace Layouts…", "rectangle.split.3x1")
         case .defaultLayout: return ("复原默认布局", "Restore Default Layout", "arrow.counterclockwise")
         case .welcome: return ("欢迎页与最近工程", "Welcome & Recent Projects", "house")
+        case .agentCollaboration: return ("AI 代理协作 (MCP)…", "AI Agent Collaboration (MCP)…", "sparkles")
         }
     }
     var title: String { L(label.zh, label.en) }
@@ -47,10 +48,11 @@ enum ProductionTool: String, CaseIterable, Identifiable {
         case .masters: return "文字样式 幻灯片母版 背景 template typography"
         case .workspaceLayouts: return "停靠 拖动 面板 浮窗 dock panel float"
         case .versionHistory: return "历史记录 回滚 恢复 snapshot restore"
+        case .agentCollaboration: return "AI MCP agent 代理 协作 舞台设计 自动化 bridge"
         default: return ""
         }
     }
-    static let stage: [Self] = [.masters, .captions, .mixer, .beatAnalysis, .difficulties]
+    static let stage: [Self] = [.masters, .captions, .mixer, .beatAnalysis, .difficulties, .agentCollaboration]
     static let animation: [Self] = [.motionPath, .animationTrigger, .motionPresets, .copyAnimation, .pasteAnimation, .endBrush]
 
     /// 搜索面板打开时仍应按关闭后的可用状态显示命令。真正执行时另行检查模态状态。
@@ -59,7 +61,7 @@ enum ProductionTool: String, CaseIterable, Identifiable {
         let show = L("仅演出工程可用", "Requires a show document")
         if m.player != nil || m.welcome != nil { return canvas }
         switch self {
-        case .versionHistory, .findReplace, .welcome: return nil
+        case .versionHistory, .findReplace, .welcome, .agentCollaboration: return nil
         case .difficulties:
             if m.showPageBrowser { return canvas }
             guard m.page.supportsDifficulties else { return L("选择拍掌节奏游戏页", "Select a clap rhythm slide") }
@@ -125,6 +127,7 @@ enum ProductionTool: String, CaseIterable, Identifiable {
         case .workspaceLayouts: m.requestWorkspaceLayouts()
         case .defaultLayout: m.restoreDefaultWorkspace()
         case .welcome: m.welcome = .returning
+        case .agentCollaboration: m.activeSheet = .agentCollaboration
         }
     }
 }

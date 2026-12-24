@@ -13,6 +13,7 @@ enum StudioTutorials {
         case objects = "game-objects", actions = "game-events", difficulty, outcomes
         case score, grid = "rhythm-grid", notation, parts, joining, scoreText = "score-text"
         case tempo, calibration, practice = "loop-practice", judgement, subtitles, preflight, displays
+        case aiMCP = "ai-mcp"
     }
     static func home(english: Bool = StudioLanguage.isEnglish, root: URL = StudioResources.root) -> URL {
         root.appendingPathComponent("Tutorials", isDirectory: true)
@@ -49,6 +50,7 @@ enum StudioTutorials {
             case .workspaceLayouts: return .layouts
             case .beatAnalysis: return .beats
             case .postShowSummary: return .judgement
+            case .agentCollaboration, .agentProposal: return .aiMCP
             }
         }
         if let gameLibrary = model.libraryMode { return gameLibrary ? .templates : .slideLibrary }

@@ -19,7 +19,7 @@ enum EditorSheet: String, Identifiable {
     case commands, transitionGallery, transitionBatch
     case versionHistory, findReplace, masters, captions, mixer, difficulties
     case motionPath, motionPresets, animationTrigger, workspaceLayouts, beatAnalysis
-    case postShowSummary
+    case postShowSummary, agentCollaboration, agentProposal
     var id: String { rawValue }
 }
 
@@ -238,6 +238,7 @@ final class EditorStore: ObservableObject {
         didSet { if activeSheet != nil { timelineAudition.stop() } }
     }
     @Published var replacementTrack: UUID?
+    @Published var activeProposalID: UUID?
     private var queuedMusicPage: UUID?
     func requestScoreMusicChange() {
         guard activeSheet == .gameEditor, player == nil else { return }

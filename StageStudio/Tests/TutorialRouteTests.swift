@@ -24,7 +24,8 @@ import AppKit
         (.resources, .assets), (.replaceMusic, .track), (.workspaceLayouts, .layouts),
         (.transitionGallery, .transitions), (.transitionBatch, .transitionBatch),
         (.difficulties, .difficulty), (.masters, .masters), (.check, .preflight),
-        (.versionHistory, .versions), (.findReplace, .find), (.commands, .commands)
+        (.versionHistory, .versions), (.findReplace, .find), (.commands, .commands),
+        (.agentCollaboration, .aiMCP), (.agentProposal, .aiMCP)
     ]
     for (item, expected) in examples {
         editor.activeSheet = item

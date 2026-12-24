@@ -26,8 +26,14 @@ import Foundation
                 if !concerns.isEmpty { exit(2) }
                 return
             }
-            if args.contains("--check") || args.contains("--examples") {
-                fputs("StageStudio [--lang zh|en] --check FILE | --examples DIRECTORY\n", stderr)
+            if args.count == 2 && args[1] == "--mcp" {
+                let app = NSApplication.shared
+                app.setActivationPolicy(.prohibited)
+                AgentMCPServer().runStdio()
+                return
+            }
+            if args.contains("--check") || args.contains("--examples") || args.contains("--mcp") {
+                fputs("StageStudio [--lang zh|en] --check FILE | --examples DIRECTORY | --mcp\n", stderr)
                 exit(64)
             }
             let application = NSApplication.shared

@@ -8,6 +8,7 @@ final class StudioTabs: ObservableObject {
     private(set) var tools: [StudioToolTab] = []
     private(set) var selectedID: UUID
     weak var window: NSWindow?
+    weak var agentCoordinator: AgentCollaborationCoordinator?
     var configure: ((EditorStore) -> Void)?
     var activated: (() -> Void)?
     var titleChanged: (() -> Void)?

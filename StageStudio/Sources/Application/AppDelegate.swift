@@ -3,6 +3,7 @@ import SwiftUI
 
 final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     let tabs: StudioTabs
+    private var agentCoordinator: AgentCollaborationCoordinator?
     var model: EditorStore { tabs.document }
     private var focused: EditorStore { tabs.focused }
     private var hub: ControllerHub?
@@ -36,6 +37,9 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
         window.contentMinSize = .init(width: 1080, height: 640)
         window.tabbingMode = .disallowed
         tabs.window = window
+        let coordinator = AgentCollaborationCoordinator(tabs: tabs)
+        agentCoordinator = coordinator
+        tabs.agentCoordinator = coordinator
         tabs.configure = { [weak self] model in self?.configure(model) }
         tabs.titleChanged = { [weak self] in self?.updateTitle() }
         tabs.onDocumentOpened = { NSDocumentController.shared.noteNewRecentDocumentURL($0) }
@@ -163,6 +167,7 @@ final class StudioApplication: NSObject, NSApplicationDelegate, NSWindowDelegate
     }
     func applicationWillTerminate(_ notification: Notification) {
         poll?.invalidate()
+        agentCoordinator?.stop()
         keyboard.uninstall()
         hub?.stop()
         tabs.shutdown()

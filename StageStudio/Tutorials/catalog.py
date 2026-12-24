@@ -10,7 +10,7 @@ GROUPS = [
     ("cues", "字幕与提示", "Subtitles and cues", "subtitles srt cues"),
     ("rehearse", "排练与设备", "Rehearsal and devices", "preview rehearsal preflight controllers displays fullscreen"),
     ("show", "演出现场", "Running a show", "presentation monitors manual blackout retry apply-outcome live-mix performance countdown fallback show-log"),
-    ("care", "保存与恢复", "Saving and recovery", "save versions recovery draft-recovery repair missing-game troubleshoot")
+    ("care", "保存与恢复", "Saving and recovery", "save versions recovery draft-recovery repair missing-game troubleshoot ai-mcp")
 ]
 
 # 指定真实软件截图的来源和两种语言的图注。来源为 StudioProductionInterface、
@@ -669,5 +669,6 @@ ALIASES = {
     "subtitles": "歌词 captions subtitles", "displays": "外接 屏幕 大屏 幕布 投影机 led projector 32:10",
     "monitors": "双监看 画面延迟 实况 控制台 presenter dual monitor",
     "troubleshoot": "故障 常见问题 troubleshooting faq",
-    "recovery": "闪退 崩溃 丢失 找回 crash unsaved"
+    "recovery": "闪退 崩溃 丢失 找回 crash unsaved",
+    "ai-mcp": "AI MCP agent 代理 协作 舞台设计 自动化 桥接 bridge skill claude cursor codex"
 }
