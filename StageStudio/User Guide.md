@@ -2,7 +2,7 @@
 
 ## Play the sample
 
-**Open Stage Studio** Launch `Stage Studio.app` from the extracted `Stage Studio 1.6` folder. When no document is open, Stage Studio greets you with **Welcome & Recent Projects**, where you can start a blank show, reopen recent work, or launch a built-in sample. (If you uncheck **Show Welcome on launch**, opening the app directly creates a fresh copy of the sample show in your current interface language.) If you also have an older version of Stage Studio on your Mac, open `Stage Studio.app` from the 1.6 folder first and then choose **File → Open…** inside the app.
+**Open Stage Studio** Launch `Stage Studio.app` from the extracted `Stage Studio 1.7` folder. When no document is open, Stage Studio greets you with **Welcome & Recent Projects**, where you can start a blank show, reopen recent work, or launch a built-in sample. (If you uncheck **Show Welcome on launch**, opening the app directly creates a fresh copy of the sample show in your current interface language.) If you also have an older version of Stage Studio on your Mac, open `Stage Studio.app` from the 1.7 folder first and then choose **File → Open…** inside the app.
 
 **Switch to English** On a fresh installation Stage Studio defaults to Simplified Chinese. To switch the workspace to English at any time, choose **显示 (View) → 语言 · Language → English**, or press `⌘,` to open **Devices & Output** and pick English at the top. This preference stays saved on your Mac and updates menus, inspectors, and the console without altering any script text, captions, or audience prompts stored inside your show.
 
@@ -68,7 +68,7 @@
 
 **Live console keys** During rehearsal or a show, press `→` or `Return` for the next slide and `←` for the previous slide. Press `P` to pause or resume everything on stage, `B` to toggle instant **Blackout** on the audience display, `N` to fire the next numbered manual animation build on the current slide, and `R` to replay the current slide from zero. Press `Esc` or `⌘.` to end playback (with a confirmation prompt during locked external-screen shows).
 
-**Get context-aware offline help** Press `⇧⌘/` inside Stage Studio to open this built-in searchable guide (press `⌘F` to filter chapters, then click **Show Full Chapter** for full context). Choose **Help → Tutorials** to browse all 100 illustrated bilingual articles in your browser, or choose **Help → Tutorial for Current Tool** while editing a score, mix, or panel to open the exact article for what is in front of you. On the tutorial website, press `⌘K` or `/` to search, click any screenshot to zoom in, or check `排练速查.html` in the full distribution for quick visual walkthroughs and three demo videos. **Help → Keyboard Shortcuts** displays a handy cheat sheet right inside the app.
+**Get context-aware offline help** Press `⇧⌘/` inside Stage Studio to open this built-in searchable guide (press `⌘F` to filter chapters, then click **Show Full Chapter** for full context). Choose **Help → Tutorials** to browse all 101 illustrated bilingual articles in your browser, or choose **Help → Tutorial for Current Tool** while editing a score, mix, or panel to open the exact article for what is in front of you. On the tutorial website, press `⌘K` or `/` to search, click any screenshot to zoom in, or check `排练速查.html` in the full distribution for quick visual walkthroughs and three demo videos. **Help → Keyboard Shortcuts** displays a handy cheat sheet right inside the app.
 
 ## Rehearse the five slides
 
@@ -274,7 +274,7 @@
 
 **Checklist for moving to the venue Mac** Copy the matching `Stage Studio.app` build together with your complete `.stageshow` package and any standalone `.stagegame` packages. Although Finder displays each package as a single file icon, it is a structured bundle containing `manifest.json` and `Media/`—always copy or zip the entire package intact without pulling files out of its interior. On the venue Mac, test offline with Wi-Fi off: verify custom fonts, audio, and video clips, re-check audio output routing, display stretch settings, local input offset, and Joy-Con player claims, then run **Preflight** and a full cue-to-cue rehearsal.
 
-**Working with earlier versions** Stage Studio `1.6` opens projects created in `1.1.1`, `1.2`, `1.3`, and `1.4` directly. Always press `⇧⌘S` to save a `1.6` copy before adding Magic Move, slide masters, triggers, or subtitle tracks, as opening and resaving in an older app version can strip newer features. Always rehearse and run the show on the exact same app build.
+**Working with earlier versions** Stage Studio `1.7` opens projects created in `1.1.1`, `1.2`, `1.3`, `1.4`, `1.5`, and `1.6` directly. Always press `⇧⌘S` to save a `1.7` copy before adding Magic Move, slide masters, triggers, or subtitle tracks, as opening and resaving in an older app version can strip newer features. Always rehearse and run the show on the exact same app build.
 
 ## Welcome, recent projects and workspace
 

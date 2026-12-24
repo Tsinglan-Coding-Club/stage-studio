@@ -11,7 +11,7 @@
 本仓库包含应用、测试、可编辑矢量素材、示例生成器和离线教程。构建使用 macOS SDK、Swift、Python 3、SDL3、pkg-config 和带 libx264 的 FFmpeg。在装有 Xcode 或 Command Line Tools 的 Mac 上打开终端，缺少开发依赖时可用 `brew install sdl3 pkg-config ffmpeg` 补齐。
 
 ```sh
-git clone --branch codex/stage-studio-1-5 https://github.com/Tsinglan-Coding-Club/stage-studio.git
+git clone https://github.com/Tsinglan-Coding-Club/stage-studio.git
 cd stage-studio
 bash StageStudio/build.sh
 open -n "dist/Stage Studio 1.7/Stage Studio.app"

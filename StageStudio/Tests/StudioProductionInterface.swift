@@ -87,6 +87,20 @@ import SwiftUI
     model.restoreDefaultWorkspace()
     try snap(.findReplace, "find", 880, 565)
     try snap(.masters, "masters", 932, 623)
+    do {
+        let suiteName = "StageStudio.Screenshot.\(UUID().uuidString)"
+        let isolatedDefaults = UserDefaults(suiteName: suiteName)!
+        defer { isolatedDefaults.removePersistentDomain(forName: suiteName) }
+        let tempTabs = StudioTabs(model)
+        let tempCoordinator = AgentCollaborationCoordinator(tabs: tempTabs, defaults: isolatedDefaults)
+        tempTabs.agentCoordinator = tempCoordinator
+        defer {
+            tempCoordinator.stop()
+            tempTabs.agentCoordinator = nil
+            model.tabs = nil
+        }
+        try snap(.agentCollaboration, "ai-mcp", 680, 610, wait: 0.16)
+    }
     let versionRoot = scratch.appendingPathComponent("LocalVersions")
     try ProjectVersions(for: original, root: versionRoot).create(original, assets: model.assets.store, named: L("首次合成", "First run"))
     model.activeSheet = .versionHistory

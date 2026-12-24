@@ -70,7 +70,8 @@ FIGURES = [
     ("countdown", "production/pre-show", "开演倒数在暂停时仍继续计时。", "The start countdown keeps running while playback is paused."),
     ("fallback", "production/console-backup", "备用画面显示在观众输出一侧。", "The backup image appears in the audience output monitor."),
     ("show-log", "window/after-show", "放映结束后回到编辑器，左下角提示可从“演出”菜单导出本次记录。", "After ending playback, the status bar reminds you to export the log from the Show menu."),
-    ("versions", "production/versions", "选择历史版本，核对缩略图和内容后再决定恢复方式。", "Select a version and review it before choosing how to restore it.")
+    ("versions", "production/versions", "选择历史版本，核对缩略图和内容后再决定恢复方式。", "Select a version and review it before choosing how to restore it."),
+    ("ai-mcp", "production/ai-mcp", "在“AI 代理协作 (MCP)”面板切换实时协作、审阅或只读模式，并一键复制 MCP 配置或导出 Agent Skill。", "Switch between Live Apply, Review, and Read-Only modes in AI Agent Collaboration (MCP), and copy the MCP config or export the bundled Agent Skill.")
 ]
 
 # 按章节放置的双语界面截图。当 Tutorials/images/{zh,en}-{key}.webp 就位后，
